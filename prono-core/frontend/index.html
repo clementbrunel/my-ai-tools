@@ -5,6 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#009900" />
+    <script>
+      // Pick the sport colour before React boots, so an F1 user doesn't see a green flash.
+      try {
+        var p = location.pathname;
+        var f1 = p.indexOf('/f1') === 0 || (p.indexOf('/foot') !== 0 && localStorage.getItem('pronocore-sport') === 'f1');
+        if (f1) document.querySelector("meta[name='theme-color']").setAttribute('content', '#E10600');
+      } catch (e) {}
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <meta name="mobile-web-app-capable" content="yes" />
