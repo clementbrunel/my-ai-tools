@@ -54,14 +54,15 @@ public interface RaceRepository extends JpaRepository<Race, Long> {
     List<Race> findAwaitingResultsImport(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
     /** Races whose qualifying ended (started before {@code qualifyingOver}) but not the race itself
-     *  ({@code raceDate > now}), with no grid stored nor validated — the candidates for the
-     *  post-qualifying jolpica import retry (a staged grid draft ends the retries). */
+     *  ({@code raceDate > now}), not validated and with no timed grid stored — the candidates for
+     *  the post-qualifying jolpica import retry. A draft without any time keeps being retried:
+     *  jolpica publishes the order first and the Q1/Q2/Q3 laps later. */
     @Query("""
             SELECT r FROM Race r JOIN FETCH r.competition
             WHERE r.status <> com.pronocore.entity.Race.Status.FINISHED
               AND r.qualifyingValidated = false
               AND r.qualifyingDate <= :qualifyingOver AND r.raceDate > :now
-              AND NOT EXISTS (SELECT 1 FROM QualifyingResult qr WHERE qr.race = r)
+              AND NOT EXISTS (SELECT 1 FROM QualifyingResult qr WHERE qr.race = r AND qr.time IS NOT NULL)
             ORDER BY r.qualifyingDate ASC
             """)
     List<Race> findAwaitingQualifyingImport(@Param("qualifyingOver") LocalDateTime qualifyingOver,

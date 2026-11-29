@@ -64,7 +64,9 @@ public class F1ResultsImportSchedulerService {
         LocalDateTime now = LocalDateTime.now();
         for (Race race : raceRepository.findAwaitingQualifyingImport(now.minusMinutes(qualifyingDurationMinutes), now)) {
             try {
-                if (f1SyncService.importQualifyingDraftIfAvailable(race.getId())) {
+                F1SyncService.GridImport outcome = f1SyncService.importQualifyingDraftIfAvailable(race.getId());
+                if (outcome == F1SyncService.GridImport.ALREADY_STAGED) continue;
+                if (outcome == F1SyncService.GridImport.STAGED) {
                     List<User> admins = admins();
                     admins.forEach(admin -> emailService.sendAdminQualifyingReadyEmail(admin, race));
                     log.info("F1 auto-import: grid draft staged for {} — {} admin(s) notified", race.getName(), admins.size());
