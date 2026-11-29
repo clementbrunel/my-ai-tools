@@ -4,6 +4,13 @@ Historique des fonctionnalités et correctifs notables, ordonné par date décro
 
 ---
 
+## [1.1.1] — 2026-11-29
+
+### Correctifs
+- **Grille de départ F1** : les temps des qualifs apparaissent désormais dans la grille importée automatiquement, même quand jolpica les publie après l'ordre de la grille.
+- **Sélecteur de GP (admin F1)** : la coche ✓ des courses terminées est placée en tête et ne passe plus à la ligne sur mobile.
+- **Accueil sur mobile** : les bannières de la page d'accueil retrouvent leurs marges intérieures.
+
 ## [1.1.0] — 2026-11-28
 
 ### Fonctionnalités
