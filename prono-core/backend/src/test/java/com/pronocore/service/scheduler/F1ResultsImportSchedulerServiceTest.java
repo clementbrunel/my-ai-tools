@@ -95,7 +95,7 @@ class F1ResultsImportSchedulerServiceTest {
         Race grid = qualiRace(8);
         User admin = User.builder().id(1L).username("admin").build();
         when(raceRepository.findAwaitingQualifyingImport(any(), any())).thenReturn(List.of(grid));
-        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(true);
+        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(F1SyncService.GridImport.STAGED);
         when(userRepository.findByRole(User.Role.PLATFORM_ADMIN)).thenReturn(List.of(admin));
 
         scheduler.importQualifyingGrids();
@@ -105,9 +105,20 @@ class F1ResultsImportSchedulerServiceTest {
     }
 
     @Test
+    void draftAlreadyStaged_hoursAfterQualifying_neitherReadyNorLateEmail() {
+        when(raceRepository.findAwaitingQualifyingImport(any(), any())).thenReturn(List.of(qualiRace(7)));
+        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(F1SyncService.GridImport.ALREADY_STAGED);
+
+        scheduler.importQualifyingGrids();
+
+        verifyNoInteractions(emailService);
+        verify(raceRepository, never()).save(any());
+    }
+
+    @Test
     void noGridYet_shortlyAfterQualifying_sendsNothing() {
         when(raceRepository.findAwaitingQualifyingImport(any(), any())).thenReturn(List.of(qualiRace(2)));
-        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(false);
+        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(F1SyncService.GridImport.NOT_AVAILABLE);
 
         scheduler.importQualifyingGrids();
 
@@ -120,7 +131,7 @@ class F1ResultsImportSchedulerServiceTest {
         Race grid = qualiRace(7);
         User admin = User.builder().id(1L).username("admin").build();
         when(raceRepository.findAwaitingQualifyingImport(any(), any())).thenReturn(List.of(grid));
-        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(false);
+        when(f1SyncService.importQualifyingDraftIfAvailable(8L)).thenReturn(F1SyncService.GridImport.NOT_AVAILABLE);
         when(userRepository.findByRole(User.Role.PLATFORM_ADMIN)).thenReturn(List.of(admin));
 
         scheduler.importQualifyingGrids();
