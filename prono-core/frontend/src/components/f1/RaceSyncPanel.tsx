@@ -61,8 +61,9 @@ const RaceSyncPanel: React.FC<RaceSyncPanelProps> = ({
         >
           {races.map((race) => (
             <option key={race.id} value={race.id}>
+              {/* Leading checkmark: native <option> can't be styled, and a trailing one wrapped onto its own line on mobile. */}
+              {race.status === 'FINISHED' ? '✓ ' : ''}
               R{race.round} · {race.name} — {formatDate(race.raceDate)}
-              {race.status === 'FINISHED' ? ' ✓' : ''}
             </option>
           ))}
         </select>
