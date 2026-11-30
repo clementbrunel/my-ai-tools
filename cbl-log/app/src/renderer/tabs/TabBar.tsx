@@ -30,7 +30,10 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
   const [editing, setEditing] = useState<TabId | undefined>(undefined);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | undefined>();
   // bar order: the files, then the pinned "All" tab
-  const order = [...tabs.filter((t) => !t.merged), ...tabs.filter((t) => t.merged)].map((t) => t.info.tabId);
+  const fileTabs = tabs.filter((t) => !t.merged);
+  const mergedTabs = tabs.filter((t) => t.merged);
+  const fileIds = fileTabs.map((t) => t.info.tabId);
+  const order = [...fileIds, ...mergedTabs.map((t) => t.info.tabId)];
 
   const openMenu = (e: React.MouseEvent, tabId: TabId): void => {
     e.preventDefault();
@@ -67,7 +70,6 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
   const cancelled = useRef(false);
 
   // Drag & drop reordering of the file tabs (the "All" tab stays pinned at the end).
-  const fileIds = tabs.filter((t) => !t.merged).map((t) => t.info.tabId);
   const [dragId, setDragId] = useState<TabId | undefined>(undefined);
   const [drop, setDrop] = useState<{ tabId: TabId; side: "before" | "after" } | undefined>(undefined);
   const navRef = useRef<HTMLElement>(null);
@@ -197,6 +199,10 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
           setDrop({ tabId: last, side: "after" });
         }
       }}
+      onDragLeave={(e) => {
+        // out of the bar: no marker (dropping elsewhere does nothing)
+        if (dragId && !e.currentTarget.contains(e.relatedTarget as Node | null)) setDrop(undefined);
+      }}
       onDrop={(e) => {
         if (!dragId) return;
         e.preventDefault();
@@ -209,7 +215,7 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
           <WhaleIcon />
         </button>
       )}
-      {tabs.filter((tab) => !tab.merged).map(renderTab)}
+      {fileTabs.map(renderTab)}
       {docker ? (
         <button type="button" className="tab-add" onClick={openAddMenu} title={t("Nouvel onglet : fichier local ou conteneur Docker")} aria-label={t("Nouvel onglet")} aria-haspopup="menu">
           +
@@ -219,7 +225,7 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
           +
         </button>
       )}
-      {tabs.filter((tab) => tab.merged).map(renderTab)}
+      {mergedTabs.map(renderTab)}
       {onOpenAll && (
         <button type="button" className="tab-all" onClick={onOpenAll} title={t("Onglet « Tout » : les fichiers ouverts entrelacés par horodatage")} aria-label={t("Ouvrir l'onglet Tout")}>
           {t("Tout")}

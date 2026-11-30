@@ -217,10 +217,7 @@ export function tabsReducer(state: TabsState, action: TabsAction): TabsState {
       const rest = state.tabs.filter((t) => t !== tab);
       // the "All" tab is pinned at the end of the bar: a move only reorders the file tabs
       let at = action.beforeId === undefined ? -1 : rest.findIndex((t) => t.info.tabId === action.beforeId && !t.merged);
-      if (at === -1) {
-        const last = rest.reduce((found, t, i) => (t.merged ? found : i), -1);
-        at = last + 1;
-      }
+      if (at === -1) at = rest.findLastIndex((t) => !t.merged) + 1;
       const tabs = [...rest.slice(0, at), tab, ...rest.slice(at)];
       return tabs.every((t, i) => t === state.tabs[i]) ? state : { ...state, tabs };
     }
