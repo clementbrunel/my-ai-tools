@@ -1451,6 +1451,7 @@ export function App() {
             onClose={closeTab}
             onCloseMany={closeMany}
             onRename={(tabId, name) => dispatch({ type: "renamed", tabId, name })}
+            onMove={(tabId, beforeId) => dispatch({ type: "moved", tabId, ...(beforeId ? { beforeId } : {}) })}
             onOpen={() => void window.cblLog.openFileDialog().then(openPaths)}
             docker={dockerEnabled ? { open: dockerOpen, onToggle: () => setDockerOpen((o) => !o) } : undefined}
             onOpenAll={!mergedTab && mergeCandidates.filter((c) => c.format).length >= 2 ? () => void openAllTab() : undefined}
