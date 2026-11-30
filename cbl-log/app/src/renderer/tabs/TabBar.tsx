@@ -49,6 +49,19 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
       ],
     });
   };
+  // "+" with Docker enabled: the same choice as the welcome screen, a local file or a Docker container
+  const openAddMenu = (e: React.MouseEvent<HTMLButtonElement>): void => {
+    if (!docker) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenu({
+      x: r.left,
+      y: r.bottom + 2,
+      items: [
+        { label: t("Fichier local…"), title: t("Ouvrir un fichier (Ctrl+O)"), onSelect: onOpen },
+        { label: t("Conteneur Docker…"), title: t("Conteneurs Docker (Ctrl+Maj+D)"), disabled: docker.open, onSelect: docker.onToggle },
+      ],
+    });
+  };
   const cancelled = useRef(false);
 
   const renderTab = (tab: TabState) => {
@@ -128,9 +141,15 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
         </button>
       )}
       {tabs.filter((tab) => !tab.merged).map(renderTab)}
-      <button type="button" className="tab-add" onClick={onOpen} title={t("Ouvrir un fichier (Ctrl+O)")} aria-label={t("Ouvrir un fichier")}>
-        +
-      </button>
+      {docker ? (
+        <button type="button" className="tab-add" onClick={openAddMenu} title={t("Nouvel onglet : fichier local ou conteneur Docker")} aria-label={t("Nouvel onglet")} aria-haspopup="menu">
+          +
+        </button>
+      ) : (
+        <button type="button" className="tab-add" onClick={onOpen} title={t("Ouvrir un fichier (Ctrl+O)")} aria-label={t("Ouvrir un fichier")}>
+          +
+        </button>
+      )}
       {tabs.filter((tab) => tab.merged).map(renderTab)}
       {onOpenAll && (
         <button type="button" className="tab-all" onClick={onOpenAll} title={t("Onglet « Tout » : les fichiers ouverts entrelacés par horodatage")} aria-label={t("Ouvrir l'onglet Tout")}>
