@@ -120,15 +120,15 @@ télémétrie : c'est le compteur public de GitHub). Tableau rafraîchi à chaqu
 `node scripts/download-stats.mjs --write`. La version en cours de publication n'apparaît qu'à la release suivante.
 
 <!-- download-stats:start -->
-_Relevé du 2026-11-25._
+_Relevé du 2026-11-30._
 
 | Version | Publiée le | Installeur | Portable | Total |
 |---|---|---:|---:|---:|
+| 3.5.0 | 2026-11-30 | 0 | 0 | 0 |
+| 3.4.0 | 2026-11-25 | 6 | 2 | 8 |
 | 3.3.0 | 2026-11-23 | 5 | 1 | 6 |
 | 3.2.0 | 2026-11-03 | 7 | 1 | 8 |
 | 3.1.1 | 2026-11-03 | 2 | 1 | 3 |
-| 3.1.0 | 2026-11-02 | 4 | 2 | 6 |
-| 3.0.0 | 2026-11-02 | 3 | 2 | 5 |
 <!-- download-stats:end -->
 
 ### Conteneurs Docker (Docker Desktop)
