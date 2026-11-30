@@ -8,8 +8,8 @@ import type { PageCache } from "./page-cache";
 import { marksByRow, rollMarkLabel, type RollMark } from "./roll-mark";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { MatchMarkers } from "./MatchMarkers";
-import { formatRows, MAX_COPY_ROWS } from "./selection";
-import { hasTextSelection, selectionAt, selectRange, wordAt, type TextTarget } from "./text-target";
+import { containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
+import { columnAt, wordAt } from "./text-target";
 import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, visibleRange } from "./viewport-math";
 import { DEFAULT_FONT_SIZE, fmtNumber, fontStack, rowHeightFor } from "@cbl-log/shared";
 import { t } from "@cbl-log/shared";
@@ -99,6 +99,21 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const [gotoOpen, setGotoOpen] = useState(false);
   /** Ctrl+A: every row of the view is selected (for copying; text selection itself is the browser's). */
   const [allSelected, setAllSelected] = useState(false);
+  /**
+   * Text selection (mouse drag, double / triple click), kept as row/column positions rather than as the
+   * browser's DOM selection: rows leave the DOM as they scroll out of the virtualized window, which
+   * would lose a native selection — it could then never extend beyond the visible lines.
+   */
+  const [selection, setSelectionState] = useState<TextSelection | undefined>();
+  const selectionRef = useRef<TextSelection | undefined>(undefined);
+  const setSelection = useCallback((next: TextSelection | undefined) => {
+    const prev = selectionRef.current;
+    if (prev === next || (prev && next && prev.anchor.row === next.anchor.row && prev.anchor.col === next.anchor.col && prev.focus.row === next.focus.row && prev.focus.col === next.focus.col)) return;
+    selectionRef.current = next;
+    setSelectionState(next);
+  }, []);
+  /** Mouse drag in progress: last pointer position (outside the viewport, it scrolls toward it). */
+  const drag = useRef<{ x: number; y: number; frame: number } | undefined>(undefined);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | undefined>();
   /** Bumped on every cache change, so that pages the cache dropped (invalidated in flight) are asked again. */
   const [cacheVersion, rerender] = useReducer((n: number) => n + 1, 0);
@@ -147,7 +162,10 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   );
 
   // "Clear" moves the origin: the old selection no longer means anything.
-  useEffect(() => setAllSelected(false), [base]);
+  useEffect(() => {
+    setAllSelected(false);
+    setSelection(undefined);
+  }, [base, cache, setSelection]);
 
   const range = visibleRange(scrollTop, viewportHeight, total, OVERSCAN, rowHeight);
   const levels = filtered
@@ -197,7 +215,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     if (follow && (justEnabled || !userUnpinned.current)) {
       userUnpinned.current = false;
       // text being selected (or aimed by the menu) must not be scrolled away by incoming lines
-      if (!hasTextSelection(el)) {
+      if (isCollapsed(selectionRef.current) && !drag.current) {
         el.scrollTop = el.scrollHeight - el.clientHeight;
         commitScroll(el.scrollTop);
       }
@@ -260,6 +278,149 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     [fetchRows, onNotice],
   );
 
+  /** Rows `[first, first + count)`, from the cache when it has them all, else from the engine. */
+  const readRows = useCallback(
+    async (first: number, count: number): Promise<Row[]> => {
+      const cached: Row[] = [];
+      for (let r = first; r < first + count; r++) {
+        const row = cache.getRow(r);
+        if (!row) break;
+        cached.push(row);
+      }
+      if (cached.length === count) return cached;
+      const rows: Row[] = [];
+      for (let from = first; from < first + count; from += COPY_CHUNK) {
+        rows.push(...(await fetchRows(from, Math.min(COPY_CHUNK, first + count - from))));
+      }
+      return rows;
+    },
+    [cache, fetchRows],
+  );
+
+  /** Copies the text selection (with line numbers: each line prefixed with its number and a tab). */
+  const copySelection = useCallback(
+    async (withLineNumbers: boolean) => {
+      const sel = selectionRef.current;
+      if (!sel || isCollapsed(sel)) return;
+      const count = rowCount(sel);
+      if (count > MAX_COPY_ROWS) {
+        onNotice(t("Sélection trop grande pour la copie (max {n} lignes).", { n: fmtNumber(MAX_COPY_ROWS) }), true);
+        return;
+      }
+      try {
+        const rows = await readRows(ordered(sel).start.row, count);
+        await navigator.clipboard.writeText(selectionText(sel, rows, withLineNumbers));
+        if (count > 1) onNotice(t("{n} ligne(s) copiée(s).", { n: fmtNumber(count) }));
+      } catch (err) {
+        onNotice(t("Copie impossible : {error}", { error: err instanceof Error ? err.message : String(err) }), true);
+      }
+    },
+    [readRows, onNotice],
+  );
+
+  /**
+   * Text position under a point. The point is first brought back inside the viewport: while dragging
+   * outside it, the selection extends to the edge row (which the auto-scroll keeps moving).
+   */
+  const posAt = useCallback(
+    (x: number, y: number): TextPos | undefined => {
+      const el = scrollerRef.current;
+      const { total: count, base: origin } = latest.current;
+      if (!el || count <= 0) return undefined;
+      const box = el.getBoundingClientRect();
+      const cx = Math.min(Math.max(x, box.left + 1), box.left + el.clientWidth - 1);
+      const cy = Math.min(Math.max(y, box.top + 1), box.top + el.clientHeight - 1);
+      const rowEl = document.elementFromPoint(cx, cy)?.closest<HTMLElement>(".log-row");
+      if (!rowEl || !el.contains(rowEl)) {
+        // below the last line: the end of the content
+        const last = origin + count - 1;
+        return { row: last, col: cache.getRow(last)?.text.length ?? 0 };
+      }
+      const row = Number(rowEl.dataset.row);
+      const length = cache.getRow(row)?.text.length ?? 0;
+      const logText = rowEl.querySelector(".log-text");
+      if (!logText) return { row, col: 0 };
+      const col = columnAt(cx, cy, logText);
+      if (col !== undefined) return { row, col: Math.min(col, length) };
+      // gutter, or past the end of the line
+      return { row, col: cx < logText.getBoundingClientRect().left ? 0 : length };
+    },
+    [cache],
+  );
+
+  /** Word (double click) or whole line (triple click) around a position. */
+  const unitAt = useCallback(
+    (pos: TextPos, clientX: number, clientY: number, detail: number): TextSelection => {
+      const length = cache.getRow(pos.row)?.text.length ?? 0;
+      if (detail >= 3) return { anchor: { row: pos.row, col: 0 }, focus: { row: pos.row, col: length } };
+      const logText = scrollerRef.current?.querySelector(`.log-row[data-row="${pos.row}"] .log-text`);
+      const bounds = logText ? wordAt(clientX, clientY, logText) : undefined;
+      return bounds ? { anchor: { row: pos.row, col: bounds[0] }, focus: { row: pos.row, col: bounds[1] } } : { anchor: pos, focus: pos };
+    },
+    [cache],
+  );
+
+  const stopDrag = useCallback(() => {
+    if (drag.current) cancelAnimationFrame(drag.current.frame);
+    drag.current = undefined;
+  }, []);
+  useEffect(() => stopDrag, [stopDrag]);
+
+  /** Mouse down on a row's text: starts a selection, which the drag extends, scrolling past the viewport edges. */
+  const onMouseDown = (e: React.MouseEvent): void => {
+    if (allSelected) setAllSelected(false);
+    if (e.button !== 0) return;
+    const target = e.target as Element;
+    if (!target.closest(".log-row") || target.closest(".log-gutter")) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    // the browser's own selection would be lost with the rows leaving the window: ours replaces it
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    el.focus({ preventScroll: true });
+    const pos = posAt(e.clientX, e.clientY);
+    if (!pos) return;
+    const current = selectionRef.current;
+    if (e.shiftKey && current) setSelection({ anchor: current.anchor, focus: pos });
+    else if (e.detail >= 2) setSelection(unitAt(pos, e.clientX, e.clientY, e.detail));
+    else setSelection({ anchor: pos, focus: pos });
+    if (e.detail >= 2 && !e.shiftKey) return; // word / line: no drag
+
+    stopDrag();
+    const state = { x: e.clientX, y: e.clientY, frame: 0 };
+    drag.current = state;
+    const extend = (): void => {
+      const sel = selectionRef.current;
+      const focus = posAt(state.x, state.y);
+      if (sel && focus) setSelection({ anchor: sel.anchor, focus });
+    };
+    // Auto-scroll while the pointer is beyond an edge, faster the further it is.
+    const tick = (): void => {
+      if (drag.current !== state) return;
+      const box = el.getBoundingClientRect();
+      const speed = (beyond: number): number => (beyond <= 0 ? 0 : Math.min(Math.ceil((beyond * beyond) / 60) + 2, 5000));
+      const dy = speed(state.y - (box.top + el.clientHeight)) - speed(box.top - state.y);
+      const dx = speed(state.x - (box.left + el.clientWidth)) - speed(box.left - state.x);
+      if (dy !== 0) el.scrollTop += dy;
+      if (dx !== 0) el.scrollLeft += dx;
+      extend();
+      state.frame = requestAnimationFrame(tick);
+    };
+    const onMove = (ev: MouseEvent): void => {
+      state.x = ev.clientX;
+      state.y = ev.clientY;
+      extend();
+    };
+    const onUp = (): void => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      if (drag.current === state) stopDrag();
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    state.frame = requestAnimationFrame(tick);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       const inInput = e.target instanceof HTMLInputElement;
@@ -278,18 +439,23 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
       } else if (e.ctrlKey && e.key.toLowerCase() === "c" && !inInput && latest.current.allSelected) {
         e.preventDefault();
         void copyAll(e.shiftKey);
+      } else if (e.ctrlKey && (e.key.toLowerCase() === "c" || e.key === "Insert") && !inInput && !isCollapsed(selectionRef.current) && !window.getSelection()?.toString()) {
+        e.preventDefault();
+        void copySelection(e.shiftKey);
       } else if (e.ctrlKey && e.key.toLowerCase() === "a" && !inInput) {
         e.preventDefault();
         const { base: origin, realTotal: end } = latest.current;
         window.getSelection()?.removeAllRanges();
+        setSelection(undefined);
         if (end > origin) setAllSelected(true);
       } else if (e.key === "Escape" && !inInput) {
         setAllSelected(false);
+        setSelection(undefined);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [scrollToEnd, scrollToRow, copyAll]);
+  }, [scrollToEnd, scrollToRow, copyAll, copySelection, setSelection]);
 
   const closeMenu = useCallback(() => setMenu(undefined), []);
   /** Right-click: aim at the text selection or the word under the pointer (highlighted), and offer what to do with it. */
@@ -297,18 +463,22 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     const rowEl = (e.target as Element).closest<HTMLElement>(".log-row");
     if (!rowEl) return;
     e.preventDefault();
-    const scroller = scrollerRef.current;
-    let target: TextTarget | undefined = scroller ? selectionAt(e.clientX, e.clientY, scroller) : undefined;
-    if (!target) {
-      target = wordAt(e.clientX, e.clientY);
-      if (target) selectRange(target.range);
+    const pos = posAt(e.clientX, e.clientY);
+    let target = selectionRef.current;
+    if (!pos || isCollapsed(target) || !containsPos(target!, pos)) {
+      // no selection under the pointer: aim at the word there (and highlight it)
+      const word = pos ? unitAt(pos, e.clientX, e.clientY, 2) : undefined;
+      target = word && !isCollapsed(word) ? word : undefined;
+      setSelection(target);
     }
     const row = cache.getRow(Number(rowEl.dataset.row));
     const items: MenuItem[] = [];
     if (target) {
-      const { text, multiline } = target;
+      const multiline = isMultiline(target);
+      // one line: it is under the pointer, so in the cache
+      const text = multiline ? "" : selectionText(target, [cache.getRow(target.anchor.row) ?? { lineNo: 0, text: "", truncated: false }]);
       const oneLine = multiline ? t("Réservé à une sélection sur une seule ligne") : undefined;
-      items.push({ label: t("Copier"), onSelect: () => void navigator.clipboard.writeText(text).catch(() => onNotice(t("Copie impossible."), true)) });
+      items.push({ label: t("Copier"), onSelect: () => void copySelection(false) });
       if (onSearchText) items.push({ label: t("Rechercher"), disabled: multiline, title: oneLine, onSelect: () => onSearchText(text) });
       if (onFilterText) {
         items.push({ label: t("Inclure dans le filtre"), disabled: multiline, title: oneLine, onSelect: () => onFilterText("include", text) });
@@ -337,6 +507,8 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     if (lineNo !== undefined && lineNo === anchorLine) classes.push("anchor");
     const level = levels[i - range.first];
     if (level) classes.push(`lvl-${level}`);
+    const span = row ? rowSpan(selection, lineRow, row.text.length) : undefined;
+    const pieces = colored ? (span ? splitSegments(colored.segments, span.from, span.to) : colored.segments) : [];
     rows.push(
       <div
         className={classes.join(" ")}
@@ -360,18 +532,20 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
           <span className="log-level">{level?.toUpperCase()}</span>
           {showLineNumbers && (filtered ? (row ? row.lineNo + 1 : "") : lineRow + 1)}
         </span>
-        <span className="log-text">
-          {colored
-            ? colored.segments.map((seg, n) =>
-                seg.fg || seg.bg ? (
-                  <span key={n} style={{ color: seg.fg, backgroundColor: seg.bg }}>
-                    {seg.text}
-                  </span>
-                ) : (
-                  seg.text
-                ),
-              )
-            : ""}
+        <span className={span?.eol ? "log-text sel-eol" : "log-text"}>
+          {pieces.map((seg, n) =>
+            "selected" in seg && seg.selected ? (
+              <span key={n} className="sel" style={{ color: seg.fg }}>
+                {seg.text}
+              </span>
+            ) : seg.fg || seg.bg ? (
+              <span key={n} style={{ color: seg.fg, backgroundColor: seg.bg }}>
+                {seg.text}
+              </span>
+            ) : (
+              seg.text
+            ),
+          )}
           {row?.truncated ? <span className="log-ellipsis">…</span> : null}
           {row?.folded ? (
             <span className="fold-badge" title={t("Lignes repliées sous celle-ci (double-clic : voir le détail)")}>
@@ -390,7 +564,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
         ref={scrollerRef}
         className={showLineNumbers ? "viewport" : "viewport no-line-numbers"}
         style={{ fontFamily: fontStack(fontFamily), fontSize, lineHeight: `${rowHeight}px` }}
-        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onMouseDown={() => allSelected && setAllSelected(false)}>
+        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onMouseDown={onMouseDown}>
         <div className="viewport-spacer" style={{ height: contentHeight(total, rowHeight) }}>
           <div className="viewport-window" style={{ transform: `translateY(${range.top}px)` }}>
             {rows}

@@ -511,7 +511,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Copie impossible : {error}": "Copy failed: {error}",
   "Réservé à une sélection sur une seule ligne": "Only for a selection on a single line",
   "Copier": "Copy",
-  "Copie impossible.": "Copy failed.",
   "Rechercher": "Search",
   "Inclure dans le filtre": "Include in the filter",
   "Exclure du filtre": "Exclude from the filter",
