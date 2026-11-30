@@ -1504,6 +1504,7 @@ export function App() {
             format={activeFormat}
             filtered={filtered}
             reveal={reveal?.forKey === currentViewKey ? reveal : undefined}
+            growing={filtered && !filterProgress?.done}
             currentMatchRow={active.search?.current?.row}
             matchDensity={matchDensity}
             anchorLine={anchor?.tabId === active.info.tabId && (!filtered || active.filterSuspended) ? anchor.line : undefined}
