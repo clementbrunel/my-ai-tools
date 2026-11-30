@@ -16,6 +16,8 @@ interface Props {
   onCloseMany(tabIds: TabId[]): void;
   /** Gives the tab a custom name (empty = back to the file name). */
   onRename(tabId: TabId, name: string): void;
+  /** Drag & drop: puts the tab before `beforeId` (absent = after the last file tab). */
+  onMove(tabId: TabId, beforeId: TabId | undefined): void;
   /** Opens files from the file dialog. */
   onOpen(): void;
   /** Docker panel toggle (absent when the feature is disabled). */
@@ -24,7 +26,7 @@ interface Props {
   onOpenAll?: (() => void) | undefined;
 }
 
-export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRename, onOpen, docker, onOpenAll }: Props) {
+export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRename, onMove, onOpen, docker, onOpenAll }: Props) {
   const [editing, setEditing] = useState<TabId | undefined>(undefined);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | undefined>();
   // bar order: the files, then the pinned "All" tab
@@ -64,6 +66,27 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
   };
   const cancelled = useRef(false);
 
+  // Drag & drop reordering of the file tabs (the "All" tab stays pinned at the end).
+  const fileIds = tabs.filter((t) => !t.merged).map((t) => t.info.tabId);
+  const [dragId, setDragId] = useState<TabId | undefined>(undefined);
+  const [drop, setDrop] = useState<{ tabId: TabId; side: "before" | "after" } | undefined>(undefined);
+  const navRef = useRef<HTMLElement>(null);
+  const endDrag = (): void => {
+    setDragId(undefined);
+    setDrop(undefined);
+  };
+  /** Tab the dragged one would be put before, from the drop marker (undefined = at the end). */
+  const dropBefore = (target: { tabId: TabId; side: "before" | "after" }): TabId | undefined =>
+    target.side === "before" ? target.tabId : fileIds[fileIds.indexOf(target.tabId) + 1];
+  /** The drop marker, or undefined when dropping there would not move the tab. */
+  const visibleDrop = (() => {
+    if (!dragId || !drop) return undefined;
+    const from = fileIds.indexOf(dragId);
+    const before = dropBefore(drop);
+    const to = before === undefined ? fileIds.length : fileIds.indexOf(before);
+    return to === from || to === from + 1 ? undefined : drop;
+  })();
+
   const renderTab = (tab: TabState) => {
       const { tabId } = tab.info;
       const path = tabUri(tab);
@@ -73,9 +96,34 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
       return (
         <div
           key={tabId}
+          data-tab-id={tabId}
           role="tab"
           aria-selected={active}
-          className={["tab", active && "active", tab.merged && "tab-merged"].filter(Boolean).join(" ")}
+          className={[
+            "tab",
+            active && "active",
+            tab.merged && "tab-merged",
+            dragId === tabId && "dragging",
+            visibleDrop?.tabId === tabId && `drop-${visibleDrop.side}`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          draggable={!tab.merged && editing !== tabId}
+          onDragStart={(e) => {
+            e.dataTransfer.setData("application/x-cbl-log-tab", tabId);
+            e.dataTransfer.effectAllowed = "move";
+            setDragId(tabId);
+          }}
+          onDragEnd={endDrag}
+          onDragOver={(e) => {
+            if (!dragId || tab.merged) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = "move";
+            const rect = e.currentTarget.getBoundingClientRect();
+            const side = e.clientX < rect.left + rect.width / 2 ? "before" : "after";
+            if (drop?.tabId !== tabId || drop.side !== side) setDrop({ tabId, side });
+          }}
           title={tab.message ? `${path}\n${tab.message}` : path}
           onDoubleClick={() => setEditing(tabId)}
           onClick={() => onActivate(tabId)}
@@ -134,7 +182,28 @@ export function TabBar({ tabs, activeId, onActivate, onClose, onCloseMany, onRen
   };
 
   return (
-    <nav className="tabs" role="tablist">
+    <nav
+      ref={navRef}
+      className="tabs"
+      role="tablist"
+      onDragOver={(e) => {
+        if (!dragId) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        // past the last file tab (on "+" or the empty strip): drop at the end
+        const last = fileIds[fileIds.length - 1];
+        const lastEl = last && navRef.current?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(last)}"]`);
+        if (last && lastEl && e.clientX > lastEl.getBoundingClientRect().right && (drop?.tabId !== last || drop.side !== "after")) {
+          setDrop({ tabId: last, side: "after" });
+        }
+      }}
+      onDrop={(e) => {
+        if (!dragId) return;
+        e.preventDefault();
+        if (drop) onMove(dragId, dropBefore(drop));
+        endDrag();
+      }}
+    >
       {docker && (
         <button type="button" className={docker.open ? "tab-docker on" : "tab-docker"} aria-pressed={docker.open} onClick={docker.onToggle} title={t("Conteneurs Docker (Ctrl+Maj+D)")} aria-label={t("Panneau Docker")}>
           <WhaleIcon />
