@@ -41,6 +41,12 @@ interface Props {
    * the top (keeping the position when the view changes).
    */
   reveal?: { row: number; nonce: number; align?: "center" | "top" } | undefined;
+  /**
+   * The view is still growing from its start (filter scan in progress): a reveal beyond its current end
+   * waits for the row to arrive instead of landing on the end (which would switch follow mode on and pin
+   * the view to the scan front, blank until the scan ends).
+   */
+  growing?: boolean | undefined;
   /** Line number of the current search match (outlined). */
   currentMatchRow?: number | undefined;
   /**
@@ -85,7 +91,7 @@ interface Props {
 }
 
 /** Virtualized, fixed-height-row view of a tab's lines. Follow mode keeps the end in view. */
-export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
+export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, growing = false, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
   const rowHeight = rowHeightFor(fontSize);
   // Following a growing file: show only the rows the cache can already give. The new lines are being
   // fetched; rendering them now would paint blank rows at the bottom that fill in a moment later.
@@ -173,18 +179,45 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     : computeRowLevels(format, (row) => cache.getRow(row)?.text, base + range.first, range.count);
   if (viewRowRef) viewRowRef.current = base + scrollTopToRow(scrollTop, viewportHeight, total, rowHeight);
 
-  // Reveal request: center the row (search hit).
+  /** A reveal whose row the growing view does not hold yet: applied once the row arrives. */
+  const pendingReveal = useRef<{ row: number; align?: "center" | "top" | undefined } | undefined>(undefined);
+  /** Scrolls to a reveal target; false (nothing done) while the row is beyond the end of a growing view. */
+  const applyReveal = useCallback(
+    (target: { row: number; align?: "center" | "top" | undefined }, canWait: boolean): boolean => {
+      const el = scrollerRef.current;
+      if (!el) return false;
+      const { viewportHeight: vh, total: count, base: origin, rowHeight: rh } = latest.current;
+      const wanted = Math.max(target.row - origin, 0);
+      if (canWait && wanted >= count) return false;
+      const relative = Math.min(wanted, Math.max(0, count - 1));
+      const top = target.align === "top" ? relative : Math.max(0, relative - Math.floor(vh / rh / 2));
+      el.scrollTop = rowToScrollTop(top, vh, count, rh);
+      commitScroll(el.scrollTop);
+      return true;
+    },
+    [commitScroll],
+  );
+  /** The user takes over the scroll position: a reveal still waiting must not yank the view later. */
+  const dropPendingReveal = useCallback(() => {
+    pendingReveal.current = undefined;
+  }, []);
+
+  // Reveal request: center the row (search hit) or put it at the top (view change).
   const revealNonce = reveal?.nonce;
   useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || reveal === undefined) return;
-    const { viewportHeight: vh, total: count, base: origin, rowHeight: rh } = latest.current;
-    const relative = Math.min(Math.max(reveal.row - origin, 0), Math.max(0, count - 1));
-    const target = reveal.align === "top" ? relative : Math.max(0, relative - Math.floor(vh / rh / 2));
-    el.scrollTop = rowToScrollTop(target, vh, count, rh);
-    commitScroll(el.scrollTop);
+    if (reveal === undefined) return;
+    const target = { row: reveal.row, align: reveal.align };
+    pendingReveal.current = applyReveal(target, growing) ? undefined : target;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealNonce]);
+
+  // The view grew (or finished growing): apply the reveal that was waiting for its row.
+  useLayoutEffect(() => {
+    const target = pendingReveal.current;
+    if (!target || viewportHeight === 0) return;
+    if (follow) pendingReveal.current = undefined;
+    else if (applyReveal(target, growing)) pendingReveal.current = undefined;
+  }, [total, growing, follow, viewportHeight, applyReveal]);
 
   // New font size: keep the same first visible row (follow mode re-pins the end by itself).
   const previousRowHeight = useRef(rowHeight);
@@ -243,6 +276,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const scrollToRow = useCallback((row: number) => {
     const el = scrollerRef.current;
     if (!el) return;
+    pendingReveal.current = undefined;
     const { viewportHeight: vh, total: count, rowHeight: rh } = latest.current;
     el.scrollTop = rowToScrollTop(Math.min(Math.max(row, 0), Math.max(0, count - 1)), vh, count, rh);
   }, []);
@@ -250,6 +284,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const scrollToEnd = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
+    pendingReveal.current = undefined;
     onFollowChange(true);
     el.scrollTop = el.scrollHeight - el.clientHeight;
   }, [onFollowChange]);
@@ -373,6 +408,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
 
   /** Mouse down on a row's text: starts a selection, which the drag extends, scrolling past the viewport edges. */
   const onMouseDown = (e: React.MouseEvent): void => {
+    dropPendingReveal(); // the user takes over (click, scrollbar drag)
     if (allSelected) setAllSelected(false);
     if (e.button !== 0) return;
     const target = e.target as Element;
@@ -577,7 +613,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
         ref={scrollerRef}
         className={showLineNumbers ? "viewport" : "viewport no-line-numbers"}
         style={{ fontFamily: fontStack(fontFamily), fontSize, lineHeight: `${rowHeight}px` }}
-        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onMouseDown={onMouseDown}>
+        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onWheel={dropPendingReveal} onKeyDown={dropPendingReveal} onMouseDown={onMouseDown}>
         <div className="viewport-spacer" style={{ height: contentHeight(total, rowHeight) }}>
           <div className="viewport-window" style={{ transform: `translateY(${range.top}px)` }}>
             {rows}
