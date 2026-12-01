@@ -74,7 +74,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ["Clic droit"], label: t("Menu : copier, rechercher, inclure / exclure le texte") },
       { keys: ["Ctrl", "C"], label: t("Copier le texte sélectionné") },
       { keys: ["Ctrl", "A"], label: t("Tout sélectionner, puis Ctrl+C pour tout copier") },
-      { keys: ["Ctrl", "Maj", "C"], label: t("Après Ctrl+A : tout copier avec les numéros de ligne") },
+      { keys: ["Ctrl", "Maj", "C"], label: t("Copier la sélection (ou tout, après Ctrl+A) avec les numéros de ligne") },
       { keys: ["Échap"], label: t("Annuler la sélection de toutes les lignes") },
     ],
   },
