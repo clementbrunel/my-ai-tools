@@ -47,18 +47,22 @@ function layout(logText: Element): { nodes: Text[]; starts: number[]; full: stri
  * `logText`; undefined elsewhere (gutter, decorations, another row).
  */
 export function columnAt(x: number, y: number, logText: Element): number | undefined {
+  return caretColumn(x, y, logText, layout(logText));
+}
+
+function caretColumn(x: number, y: number, logText: Element, { nodes, starts }: ReturnType<typeof layout>): number | undefined {
   const caret = caretAt(x, y);
   if (!caret || caret.node.nodeType !== Node.TEXT_NODE || !logText.contains(caret.node)) return undefined;
-  const { nodes, starts } = layout(logText);
   const index = nodes.indexOf(caret.node as Text);
   return index < 0 ? undefined : starts[index]! + caret.offset;
 }
 
 /** Bounds `[start, end)` of the word of `logText` under a point; undefined on blanks, separators or past the end of the line. */
 export function wordAt(x: number, y: number, logText: Element): [number, number] | undefined {
-  const col = columnAt(x, y, logText);
+  const text = layout(logText);
+  const col = caretColumn(x, y, logText, text);
   if (col === undefined) return undefined;
-  const { nodes, starts, full } = layout(logText);
+  const { nodes, starts, full } = text;
   const bounds = wordBounds(full, col);
   if (!bounds) return undefined;
 

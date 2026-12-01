@@ -8,7 +8,7 @@ import type { PageCache } from "./page-cache";
 import { marksByRow, rollMarkLabel, type RollMark } from "./roll-mark";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { MatchMarkers } from "./MatchMarkers";
-import { containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
+import { comparePos, containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
 import { columnAt, wordAt } from "./text-target";
 import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, scrollTopToRowFloat, visibleRange } from "./viewport-math";
 import { DEFAULT_FONT_SIZE, fmtNumber, fontStack, rowHeightFor } from "@cbl-log/shared";
@@ -108,7 +108,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const selectionRef = useRef<TextSelection | undefined>(undefined);
   const setSelection = useCallback((next: TextSelection | undefined) => {
     const prev = selectionRef.current;
-    if (prev === next || (prev && next && prev.anchor.row === next.anchor.row && prev.anchor.col === next.anchor.col && prev.focus.row === next.focus.row && prev.focus.col === next.focus.col)) return;
+    if (prev === next || (prev && next && comparePos(prev.anchor, next.anchor) === 0 && comparePos(prev.focus, next.focus) === 0)) return;
     selectionRef.current = next;
     setSelectionState(next);
   }, []);
@@ -254,30 +254,6 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     el.scrollTop = el.scrollHeight - el.clientHeight;
   }, [onFollowChange]);
 
-  /** Copies every row of the view (Ctrl+A then Ctrl+C); partial copies are the browser's own text selection. */
-  const copyAll = useCallback(
-    async (withLineNumbers: boolean) => {
-      const { base: first, realTotal: end } = latest.current;
-      const count = end - first;
-      if (count <= 0) return;
-      if (count > MAX_COPY_ROWS) {
-        onNotice(t("Sélection trop grande pour la copie (max {n} lignes).", { n: fmtNumber(MAX_COPY_ROWS) }), true);
-        return;
-      }
-      try {
-        const rows: Row[] = [];
-        for (let from = first; from < end; from += COPY_CHUNK) {
-          rows.push(...(await fetchRows(from, Math.min(COPY_CHUNK, end - from))));
-        }
-        await navigator.clipboard.writeText(formatRows(rows, withLineNumbers));
-        onNotice(withLineNumbers ? t("{n} ligne(s) copiée(s) avec numéros.", { n: fmtNumber(rows.length) }) : t("{n} ligne(s) copiée(s).", { n: fmtNumber(rows.length) }));
-      } catch (err) {
-        onNotice(t("Copie impossible : {error}", { error: err instanceof Error ? err.message : String(err) }), true);
-      }
-    },
-    [fetchRows, onNotice],
-  );
-
   /** Rows `[first, first + count)`, from the cache when it has them all, else from the engine. */
   const readRows = useCallback(
     async (first: number, count: number): Promise<Row[]> => {
@@ -297,25 +273,48 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     [cache, fetchRows],
   );
 
-  /** Copies the text selection (with line numbers: each line prefixed with its number and a tab). */
-  const copySelection = useCallback(
-    async (withLineNumbers: boolean) => {
-      const sel = selectionRef.current;
-      if (!sel || isCollapsed(sel)) return;
-      const count = rowCount(sel);
+  /**
+   * Copies rows `[first, first + count)` as `format` writes them, within MAX_COPY_ROWS. The number of
+   * lines copied is announced for a whole-view copy, or as soon as there are several.
+   */
+  const copyRows = useCallback(
+    async (first: number, count: number, format: (rows: Row[]) => string, withLineNumbers: boolean, announce: boolean) => {
+      if (count <= 0) return;
       if (count > MAX_COPY_ROWS) {
         onNotice(t("Sélection trop grande pour la copie (max {n} lignes).", { n: fmtNumber(MAX_COPY_ROWS) }), true);
         return;
       }
       try {
-        const rows = await readRows(ordered(sel).start.row, count);
-        await navigator.clipboard.writeText(selectionText(sel, rows, withLineNumbers));
-        if (count > 1) onNotice(t("{n} ligne(s) copiée(s).", { n: fmtNumber(count) }));
+        const rows = await readRows(first, count);
+        await navigator.clipboard.writeText(format(rows));
+        if (announce || rows.length > 1) {
+          const n = fmtNumber(rows.length);
+          onNotice(withLineNumbers ? t("{n} ligne(s) copiée(s) avec numéros.", { n }) : t("{n} ligne(s) copiée(s).", { n }));
+        }
       } catch (err) {
         onNotice(t("Copie impossible : {error}", { error: err instanceof Error ? err.message : String(err) }), true);
       }
     },
     [readRows, onNotice],
+  );
+
+  /** Copies every row of the view (Ctrl+A then Ctrl+C). */
+  const copyAll = useCallback(
+    (withLineNumbers: boolean) => {
+      const { base: first, realTotal: end } = latest.current;
+      return copyRows(first, end - first, (rows) => formatRows(rows, withLineNumbers), withLineNumbers, true);
+    },
+    [copyRows],
+  );
+
+  /** Copies the text selection (with line numbers: each line prefixed with its number and a tab). */
+  const copySelection = useCallback(
+    (withLineNumbers: boolean) => {
+      const sel = selectionRef.current;
+      if (!sel || isCollapsed(sel)) return Promise.resolve();
+      return copyRows(ordered(sel).start.row, rowCount(sel), (rows) => selectionText(sel, rows, withLineNumbers), withLineNumbers, false);
+    },
+    [copyRows],
   );
 
   /**
@@ -474,7 +473,12 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     e.preventDefault();
     const pos = posAt(e.clientX, e.clientY);
     let target = selectionRef.current;
-    const blank = !!target && !isMultiline(target) && selectionText(target, [cache.getRow(target.anchor.row) ?? { lineNo: 0, text: "", truncated: false }]).trim() === "";
+    // text of a one-line selection: its row is under the pointer, so in the cache
+    const lineText = (sel: TextSelection): string => {
+      const row = cache.getRow(sel.anchor.row);
+      return row ? selectionText(sel, [row]) : "";
+    };
+    const blank = !!target && !isMultiline(target) && lineText(target).trim() === "";
     if (!pos || isCollapsed(target) || blank || !containsPos(target!, pos)) {
       // no selection under the pointer: aim at the word there (and highlight it)
       const word = pos ? unitAt(pos, e.clientX, e.clientY, 2) : undefined;
@@ -485,8 +489,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     const items: MenuItem[] = [];
     if (target) {
       const multiline = isMultiline(target);
-      // one line: it is under the pointer, so in the cache
-      const text = multiline ? "" : selectionText(target, [cache.getRow(target.anchor.row) ?? { lineNo: 0, text: "", truncated: false }]);
+      const text = multiline ? "" : lineText(target);
       const oneLine = multiline ? t("Réservé à une sélection sur une seule ligne") : undefined;
       items.push({ label: t("Copier"), onSelect: () => void copySelection(false) });
       if (onSearchText) items.push({ label: t("Rechercher"), disabled: multiline, title: oneLine, onSelect: () => onSearchText(text) });
