@@ -10,7 +10,7 @@ import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { MatchMarkers } from "./MatchMarkers";
 import { containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
 import { columnAt, wordAt } from "./text-target";
-import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, visibleRange } from "./viewport-math";
+import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, scrollTopToRowFloat, visibleRange } from "./viewport-math";
 import { DEFAULT_FONT_SIZE, fmtNumber, fontStack, rowHeightFor } from "@cbl-log/shared";
 import { t } from "@cbl-log/shared";
 
@@ -332,9 +332,15 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
       const cy = Math.min(Math.max(y, box.top + 1), box.top + el.clientHeight - 1);
       const rowEl = document.elementFromPoint(cx, cy)?.closest<HTMLElement>(".log-row");
       if (!rowEl || !el.contains(rowEl)) {
-        // below the last line: the end of the content
-        const last = origin + count - 1;
-        return { row: last, col: cache.getRow(last)?.text.length ?? 0 };
+        // No row drawn there: below the last line, or (fast auto-scroll) rows React has not rendered
+        // yet. The scroll position tells which row it is.
+        const { viewportHeight: vh, rowHeight: rh } = latest.current;
+        const at = scrollTopToRowFloat(el.scrollTop, vh, count, rh) + (cy - box.top) / rh;
+        if (at >= count) {
+          const last = origin + count - 1;
+          return { row: last, col: cache.getRow(last)?.text.length ?? 0 };
+        }
+        return { row: origin + Math.max(0, Math.floor(at)), col: 0 };
       }
       const row = Number(rowEl.dataset.row);
       const length = cache.getRow(row)?.text.length ?? 0;
@@ -403,19 +409,22 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
       const dx = speed(state.x - (box.left + el.clientWidth)) - speed(box.left - state.x);
       if (dy !== 0) el.scrollTop += dy;
       if (dx !== 0) el.scrollLeft += dx;
-      extend();
+      // pointer still inside: mousemove already extends, no need to hit-test every frame
+      if (dy !== 0 || dx !== 0) extend();
       state.frame = requestAnimationFrame(tick);
     };
     const onMove = (ev: MouseEvent): void => {
+      // button released where no mouseup reached us (outside the window): end the drag
+      if (ev.buttons === 0) return onUp();
       state.x = ev.clientX;
       state.y = ev.clientY;
       extend();
     };
-    const onUp = (): void => {
+    function onUp(): void {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
       if (drag.current === state) stopDrag();
-    };
+    }
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
     state.frame = requestAnimationFrame(tick);
@@ -465,7 +474,8 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     e.preventDefault();
     const pos = posAt(e.clientX, e.clientY);
     let target = selectionRef.current;
-    if (!pos || isCollapsed(target) || !containsPos(target!, pos)) {
+    const blank = !!target && !isMultiline(target) && selectionText(target, [cache.getRow(target.anchor.row) ?? { lineNo: 0, text: "", truncated: false }]).trim() === "";
+    if (!pos || isCollapsed(target) || blank || !containsPos(target!, pos)) {
       // no selection under the pointer: aim at the word there (and highlight it)
       const word = pos ? unitAt(pos, e.clientX, e.clientY, 2) : undefined;
       target = word && !isCollapsed(word) ? word : undefined;
