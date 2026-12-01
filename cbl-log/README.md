@@ -26,9 +26,11 @@ séparateur à chaque archive. Quand des archives plus anciennes existent, un av
 
 ## Sélectionner, copier, rebondir sur un terme
 
-- Le texte des lignes se sélectionne à la souris comme dans un navigateur (un mot au double-clic, un morceau en
-  glissant) ; `Ctrl+C` copie la sélection, sans le gutter (numéro, niveau). La sélection vit dans les lignes
-  affichées : si le défilement l'éloigne de l'écran, elle s'efface.
+- Le texte des lignes se sélectionne à la souris (un mot au double-clic, une ligne au triple-clic, un morceau en
+  glissant, `Maj+clic` pour étendre) ; `Ctrl+C` copie la sélection, sans le gutter (numéro, niveau),
+  `Ctrl+Maj+C` avec les numéros de ligne. La sélection peut dépasser l'écran : glisser au-delà du bord fait
+  défiler (d'autant plus vite que le pointeur est loin) et le début reste sélectionné (copie limitée à
+  200 000 lignes). `Échap` l'efface.
 - `Ctrl+A` puis `Ctrl+C` copie **toutes** les lignes de la vue (`Ctrl+Maj+C` avec les numéros de ligne).
 - **Clic droit** sur un mot (il est surligné) ou sur la sélection : *Copier*, *Rechercher* (remplit la barre de
   recherche, en texte littéral), *Inclure dans le filtre*, *Exclure du filtre* (puces + / − de la barre de filtre).

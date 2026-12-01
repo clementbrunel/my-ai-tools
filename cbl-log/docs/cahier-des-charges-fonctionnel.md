@@ -140,7 +140,7 @@ Priorités : **P0** = MVP (parité BareTail utile), **P1** = V1 (ce qui justifie
 
 | ID     | Exigence                                                                                              | Prio |
 |--------|-------------------------------------------------------------------------------------------------------|------|
-| B-01   | **Sélectionner du texte** dans une ligne (un mot, un morceau, quelques lignes) à la souris et le copier (`Ctrl+C`) ; le gutter (numéro, niveau), le séparateur de rotation et le badge de repli ne font jamais partie du texte copié | P0   |
+| B-01   | **Sélectionner du texte** dans une ligne (un mot, un morceau, quelques lignes) à la souris et le copier (`Ctrl+C`), y compris au-delà de l'écran (défilement automatique en glissant, le début de la sélection est conservé) ; le gutter (numéro, niveau), le séparateur de rotation et le badge de repli ne font jamais partie du texte copié | P0   |
 | B-02   | `Ctrl+A` puis `Ctrl+C` copie **toutes** les lignes de la vue (avec numéros : `Ctrl+Maj+C`), au-delà de la fenêtre affichée (max 200 000 lignes) | P0   |
 | B-03   | **Clic droit** sur un mot (surligné pendant que le menu est ouvert) ou sur une sélection d'une ligne : *Copier*, *Rechercher* (barre de recherche remplie en littéral, insensible à la casse), *Inclure dans le filtre*, *Exclure du filtre* | P0   |
 | B-04   | Double-clic sur le gutter (ou entrée du clic droit) : voir la ligne dans son contexte / dans son fichier / dans l'onglet Tout ; le double-clic sur le texte sélectionne un mot | P0   |
