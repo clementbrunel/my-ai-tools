@@ -6,6 +6,8 @@ import type { LevelFilterStatus } from "../filter/LevelPills";
 import { buildFormat, coverage, formatId, guessLevel, levelLabels, levelParts, lineRegex, tokenize } from "../formats/format-wizard";
 
 interface Props {
+  /** Changes with the active tab and its format status: the box starts over (fresh assistant, open if unknown). */
+  resetKey: string;
   /** Where the level filter of the active tab stands (it depends on the log format, not on the rules). */
   status: LevelFilterStatus;
   formatName?: string | undefined;
@@ -29,6 +31,8 @@ const LEVEL_CHOICES: { level: Level; label: string }[] = [
 /** "Format du fichier" box of the Profil tab: is the level read, and a 3-step assistant to describe the format when it is not. */
 export function FormatAssistant({ status, formatName, sample, takenIds, onSaved }: Props) {
   const [open, setOpen] = useState(status === "unknown");
+  /** Name of the format just written: the assistant is closed (a second click would write a copy). */
+  const [saved, setSaved] = useState<string | undefined>();
   return (
     <section className={`format-box ${status}`}>
       <h3>{t("Format du fichier (niveaux)")}</h3>
@@ -37,9 +41,18 @@ export function FormatAssistant({ status, formatName, sample, takenIds, onSaved 
       {status === "detecting" && <p>{t("Détection du format en cours…")}</p>}
       {status === "unknown" && <p className="format-ko">✗ {t("Format non reconnu : le filtre par niveau est grisé pour cet onglet.")}</p>}
       <p className="format-note">{t("Les niveaux viennent du format du fichier, pas des règles de surlignage de l'onglet Surlignage.")}</p>
+      {saved && <p>✓ {t("Format « {name} » enregistré : la détection du format est relancée.", { name: saved })}</p>}
       {status !== "merged" &&
         (open ? (
-          <Assistant sample={sample} takenIds={takenIds} onSaved={onSaved} />
+          <Assistant
+            sample={sample}
+            takenIds={takenIds}
+            onSaved={(id, name) => {
+              setOpen(false);
+              setSaved(name);
+              onSaved(id);
+            }}
+          />
         ) : (
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>
             {t("Décrire un autre format…")}
@@ -49,7 +62,7 @@ export function FormatAssistant({ status, formatName, sample, takenIds, onSaved 
   );
 }
 
-function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenIds" | "onSaved">) {
+function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenIds"> & { onSaved(id: string, name: string): void }) {
   const lines = useMemo(() => (sample ?? []).filter((l) => l.trim() !== ""), [sample]);
   const [lineNo, setLineNo] = useState(0);
   const [levelIndex, setLevelIndex] = useState<number | undefined>();
@@ -57,6 +70,7 @@ function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenI
   const [name, setName] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
+  const [folderError, setFolderError] = useState<string | undefined>();
 
   if (sample === undefined) return <p className="format-note">{t("Lecture du fichier…")}</p>;
   if (lines.length === 0) return <p className="format-note">{t("Le fichier est vide : l'assistant aura besoin d'au moins une ligne.")}</p>;
@@ -66,9 +80,10 @@ function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenI
   const regex = levelIndex === undefined ? undefined : lineRegex(tokens, levelIndex);
   const labels = regex ? levelLabels(regex, lines) : [];
   const levelOf = (label: string): Level | "" => meaning[label] ?? guessLevel(label) ?? "";
-  const levels = Object.fromEntries(labels.flatMap((l) => (levelOf(l) ? [[l, levelOf(l) as Level]] : [])));
+  const chosen = Object.fromEntries(labels.map((l) => [l, levelOf(l)]));
+  const anyLevel = labels.some((l) => levelOf(l) !== "");
   const finalName = name.trim() || t("Mon format");
-  const format = regex ? buildFormat(formatId(finalName, takenIds), finalName, regex, levels) : undefined;
+  const format = regex ? buildFormat(formatId(finalName, takenIds), finalName, regex, chosen) : undefined;
   const covered = format ? coverage(format, lines) : undefined;
 
   const pick = (index: number): void => {
@@ -81,7 +96,7 @@ function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenI
     setSaving(true);
     const result = await window.cblLog.saveFormat(format);
     setSaving(false);
-    if (result.ok) onSaved(format.id);
+    if (result.ok) onSaved(format.id, format.name);
     else setError(result.error);
   };
 
@@ -145,19 +160,20 @@ function Assistant({ sample, takenIds, onSaved }: Pick<Props, "sample" | "takenI
         </div>
       </div>
 
-      <div className={`format-step${Object.keys(levels).length > 0 ? "" : " pending"}`}>
+      <div className={`format-step${anyLevel ? "" : " pending"}`}>
         <span className="step-no">3</span>
         <div className="format-save">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Mon format")} aria-label={t("Nom du format")} />
-          <Button variant="primary" disabled={!format || Object.keys(levels).length === 0 || saving} onClick={() => void save()}>
+          <Button variant="primary" disabled={!format || !anyLevel || saving} onClick={() => void save()}>
             {t("Créer le format")}
           </Button>
-          <button type="button" className="link-btn" onClick={() => void window.cblLog.revealFormatsFolder()} title={t("Les formats sont des fichiers .json modifiables à la main")}>
+          <button type="button" className="link-btn" onClick={() => void window.cblLog.revealFormatsFolder().then(({ error: failed }) => setFolderError(failed))} title={t("Les formats sont des fichiers .json modifiables à la main")}>
             {t("Dossier des formats")}
           </button>
         </div>
       </div>
       {error && <p className="format-ko">{error}</p>}
+      {folderError && <p className="format-ko">{t("Impossible d'ouvrir le dossier des formats : {error}", { error: folderError })}</p>}
     </div>
   );
 }

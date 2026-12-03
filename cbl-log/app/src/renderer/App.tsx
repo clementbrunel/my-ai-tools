@@ -941,6 +941,7 @@ export function App() {
         else setSearchFocus((n) => n + 1);
       } else if (e.ctrlKey && e.key.toLowerCase() === "h") {
         e.preventDefault();
+        setRulesTab("rules");
         setRulesOpen(true);
       } else if (e.key === "Pause" && activeId) {
         e.preventDefault();
@@ -1370,6 +1371,7 @@ export function App() {
           tab={rulesTab}
           onTab={setRulesTab}
           format={{
+            resetKey: `${active?.info.tabId ?? ""}:${levelStatus}`,
             status: levelStatus,
             formatName: activeFormat?.format.name || activeFormat?.format.id,
             sample: rulesSample,
@@ -1580,7 +1582,10 @@ export function App() {
             onShowShortcuts={() => setShortcutsOpen(true)}
             onClear={() => dispatch({ type: "clear", tabId: active.info.tabId })}
             onUnclear={() => dispatch({ type: "unclear", tabId: active.info.tabId })}
-            onEditRules={() => setRulesOpen(true)}
+            onEditRules={() => {
+              setRulesTab("rules");
+              setRulesOpen(true);
+            }}
             dark={dark}
             profiles={ruleSets.map((s) => ({ id: s.id, name: s.name }))}
             profileChoice={profileChoice}

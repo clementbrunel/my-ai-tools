@@ -1,4 +1,4 @@
-import { detectFormat, compileFormat, parseLine, parseLogFormat } from "@cbl-log/shared";
+import { detectFormat, compileFormat, parseLine, parseLogFormat, type Level } from "@cbl-log/shared";
 import { describe, expect, it } from "vitest";
 import { buildFormat, coverage, formatId, guessLevel, levelLabels, levelParts, lineRegex, tokenize, tokenShape } from "./format-wizard";
 
@@ -31,7 +31,7 @@ describe("format assistant", () => {
     const line = lineRegex(tokenize(sample[0]!), 2)!;
     const labels = levelLabels(line, sample);
     expect(labels).toEqual(["ERR", "INF", "WRN", "DBG"]);
-    const levels = Object.fromEntries(labels.map((l) => [l, guessLevel(l)!]));
+    const levels: Record<string, Level | ""> = Object.fromEntries(labels.map((l) => [l, guessLevel(l) ?? ""]));
     const format = buildFormat("mon-app", "Mon app", line, levels);
     expect(parseLogFormat(JSON.stringify(format)).ok).toBe(true);
     expect(coverage(format, sample)).toEqual({ matched: 4, total: 5 });
@@ -40,6 +40,26 @@ describe("format assistant", () => {
     expect(detectFormat(sample, [compiled])?.format.id).toBe("mon-app");
     // does not claim lines of another layout
     expect(detectFormat(["2026-10-18 10:02:11.204 ERROR [main] c.e.App - boom"], [compiled])).toBeUndefined();
+  });
+
+  it("maps the usual labels that do not show up in the sample, unless the user said they are no level", () => {
+    const line = lineRegex(tokenize(sample[0]!), 2)!;
+    const format = buildFormat("mon-app", "Mon app", line, { ERR: "error", INF: "info", WRN: "warn", DBG: "" });
+    const compiled = compileFormat(format);
+    expect(parseLine(compiled, "12:05:00.000 [main] <FTL> Out of memory")?.level).toBe("fatal");
+    expect(parseLine(compiled, "12:05:00.000 [main] <trc> tick")?.level).toBe("trace");
+    expect(parseLine(compiled, sample[4]!)?.level).toBeUndefined();
+  });
+
+  it("only detects lines with a level label at the level position", () => {
+    const loose = ["app ERROR boom", "app INFO ok", "app WARN slow"];
+    const format = compileFormat(buildFormat("loose", "Loose", lineRegex(tokenize(loose[0]!), 1)!, { ERROR: "error", INFO: "info", WARN: "warn" }));
+    expect(detectFormat(loose, [format])?.format.id).toBe("loose");
+    // plain text whose second word is alphabetic is not claimed
+    expect(detectFormat(["Hello world again", "Starting the server now", "Everything looks fine"], [format])).toBeUndefined();
+    // a single-letter label does not match the start of a word
+    const short = compileFormat(buildFormat("short", "Short", lineRegex(tokenize("12:00 E boom"), 1)!, { E: "error" }));
+    expect(detectFormat(["12:00 Everything fine", "12:01 Every day", "12:02 Easy"], [short])).toBeUndefined();
   });
 
   it("guesses common level labels", () => {

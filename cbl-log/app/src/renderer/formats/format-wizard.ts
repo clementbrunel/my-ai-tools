@@ -45,6 +45,8 @@ export function levelParts(text: string): { before: string; word: string; after:
   return m ? { before: m[1]!, word: m[2]!, after: m[3]! } : undefined;
 }
 
+const LEVEL_GROUP = "(?<level>[A-Za-z]+)";
+
 /** Regex of the line: the tokens before the level by shape, the level, then the message. */
 export function lineRegex(tokens: readonly Token[], levelIndex: number): string | undefined {
   const parts = levelParts(tokens[levelIndex]?.text ?? "");
@@ -52,22 +54,24 @@ export function lineRegex(tokens: readonly Token[], levelIndex: number): string 
   let re = "^";
   tokens.slice(0, levelIndex + 1).forEach((tok, i) => {
     if (i > 0) re += tok.gap > 0 ? "\\s+" : "";
-    re += i < levelIndex ? tokenShape(tok.text) : `${flexible(parts.before)}(?<level>[A-Za-z]+)${flexible(parts.after)}`;
+    re += i < levelIndex ? tokenShape(tok.text) : `${flexible(parts.before)}${LEVEL_GROUP}${flexible(parts.after)}`;
   });
   return `${re}\\s*(?<msg>.*)$`;
 }
 
-const GUESSES: [RegExp, Level][] = [
-  [/^(FATAL|FTL|CRIT|CRITICAL|EMERG|ALERT|F)$/i, "fatal"],
-  [/^(ERROR|ERR|SEVERE|E)$/i, "error"],
-  [/^(WARN|WARNING|WRN|W)$/i, "warn"],
-  [/^(INFO|INF|NOTICE|I)$/i, "info"],
-  [/^(DEBUG|DBG|DBUG|CONFIG|FINE|D)$/i, "debug"],
-  [/^(TRACE|TRC|VERBOSE|FINER|FINEST|T|V)$/i, "trace"],
-];
+/** Usual level labels (upper case; format lookups also try the upper-cased label). */
+export const LEVEL_WORDS: Readonly<Record<Level, readonly string[]>> = {
+  fatal: ["FATAL", "FTL", "CRIT", "CRITICAL", "CRT", "EMERG", "ALERT", "F"],
+  error: ["ERROR", "ERR", "SEVERE", "E"],
+  warn: ["WARN", "WARNING", "WRN", "W"],
+  info: ["INFO", "INF", "NOTICE", "I"],
+  debug: ["DEBUG", "DBG", "DBUG", "CONFIG", "FINE", "D"],
+  trace: ["TRACE", "TRC", "VERBOSE", "VRB", "FINER", "FINEST", "T", "V"],
+};
 
 /** cbl-log level a label most likely means (undefined: the user has to say). */
-export const guessLevel = (label: string): Level | undefined => GUESSES.find(([re]) => re.test(label))?.[1];
+export const guessLevel = (label: string): Level | undefined =>
+  LEVELS.find((level) => LEVEL_WORDS[level].includes(label.toUpperCase()));
 
 /** Distinct level labels the regex finds in the sample, in order of appearance. */
 export function levelLabels(line: string, sample: readonly string[]): string[] {
@@ -94,16 +98,39 @@ export function formatId(name: string, taken: readonly string[]): string {
   return id;
 }
 
-/** The user format: lines that do not match (stack traces) belong to the record above them. */
-export function buildFormat(id: string, name: string, line: string, levels: Readonly<Record<string, Level>>): LogFormat {
+/**
+ * The user format. `chosen` is what the user said of each label seen in the sample ("" = no level).
+ * The usual labels are mapped too, so that a level that only shows up later in the file (FATAL,
+ * TRACE…) still has one. Detection asks for one of these labels at the level position, so that a
+ * format built from a loose line (words without digits) does not claim unrelated files.
+ * Lines that do not match (stack traces) belong to the record above them.
+ */
+export function buildFormat(id: string, name: string, line: string, chosen: Readonly<Record<string, Level | "">>): LogFormat {
+  const levels: Record<string, Level> = {};
+  for (const level of LEVELS) for (const word of LEVEL_WORDS[level]) levels[word] = level;
+  for (const [label, level] of Object.entries(chosen)) {
+    if (level) levels[label] = level;
+    else {
+      delete levels[label];
+      delete levels[label.toUpperCase()];
+    }
+  }
+  const words = new Set<string>();
+  for (const label of Object.keys(levels)) {
+    words.add(label);
+    words.add(label.toLowerCase());
+    words.add(label[0]! + label.slice(1).toLowerCase());
+  }
+  // longest first: ERROR before ERR before E
+  const alternatives = [...words].sort((a, b) => b.length - a.length).join("|");
   return {
     schemaVersion: 1,
     id,
     name,
-    detect: line,
+    detect: line.replace(LEVEL_GROUP, `(?:${alternatives})(?![A-Za-z])`),
     line,
     dateOrder: "mdy",
-    levels: { ...levels },
+    levels,
     levelFallbacks: [],
     continuation: "not-line",
   };

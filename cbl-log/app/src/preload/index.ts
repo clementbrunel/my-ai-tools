@@ -45,7 +45,7 @@ const api: CblLogApi = {
   saveSession: (session) => ipcRenderer.invoke("session:save", session) as Promise<void>,
   loadFormats: () => ipcRenderer.invoke("formats:load") as ReturnType<CblLogApi["loadFormats"]>,
   saveFormat: (format) => ipcRenderer.invoke("formats:save", format) as ReturnType<CblLogApi["saveFormat"]>,
-  revealFormatsFolder: () => ipcRenderer.invoke("formats:reveal") as Promise<string>,
+  revealFormatsFolder: () => ipcRenderer.invoke("formats:reveal") as ReturnType<CblLogApi["revealFormatsFolder"]>,
   onOpenFeedback: (cb) => {
     const listener = (): void => cb();
     ipcRenderer.on("feedback:open", listener);

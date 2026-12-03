@@ -152,7 +152,7 @@ export function RulesEditor({ tab, onTab, format, sets, selectedId, choice, auto
               })}
             </div>
           </section>
-          <FormatAssistant {...format} />
+          <FormatAssistant key={format.resetKey} {...format} />
         </>
       ) : (
         <>

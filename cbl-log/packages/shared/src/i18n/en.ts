@@ -180,6 +180,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Filtre par niveau : détection du format de log en cours…": "Level filter: detecting the log format…",
   "Pourquoi le filtre par niveau est-il indisponible ?": "Why is the level filter unavailable?",
   "brut": "raw",
+  "Format « {name} » enregistré : la détection du format est relancée.": "Format \"{name}\" saved: format detection runs again.",
+  "Impossible d'ouvrir le dossier des formats : {error}": "Could not open the formats folder: {error}",
   "Formats": "Formats",
   "Même réglage que « Profil » dans la barre d'état ; « Auto » choisit le profil d'après le format du fichier": "Same setting as \"Profile\" in the status bar; \"Auto\" picks the profile from the file's format",
   "Profil utilisé par cet onglet": "Profile used by this tab",

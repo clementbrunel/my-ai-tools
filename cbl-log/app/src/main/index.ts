@@ -388,8 +388,9 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle("formats:reveal", async () => {
     const dir = join(app.getPath("userData"), "formats");
     mkdirSync(dir, { recursive: true });
-    await shell.openPath(dir);
-    return dir;
+    // openPath reports a failure as a message instead of throwing
+    const error = await shell.openPath(dir);
+    return error ? { path: dir, error } : { path: dir };
   });
   ipcMain.handle("session:load", () => loadSession(app.getPath("userData")));
   ipcMain.handle("session:save", (_event, session: Session) => saveSession(app.getPath("userData"), session).then(() => undefined));
