@@ -1,6 +1,6 @@
 import "./FormatAssistant.css";
 import { useMemo, useState } from "react";
-import { t, type Level } from "@cbl-log/shared";
+import { DETECT_SAMPLE_LINES, t, type Level } from "@cbl-log/shared";
 import { Button } from "../ui/Button";
 import type { LevelFilterStatus } from "../filter/LevelPills";
 import { buildFormat, coverage, formatId, guessLevel, levelLabels, levelParts, lineRegex, tokenize } from "../formats/format-wizard";
@@ -37,19 +37,22 @@ export function FormatAssistant({ status, formatName, sample, takenIds, onSaved 
   // (once it fits, the status turns "ok" and the parent starts the box over).
   const pending = status === "unknown" && saved !== undefined;
   const loaded = pending && takenIds.includes(saved.id);
+  const working = status === "ok" || status === "merged";
+  const detecting = status === "detecting" || (pending && !loaded);
   return (
     <section className={`format-box ${status}`}>
       <h3>{t("Format du fichier (niveaux)")}</h3>
       {status === "ok" && <p>✓ {t("Niveaux lus avec le format « {name} » : le filtre ERROR / WARN / INFO… fonctionne pour cet onglet.", { name: formatName ?? "" })}</p>}
       {status === "merged" && <p>✓ {t("Onglet « Tout » : chaque fichier garde le format avec lequel ses niveaux sont lus.")}</p>}
-      {status === "detecting" && <p>{t("Détection du format en cours…")}</p>}
+      {status === "detecting" && <p>{t("Détection du format en cours (sur les {n} premières lignes du fichier)…", { n: DETECT_SAMPLE_LINES })}</p>}
       {status === "unknown" && !pending && <p className="format-ko">✗ {t("Format non reconnu : le filtre par niveau est grisé pour cet onglet.")}</p>}
       {pending && !loaded && <p>{t("Format « {name} » enregistré, détection en cours…", { name: saved.name })}</p>}
       {pending && loaded && (
         <p className="format-ko">✗ {t("Le format « {name} » est enregistré mais ne reconnaît pas assez de lignes de ce fichier : le filtre par niveau reste grisé.", { name: saved.name })}</p>
       )}
-      <p className="format-note">{t("Les niveaux viennent du format du fichier, pas des règles de surlignage de l'onglet Surlignage.")}</p>
-      {status !== "merged" &&
+      {!working && <p className="format-note">{t("Les niveaux viennent du format du fichier, pas des règles de surlignage de l'onglet Surlignage.")}</p>}
+      {/* nothing to create while a detection runs: it may well find a format */}
+      {status !== "merged" && !detecting &&
         (open ? (
           <Assistant
             sample={sample}
