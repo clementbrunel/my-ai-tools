@@ -73,7 +73,7 @@ const Navbar: React.FC = () => {
   ).filter((link) => !link.gagesTab || showGagesTab);
 
   return (
-    <nav className="wc-header shadow-lg sticky top-0 z-50">
+    <nav className="wc-header safe-top shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="flex items-center justify-between h-16">
 

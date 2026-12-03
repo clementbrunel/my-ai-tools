@@ -8,9 +8,9 @@ import type { PageCache } from "./page-cache";
 import { marksByRow, rollMarkLabel, type RollMark } from "./roll-mark";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { MatchMarkers } from "./MatchMarkers";
-import { formatRows, MAX_COPY_ROWS } from "./selection";
-import { hasTextSelection, selectionAt, selectRange, wordAt, type TextTarget } from "./text-target";
-import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, visibleRange } from "./viewport-math";
+import { comparePos, containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
+import { columnAt, wordAt } from "./text-target";
+import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, scrollTopToRowFloat, visibleRange } from "./viewport-math";
 import { DEFAULT_FONT_SIZE, fmtNumber, fontStack, rowHeightFor } from "@cbl-log/shared";
 import { t } from "@cbl-log/shared";
 
@@ -41,6 +41,12 @@ interface Props {
    * the top (keeping the position when the view changes).
    */
   reveal?: { row: number; nonce: number; align?: "center" | "top" } | undefined;
+  /**
+   * The view is still growing from its start (filter scan in progress): a reveal beyond its current end
+   * waits for the row to arrive instead of landing on the end (which would switch follow mode on and pin
+   * the view to the scan front, blank until the scan ends).
+   */
+  growing?: boolean | undefined;
   /** Line number of the current search match (outlined). */
   currentMatchRow?: number | undefined;
   /**
@@ -85,7 +91,7 @@ interface Props {
 }
 
 /** Virtualized, fixed-height-row view of a tab's lines. Follow mode keeps the end in view. */
-export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
+export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, growing = false, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
   const rowHeight = rowHeightFor(fontSize);
   // Following a growing file: show only the rows the cache can already give. The new lines are being
   // fetched; rendering them now would paint blank rows at the bottom that fill in a moment later.
@@ -99,6 +105,21 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const [gotoOpen, setGotoOpen] = useState(false);
   /** Ctrl+A: every row of the view is selected (for copying; text selection itself is the browser's). */
   const [allSelected, setAllSelected] = useState(false);
+  /**
+   * Text selection (mouse drag, double / triple click), kept as row/column positions rather than as the
+   * browser's DOM selection: rows leave the DOM as they scroll out of the virtualized window, which
+   * would lose a native selection — it could then never extend beyond the visible lines.
+   */
+  const [selection, setSelectionState] = useState<TextSelection | undefined>();
+  const selectionRef = useRef<TextSelection | undefined>(undefined);
+  const setSelection = useCallback((next: TextSelection | undefined) => {
+    const prev = selectionRef.current;
+    if (prev === next || (prev && next && comparePos(prev.anchor, next.anchor) === 0 && comparePos(prev.focus, next.focus) === 0)) return;
+    selectionRef.current = next;
+    setSelectionState(next);
+  }, []);
+  /** Mouse drag in progress: last pointer position (outside the viewport, it scrolls toward it). */
+  const drag = useRef<{ x: number; y: number; frame: number } | undefined>(undefined);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | undefined>();
   /** Bumped on every cache change, so that pages the cache dropped (invalidated in flight) are asked again. */
   const [cacheVersion, rerender] = useReducer((n: number) => n + 1, 0);
@@ -147,7 +168,10 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   );
 
   // "Clear" moves the origin: the old selection no longer means anything.
-  useEffect(() => setAllSelected(false), [base]);
+  useEffect(() => {
+    setAllSelected(false);
+    setSelection(undefined);
+  }, [base, cache, setSelection]);
 
   const range = visibleRange(scrollTop, viewportHeight, total, OVERSCAN, rowHeight);
   const levels = filtered
@@ -155,18 +179,45 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     : computeRowLevels(format, (row) => cache.getRow(row)?.text, base + range.first, range.count);
   if (viewRowRef) viewRowRef.current = base + scrollTopToRow(scrollTop, viewportHeight, total, rowHeight);
 
-  // Reveal request: center the row (search hit).
+  /** A reveal whose row the growing view does not hold yet: applied once the row arrives. */
+  const pendingReveal = useRef<{ row: number; align?: "center" | "top" | undefined } | undefined>(undefined);
+  /** Scrolls to a reveal target; false (nothing done) while the row is beyond the end of a growing view. */
+  const applyReveal = useCallback(
+    (target: { row: number; align?: "center" | "top" | undefined }, canWait: boolean): boolean => {
+      const el = scrollerRef.current;
+      if (!el) return false;
+      const { viewportHeight: vh, total: count, base: origin, rowHeight: rh } = latest.current;
+      const wanted = Math.max(target.row - origin, 0);
+      if (canWait && wanted >= count) return false;
+      const relative = Math.min(wanted, Math.max(0, count - 1));
+      const top = target.align === "top" ? relative : Math.max(0, relative - Math.floor(vh / rh / 2));
+      el.scrollTop = rowToScrollTop(top, vh, count, rh);
+      commitScroll(el.scrollTop);
+      return true;
+    },
+    [commitScroll],
+  );
+  /** The user takes over the scroll position: a reveal still waiting must not yank the view later. */
+  const dropPendingReveal = useCallback(() => {
+    pendingReveal.current = undefined;
+  }, []);
+
+  // Reveal request: center the row (search hit) or put it at the top (view change).
   const revealNonce = reveal?.nonce;
   useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (!el || reveal === undefined) return;
-    const { viewportHeight: vh, total: count, base: origin, rowHeight: rh } = latest.current;
-    const relative = Math.min(Math.max(reveal.row - origin, 0), Math.max(0, count - 1));
-    const target = reveal.align === "top" ? relative : Math.max(0, relative - Math.floor(vh / rh / 2));
-    el.scrollTop = rowToScrollTop(target, vh, count, rh);
-    commitScroll(el.scrollTop);
+    if (reveal === undefined) return;
+    const target = { row: reveal.row, align: reveal.align };
+    pendingReveal.current = applyReveal(target, growing) ? undefined : target;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealNonce]);
+
+  // The view grew (or finished growing): apply the reveal that was waiting for its row.
+  useLayoutEffect(() => {
+    const target = pendingReveal.current;
+    if (!target || viewportHeight === 0) return;
+    if (follow) pendingReveal.current = undefined;
+    else if (applyReveal(target, growing)) pendingReveal.current = undefined;
+  }, [total, growing, follow, viewportHeight, applyReveal]);
 
   // New font size: keep the same first visible row (follow mode re-pins the end by itself).
   const previousRowHeight = useRef(rowHeight);
@@ -197,7 +248,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     if (follow && (justEnabled || !userUnpinned.current)) {
       userUnpinned.current = false;
       // text being selected (or aimed by the menu) must not be scrolled away by incoming lines
-      if (!hasTextSelection(el)) {
+      if (isCollapsed(selectionRef.current) && !drag.current) {
         el.scrollTop = el.scrollHeight - el.clientHeight;
         commitScroll(el.scrollTop);
       }
@@ -225,6 +276,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const scrollToRow = useCallback((row: number) => {
     const el = scrollerRef.current;
     if (!el) return;
+    pendingReveal.current = undefined;
     const { viewportHeight: vh, total: count, rowHeight: rh } = latest.current;
     el.scrollTop = rowToScrollTop(Math.min(Math.max(row, 0), Math.max(0, count - 1)), vh, count, rh);
   }, []);
@@ -232,33 +284,186 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
   const scrollToEnd = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
+    pendingReveal.current = undefined;
     onFollowChange(true);
     el.scrollTop = el.scrollHeight - el.clientHeight;
   }, [onFollowChange]);
 
-  /** Copies every row of the view (Ctrl+A then Ctrl+C); partial copies are the browser's own text selection. */
-  const copyAll = useCallback(
-    async (withLineNumbers: boolean) => {
-      const { base: first, realTotal: end } = latest.current;
-      const count = end - first;
+  /** Rows `[first, first + count)`, from the cache when it has them all, else from the engine. */
+  const readRows = useCallback(
+    async (first: number, count: number): Promise<Row[]> => {
+      const cached: Row[] = [];
+      for (let r = first; r < first + count; r++) {
+        const row = cache.getRow(r);
+        if (!row) break;
+        cached.push(row);
+      }
+      if (cached.length === count) return cached;
+      const rows: Row[] = [];
+      for (let from = first; from < first + count; from += COPY_CHUNK) {
+        rows.push(...(await fetchRows(from, Math.min(COPY_CHUNK, first + count - from))));
+      }
+      return rows;
+    },
+    [cache, fetchRows],
+  );
+
+  /**
+   * Copies rows `[first, first + count)` as `format` writes them, within MAX_COPY_ROWS. The number of
+   * lines copied is announced for a whole-view copy, or as soon as there are several.
+   */
+  const copyRows = useCallback(
+    async (first: number, count: number, format: (rows: Row[]) => string, withLineNumbers: boolean, announce: boolean) => {
       if (count <= 0) return;
       if (count > MAX_COPY_ROWS) {
         onNotice(t("Sélection trop grande pour la copie (max {n} lignes).", { n: fmtNumber(MAX_COPY_ROWS) }), true);
         return;
       }
       try {
-        const rows: Row[] = [];
-        for (let from = first; from < end; from += COPY_CHUNK) {
-          rows.push(...(await fetchRows(from, Math.min(COPY_CHUNK, end - from))));
+        const rows = await readRows(first, count);
+        await navigator.clipboard.writeText(format(rows));
+        if (announce || rows.length > 1) {
+          const n = fmtNumber(rows.length);
+          onNotice(withLineNumbers ? t("{n} ligne(s) copiée(s) avec numéros.", { n }) : t("{n} ligne(s) copiée(s).", { n }));
         }
-        await navigator.clipboard.writeText(formatRows(rows, withLineNumbers));
-        onNotice(withLineNumbers ? t("{n} ligne(s) copiée(s) avec numéros.", { n: fmtNumber(rows.length) }) : t("{n} ligne(s) copiée(s).", { n: fmtNumber(rows.length) }));
       } catch (err) {
         onNotice(t("Copie impossible : {error}", { error: err instanceof Error ? err.message : String(err) }), true);
       }
     },
-    [fetchRows, onNotice],
+    [readRows, onNotice],
   );
+
+  /** Copies every row of the view (Ctrl+A then Ctrl+C). */
+  const copyAll = useCallback(
+    (withLineNumbers: boolean) => {
+      const { base: first, realTotal: end } = latest.current;
+      return copyRows(first, end - first, (rows) => formatRows(rows, withLineNumbers), withLineNumbers, true);
+    },
+    [copyRows],
+  );
+
+  /** Copies the text selection (with line numbers: each line prefixed with its number and a tab). */
+  const copySelection = useCallback(
+    (withLineNumbers: boolean) => {
+      const sel = selectionRef.current;
+      if (!sel || isCollapsed(sel)) return Promise.resolve();
+      return copyRows(ordered(sel).start.row, rowCount(sel), (rows) => selectionText(sel, rows, withLineNumbers), withLineNumbers, false);
+    },
+    [copyRows],
+  );
+
+  /**
+   * Text position under a point. The point is first brought back inside the viewport: while dragging
+   * outside it, the selection extends to the edge row (which the auto-scroll keeps moving).
+   */
+  const posAt = useCallback(
+    (x: number, y: number): TextPos | undefined => {
+      const el = scrollerRef.current;
+      const { total: count, base: origin } = latest.current;
+      if (!el || count <= 0) return undefined;
+      const box = el.getBoundingClientRect();
+      const cx = Math.min(Math.max(x, box.left + 1), box.left + el.clientWidth - 1);
+      const cy = Math.min(Math.max(y, box.top + 1), box.top + el.clientHeight - 1);
+      const rowEl = document.elementFromPoint(cx, cy)?.closest<HTMLElement>(".log-row");
+      if (!rowEl || !el.contains(rowEl)) {
+        // No row drawn there: below the last line, or (fast auto-scroll) rows React has not rendered
+        // yet. The scroll position tells which row it is.
+        const { viewportHeight: vh, rowHeight: rh } = latest.current;
+        const at = scrollTopToRowFloat(el.scrollTop, vh, count, rh) + (cy - box.top) / rh;
+        if (at >= count) {
+          const last = origin + count - 1;
+          return { row: last, col: cache.getRow(last)?.text.length ?? 0 };
+        }
+        return { row: origin + Math.max(0, Math.floor(at)), col: 0 };
+      }
+      const row = Number(rowEl.dataset.row);
+      const length = cache.getRow(row)?.text.length ?? 0;
+      const logText = rowEl.querySelector(".log-text");
+      if (!logText) return { row, col: 0 };
+      const col = columnAt(cx, cy, logText);
+      if (col !== undefined) return { row, col: Math.min(col, length) };
+      // gutter, or past the end of the line
+      return { row, col: cx < logText.getBoundingClientRect().left ? 0 : length };
+    },
+    [cache],
+  );
+
+  /** Word (double click) or whole line (triple click) around a position. */
+  const unitAt = useCallback(
+    (pos: TextPos, clientX: number, clientY: number, detail: number): TextSelection => {
+      const length = cache.getRow(pos.row)?.text.length ?? 0;
+      if (detail >= 3) return { anchor: { row: pos.row, col: 0 }, focus: { row: pos.row, col: length } };
+      const logText = scrollerRef.current?.querySelector(`.log-row[data-row="${pos.row}"] .log-text`);
+      const bounds = logText ? wordAt(clientX, clientY, logText) : undefined;
+      return bounds ? { anchor: { row: pos.row, col: bounds[0] }, focus: { row: pos.row, col: bounds[1] } } : { anchor: pos, focus: pos };
+    },
+    [cache],
+  );
+
+  const stopDrag = useCallback(() => {
+    if (drag.current) cancelAnimationFrame(drag.current.frame);
+    drag.current = undefined;
+  }, []);
+  useEffect(() => stopDrag, [stopDrag]);
+
+  /** Mouse down on a row's text: starts a selection, which the drag extends, scrolling past the viewport edges. */
+  const onMouseDown = (e: React.MouseEvent): void => {
+    dropPendingReveal(); // the user takes over (click, scrollbar drag)
+    if (allSelected) setAllSelected(false);
+    if (e.button !== 0) return;
+    const target = e.target as Element;
+    if (!target.closest(".log-row") || target.closest(".log-gutter")) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    // the browser's own selection would be lost with the rows leaving the window: ours replaces it
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    el.focus({ preventScroll: true });
+    const pos = posAt(e.clientX, e.clientY);
+    if (!pos) return;
+    const current = selectionRef.current;
+    if (e.shiftKey && current) setSelection({ anchor: current.anchor, focus: pos });
+    else if (e.detail >= 2) setSelection(unitAt(pos, e.clientX, e.clientY, e.detail));
+    else setSelection({ anchor: pos, focus: pos });
+    if (e.detail >= 2 && !e.shiftKey) return; // word / line: no drag
+
+    stopDrag();
+    const state = { x: e.clientX, y: e.clientY, frame: 0 };
+    drag.current = state;
+    const extend = (): void => {
+      const sel = selectionRef.current;
+      const focus = posAt(state.x, state.y);
+      if (sel && focus) setSelection({ anchor: sel.anchor, focus });
+    };
+    // Auto-scroll while the pointer is beyond an edge, faster the further it is.
+    const tick = (): void => {
+      if (drag.current !== state) return;
+      const box = el.getBoundingClientRect();
+      const speed = (beyond: number): number => (beyond <= 0 ? 0 : Math.min(Math.ceil((beyond * beyond) / 60) + 2, 5000));
+      const dy = speed(state.y - (box.top + el.clientHeight)) - speed(box.top - state.y);
+      const dx = speed(state.x - (box.left + el.clientWidth)) - speed(box.left - state.x);
+      if (dy !== 0) el.scrollTop += dy;
+      if (dx !== 0) el.scrollLeft += dx;
+      // pointer still inside: mousemove already extends, no need to hit-test every frame
+      if (dy !== 0 || dx !== 0) extend();
+      state.frame = requestAnimationFrame(tick);
+    };
+    const onMove = (ev: MouseEvent): void => {
+      // button released where no mouseup reached us (outside the window): end the drag
+      if (ev.buttons === 0) return onUp();
+      state.x = ev.clientX;
+      state.y = ev.clientY;
+      extend();
+    };
+    function onUp(): void {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      if (drag.current === state) stopDrag();
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    state.frame = requestAnimationFrame(tick);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -278,18 +483,23 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
       } else if (e.ctrlKey && e.key.toLowerCase() === "c" && !inInput && latest.current.allSelected) {
         e.preventDefault();
         void copyAll(e.shiftKey);
+      } else if (e.ctrlKey && (e.key.toLowerCase() === "c" || e.key === "Insert") && !inInput && !isCollapsed(selectionRef.current) && !window.getSelection()?.toString()) {
+        e.preventDefault();
+        void copySelection(e.shiftKey);
       } else if (e.ctrlKey && e.key.toLowerCase() === "a" && !inInput) {
         e.preventDefault();
         const { base: origin, realTotal: end } = latest.current;
         window.getSelection()?.removeAllRanges();
+        setSelection(undefined);
         if (end > origin) setAllSelected(true);
       } else if (e.key === "Escape" && !inInput) {
         setAllSelected(false);
+        setSelection(undefined);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [scrollToEnd, scrollToRow, copyAll]);
+  }, [scrollToEnd, scrollToRow, copyAll, copySelection, setSelection]);
 
   const closeMenu = useCallback(() => setMenu(undefined), []);
   /** Right-click: aim at the text selection or the word under the pointer (highlighted), and offer what to do with it. */
@@ -297,18 +507,27 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     const rowEl = (e.target as Element).closest<HTMLElement>(".log-row");
     if (!rowEl) return;
     e.preventDefault();
-    const scroller = scrollerRef.current;
-    let target: TextTarget | undefined = scroller ? selectionAt(e.clientX, e.clientY, scroller) : undefined;
-    if (!target) {
-      target = wordAt(e.clientX, e.clientY);
-      if (target) selectRange(target.range);
+    const pos = posAt(e.clientX, e.clientY);
+    let target = selectionRef.current;
+    // text of a one-line selection: its row is under the pointer, so in the cache
+    const lineText = (sel: TextSelection): string => {
+      const row = cache.getRow(sel.anchor.row);
+      return row ? selectionText(sel, [row]) : "";
+    };
+    const blank = !!target && !isMultiline(target) && lineText(target).trim() === "";
+    if (!pos || isCollapsed(target) || blank || !containsPos(target!, pos)) {
+      // no selection under the pointer: aim at the word there (and highlight it)
+      const word = pos ? unitAt(pos, e.clientX, e.clientY, 2) : undefined;
+      target = word && !isCollapsed(word) ? word : undefined;
+      setSelection(target);
     }
     const row = cache.getRow(Number(rowEl.dataset.row));
     const items: MenuItem[] = [];
     if (target) {
-      const { text, multiline } = target;
+      const multiline = isMultiline(target);
+      const text = multiline ? "" : lineText(target);
       const oneLine = multiline ? t("Réservé à une sélection sur une seule ligne") : undefined;
-      items.push({ label: t("Copier"), onSelect: () => void navigator.clipboard.writeText(text).catch(() => onNotice(t("Copie impossible."), true)) });
+      items.push({ label: t("Copier"), onSelect: () => void copySelection(false) });
       if (onSearchText) items.push({ label: t("Rechercher"), disabled: multiline, title: oneLine, onSelect: () => onSearchText(text) });
       if (onFilterText) {
         items.push({ label: t("Inclure dans le filtre"), disabled: multiline, title: oneLine, onSelect: () => onFilterText("include", text) });
@@ -337,6 +556,8 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     if (lineNo !== undefined && lineNo === anchorLine) classes.push("anchor");
     const level = levels[i - range.first];
     if (level) classes.push(`lvl-${level}`);
+    const span = row ? rowSpan(selection, lineRow, row.text.length) : undefined;
+    const pieces = colored ? (span ? splitSegments(colored.segments, span.from, span.to) : colored.segments) : [];
     rows.push(
       <div
         className={classes.join(" ")}
@@ -360,18 +581,20 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
           <span className="log-level">{level?.toUpperCase()}</span>
           {showLineNumbers && (filtered ? (row ? row.lineNo + 1 : "") : lineRow + 1)}
         </span>
-        <span className="log-text">
-          {colored
-            ? colored.segments.map((seg, n) =>
-                seg.fg || seg.bg ? (
-                  <span key={n} style={{ color: seg.fg, backgroundColor: seg.bg }}>
-                    {seg.text}
-                  </span>
-                ) : (
-                  seg.text
-                ),
-              )
-            : ""}
+        <span className={span?.eol ? "log-text sel-eol" : "log-text"}>
+          {pieces.map((seg, n) =>
+            "selected" in seg && seg.selected ? (
+              <span key={n} className="sel" style={{ color: seg.fg }}>
+                {seg.text}
+              </span>
+            ) : seg.fg || seg.bg ? (
+              <span key={n} style={{ color: seg.fg, backgroundColor: seg.bg }}>
+                {seg.text}
+              </span>
+            ) : (
+              seg.text
+            ),
+          )}
           {row?.truncated ? <span className="log-ellipsis">…</span> : null}
           {row?.folded ? (
             <span className="fold-badge" title={t("Lignes repliées sous celle-ci (double-clic : voir le détail)")}>
@@ -390,7 +613,7 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
         ref={scrollerRef}
         className={showLineNumbers ? "viewport" : "viewport no-line-numbers"}
         style={{ fontFamily: fontStack(fontFamily), fontSize, lineHeight: `${rowHeight}px` }}
-        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onMouseDown={() => allSelected && setAllSelected(false)}>
+        tabIndex={0} onScroll={onScroll} onContextMenu={onContextMenu} onWheel={dropPendingReveal} onKeyDown={dropPendingReveal} onMouseDown={onMouseDown}>
         <div className="viewport-spacer" style={{ height: contentHeight(total, rowHeight) }}>
           <div className="viewport-window" style={{ transform: `translateY(${range.top}px)` }}>
             {rows}

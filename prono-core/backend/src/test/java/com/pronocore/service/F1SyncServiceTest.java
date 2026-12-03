@@ -430,7 +430,7 @@ class F1SyncServiceTest {
         when(jolpicaClient.get("2026/1/qualifying.json?limit=40")).thenReturn(ROUND1_QUALI_JSON);
         stubEntryListUpserts();
 
-        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isTrue();
+        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isEqualTo(F1SyncService.GridImport.STAGED);
         verify(qualifyingResultRepository).saveAll(anyList());
         assertThat(round1.isQualifyingValidated()).isFalse();
     }
@@ -442,7 +442,37 @@ class F1SyncServiceTest {
         round1.setQualifyingValidated(true);
         when(raceRepository.findById(101L)).thenReturn(Optional.of(round1));
 
-        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isFalse();
+        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isEqualTo(F1SyncService.GridImport.ALREADY_STAGED);
+        verifyNoInteractions(jolpicaClient);
+        verify(qualifyingResultRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void importQualifyingDraftIfAvailable_refetchesTimelessDraft() {
+        // jolpica publishes the order first, the Q1/Q2/Q3 laps later — a time-less draft is re-fetched.
+        Competition competition = Competition.builder().id(9L).name("Formule 1 2026").sport(Sport.F1).season(2026).build();
+        Race round1 = race(101L, 1, Race.Status.UPCOMING, competition);
+        when(raceRepository.findById(101L)).thenReturn(Optional.of(round1));
+        when(qualifyingResultRepository.findByRaceIdWithDrivers(101L))
+                .thenReturn(List.of(QualifyingResult.builder().race(round1).position(1).build()));
+        when(jolpicaClient.get("2026/1/qualifying.json?limit=40")).thenReturn(ROUND1_QUALI_JSON);
+        stubEntryListUpserts();
+
+        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isEqualTo(F1SyncService.GridImport.ALREADY_STAGED);
+        ArgumentCaptor<List<QualifyingResult>> saved = ArgumentCaptor.forClass(List.class);
+        verify(qualifyingResultRepository).saveAll(saved.capture());
+        assertThat(saved.getValue().get(0).getTime()).isEqualTo("1:21.203");
+    }
+
+    @Test
+    void importQualifyingDraftIfAvailable_leavesTimedDraftAlone() {
+        Competition competition = Competition.builder().id(9L).name("Formule 1 2026").sport(Sport.F1).season(2026).build();
+        Race round1 = race(101L, 1, Race.Status.UPCOMING, competition);
+        when(raceRepository.findById(101L)).thenReturn(Optional.of(round1));
+        when(qualifyingResultRepository.findByRaceIdWithDrivers(101L))
+                .thenReturn(List.of(QualifyingResult.builder().race(round1).position(1).time("1:21.203").build()));
+
+        assertThat(f1SyncService.importQualifyingDraftIfAvailable(101L)).isEqualTo(F1SyncService.GridImport.ALREADY_STAGED);
         verifyNoInteractions(jolpicaClient);
         verify(qualifyingResultRepository, never()).saveAll(anyList());
     }

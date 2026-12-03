@@ -104,6 +104,8 @@ export type TabsAction =
   /** `index`: position in the tab bar (default: last), used when a tab is reopened in place. */
   | { type: "opened"; info: TabInfo; docker?: DockerRef; encodingChoice?: Encoding; index?: number; follow?: boolean; filter?: FilterSettings }
   | { type: "closed"; tabId: TabId }
+  /** Drag & drop in the tab bar: puts the tab before `beforeId` (absent = after the last file tab). */
+  | { type: "moved"; tabId: TabId; beforeId?: TabId }
   /** The "All" tab merged other sources (same tab id): its rows start over. */
   | { type: "mergedUpdated"; info: TabInfo }
   | { type: "mergedHidden"; tabId: TabId; hidden: TabId[] }
@@ -208,6 +210,16 @@ export function tabsReducer(state: TabsState, action: TabsAction): TabsState {
       if (state.activeId !== action.tabId) return { ...state, tabs };
       const neighbour = tabs[Math.min(index, tabs.length - 1)];
       return { tabs, activeId: neighbour?.info.tabId };
+    }
+    case "moved": {
+      const tab = state.tabs.find((t) => t.info.tabId === action.tabId);
+      if (!tab || tab.merged || action.beforeId === action.tabId) return state;
+      const rest = state.tabs.filter((t) => t !== tab);
+      // the "All" tab is pinned at the end of the bar: a move only reorders the file tabs
+      let at = action.beforeId === undefined ? -1 : rest.findIndex((t) => t.info.tabId === action.beforeId && !t.merged);
+      if (at === -1) at = rest.findLastIndex((t) => !t.merged) + 1;
+      const tabs = [...rest.slice(0, at), tab, ...rest.slice(at)];
+      return tabs.every((t, i) => t === state.tabs[i]) ? state : { ...state, tabs };
     }
     case "activated": {
       if (!state.tabs.some((t) => t.info.tabId === action.tabId)) return state;
