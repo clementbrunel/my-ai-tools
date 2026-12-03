@@ -128,6 +128,31 @@
   gap: 4px;
 }
 
+.profile-card {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.profile-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.profile-card h3 {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+}
+
+.profile-formats {
+  margin: 8px 0 0;
+  line-height: 1.8;
+}
+
 .profile-formats label {
   margin-right: 8px;
   white-space: nowrap;

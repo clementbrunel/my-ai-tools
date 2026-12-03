@@ -95,8 +95,8 @@ export function RulesEditor({ tab, onTab, format, sets, selectedId, choice, auto
       {tab === "profile" ? (
         <>
           <div className="profile-bar">
-            <label title={t("Même réglage que « Profil » dans la barre d'état : c'est le profil de l'onglet affiché")}>
-              {t("Profil de cet onglet")}
+            <label title={t("Même réglage que « Profil » dans la barre d'état ; « Auto » choisit le profil d'après le format du fichier")}>
+              {t("Profil utilisé par cet onglet")}
               <select value={choice} onChange={(ev) => onChoose(ev.target.value)}>
                 <option value="auto">{t("Auto ({name})", { name: autoName })}</option>
                 {sets.map((s) => (
@@ -106,41 +106,46 @@ export function RulesEditor({ tab, onTab, format, sets, selectedId, choice, auto
                 ))}
               </select>
             </label>
-            {naming ? (
-              <form
-                className="profile-new"
-                onSubmit={(ev) => {
-                  ev.preventDefault();
-                  if (newName.trim()) onCreate(newName.trim());
-                  setNaming(false);
-                  setNewName("");
-                }}
-              >
-                <input autoFocus value={newName} onChange={(ev) => setNewName(ev.target.value)} placeholder={t("Nom du nouveau profil")} onKeyDown={(ev) => ev.key === "Escape" && setNaming(false)} />
-                <Button type="submit">{t("Créer")}</Button>
-              </form>
-            ) : (
-              <Button onClick={() => setNaming(true)} title={t("Crée un profil à partir des règles affichées")}>
-                {t("Nouveau profil…")}
-              </Button>
-            )}
-            <span className="profile-share">
-              <Button onClick={onExport} title={t("Enregistre ce profil dans un fichier .json à envoyer à vos collègues")}>
-                {t("Exporter…")}
-              </Button>
-              <Button onClick={onImport} title={t("Ajoute un profil reçu d'un collègue (fichier .json exporté depuis cbl-log)")}>
-                {t("Importer…")}
-              </Button>
-            </span>
-            <span className="profile-formats">
-              {t("Proposé automatiquement pour les logs :")}{" "}
+          </div>
+          <section className="profile-card">
+            <div className="profile-card-head">
+              <h3>{t("Profil « {name} »", { name: selected?.name || selectedId })}</h3>
+              {naming ? (
+                <form
+                  className="profile-new"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    if (newName.trim()) onCreate(newName.trim());
+                    setNaming(false);
+                    setNewName("");
+                  }}
+                >
+                  <input autoFocus value={newName} onChange={(ev) => setNewName(ev.target.value)} placeholder={t("Nom du nouveau profil")} onKeyDown={(ev) => ev.key === "Escape" && setNaming(false)} />
+                  <Button type="submit">{t("Créer")}</Button>
+                </form>
+              ) : (
+                <Button onClick={() => setNaming(true)} title={t("Crée un nouveau profil, en copiant les règles de surlignage de celui-ci")}>
+                  {t("Nouveau profil…")}
+                </Button>
+              )}
+              <span className="profile-share">
+                <Button onClick={onExport} title={t("Enregistre ce profil dans un fichier .json à envoyer à vos collègues")}>
+                  {t("Exporter…")}
+                </Button>
+                <Button onClick={onImport} title={t("Ajoute un profil reçu d'un collègue (fichier .json exporté depuis cbl-log)")}>
+                  {t("Importer…")}
+                </Button>
+              </span>
+            </div>
+            <p className="profile-formats">
+              {t("Choisi automatiquement (onglets en Auto) pour les fichiers au format :")}{" "}
               {formatOptions.map((f) => (
                 <label key={f.id}>
                   <input type="checkbox" checked={selected?.formats.includes(f.id) ?? false} onChange={() => onToggleFormat(f.id)} /> {f.name}
                 </label>
               ))}
-            </span>
-          </div>
+            </p>
+          </section>
           <FormatAssistant {...format} />
         </>
       ) : (
