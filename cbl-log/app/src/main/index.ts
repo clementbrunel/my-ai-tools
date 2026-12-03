@@ -376,6 +376,12 @@ if (!app.requestSingleInstanceLock()) {
     shell.showItemInFolder(path);
   });
   ipcMain.handle("formats:load", () => loadFormats(join(app.getPath("userData"), "formats")));
+  ipcMain.handle("formats:reveal", async () => {
+    const dir = join(app.getPath("userData"), "formats");
+    mkdirSync(dir, { recursive: true });
+    await shell.openPath(dir);
+    return dir;
+  });
   ipcMain.handle("session:load", () => loadSession(app.getPath("userData")));
   ipcMain.handle("session:save", (_event, session: Session) => saveSession(app.getPath("userData"), session).then(() => undefined));
   ipcMain.handle("feedback:status", async () => {

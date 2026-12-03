@@ -177,7 +177,18 @@ export const EN: Readonly<Record<string, string>> = {
   // renderer/filter/LevelPills.tsx
   "Niveaux affichés": "Levels shown",
   "Niveaux affichés (les lignes de suite suivent leur enregistrement)": "Levels shown (continuation lines follow their record)",
-  "Filtre par niveau : format de log non reconnu": "Level filter: log format not recognised",
+  "Filtre par niveau : détection du format de log en cours…": "Level filter: detecting the log format…",
+  "Pourquoi le filtre par niveau est-il indisponible ?": "Why is the level filter unavailable?",
+  "Modèle copié ✓": "Template copied ✓",
+  "Ouvrir le dossier des formats": "Open the formats folder",
+  "brut": "raw",
+  "Filtre par niveau indisponible : format de log non reconnu (cliquez pour en savoir plus)": "Level filter unavailable: log format not recognised (click to learn more)",
+  "Pourquoi ?": "Why?",
+  "Filtre par niveau indisponible": "Level filter unavailable",
+  "cbl-log ne reconnaît pas le format de ce fichier : il ne sait pas où lire le niveau (ERROR, WARN…) de chaque ligne.": "cbl-log does not recognise this file's format: it cannot tell where the level (ERROR, WARN…) of each line is.",
+  "Pour l'activer, ajoutez la description de ce format dans le dossier des formats (un fichier .json, pris en compte sans redémarrer).": "To enable it, add a description of this format to the formats folder (a .json file, picked up without restarting).",
+  "Copier un modèle": "Copy a template",
+  "Format de log non reconnu : pas de filtre par niveau": "Log format not recognised: no level filter",
   // renderer/filter/filter-state.ts
   "{shown} ligne(s) affichée(s) sur {total}": "{shown} line(s) shown out of {total}",
   // renderer/rules/RulesEditor.tsx

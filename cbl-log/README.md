@@ -46,6 +46,13 @@ Dans **Règles de surlignage**, `Exporter…` enregistre le profil affiché dans
 existe déjà (deux versions du même profil), cbl-log propose de le remplacer ou de garder les deux. Le fichier
 exporté a le même format que ceux de `%APPDATA%\cbl-log\rules\` : il peut aussi y être déposé directement.
 
+## Filtre par niveau et formats personnalisés
+
+Les pastilles ERROR / WARN / INFO… ont besoin de reconnaître le format du fichier pour lire le niveau des lignes.
+Quand il n'est pas reconnu (« brut » dans la barre d'état), elles restent grisées ; un clic dessus (ou sur le **?**)
+propose d'ajouter le format : un fichier `.json` dans `%APPDATA%\cbl-log\formats\`, à partir d'un modèle, pris en
+compte sans redémarrer.
+
 ## Configuration
 
 **Fichier › Configuration…** (`Ctrl+,`) édite `%APPDATA%\cbl-log\settings.json` sans quitter l'application :

@@ -43,7 +43,8 @@ import { ShortcutsPanel } from "./shortcuts/ShortcutsPanel";
 import { ReleaseNotesPanel } from "./update/ReleaseNotesPanel";
 import type { UpdatePanelState } from "../main/update-check";
 import { FilterBar } from "./filter/FilterBar";
-import { LevelPills } from "./filter/LevelPills";
+import { LevelPills, type LevelFilterStatus } from "./filter/LevelPills";
+import { LevelHelp } from "./filter/LevelHelp";
 import { nextVisibleHit } from "./filter/filter-nav";
 import { addMatcher } from "./filter/filter-state";
 import { compileRules, highlightLine } from "./highlight/highlight";
@@ -113,6 +114,7 @@ export function App() {
   ruleSetsRef.current = ruleSets;
   const [rulesOpen, setRulesOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [levelHelpOpen, setLevelHelpOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1086,6 +1088,7 @@ export function App() {
   };
   const autoSet = autoRuleSet(ruleSets, active?.formatId);
   const activeFormat = active?.formatId ? formats.find((f) => f.format.id === active.formatId) : undefined;
+  const levelStatus: LevelFilterStatus = active?.merged ? "merged" : activeFormat ? "ok" : active?.formatId === undefined ? "detecting" : "unknown";
   // The filtered view is shown once the engine has answered with the filter in force.
   const filterProgress = active ? filterStatus(active) : undefined;
   const filterCache = active?.filterId ? runtime?.filterCache : undefined;
@@ -1377,6 +1380,7 @@ export function App() {
           onClose={() => setRulesOpen(false)}
         />
       )}
+      {levelHelpOpen && <LevelHelp onClose={() => setLevelHelpOpen(false)} />}
       {feedbackOpen && (
         <FeedbackPanel onClose={() => setFeedbackOpen(false)} onNotice={(text, isError) => setNotice({ text, isError })} />
       )}
@@ -1483,7 +1487,7 @@ export function App() {
               onPrev={() => void findHit("prev")}
             />
             <FilterBar settings={active.filter} onChange={onFilterChange} focusRequest={filterFocus} error={filterProgress?.error} />
-            <LevelPills filter={active.filter} enabled={!!activeFormat || !!active.merged} onChange={onFilterChange} />
+            <LevelPills filter={active.filter} status={levelStatus} onChange={onFilterChange} onHelp={() => setLevelHelpOpen(true)} />
           </div>
           {active.state !== "following" && !(active.docker && active.state === "stopped") && (
             <div className={`banner banner-${active.state}`} role="status">

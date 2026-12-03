@@ -3,22 +3,32 @@ import type { FilterSettings } from "@cbl-log/shared";
 import { LEVEL_PILLS, pillActive, togglePill } from "./filter-state";
 import { t } from "@cbl-log/shared";
 
+/** Why the level filter can (or cannot) act on the active tab: the levels come from the log format. */
+export type LevelFilterStatus = "ok" | "merged" | "detecting" | "unknown";
+
 interface Props {
   filter: FilterSettings;
-  /** Levels can only be told apart in a file whose format is known. */
-  enabled: boolean;
+  status: LevelFilterStatus;
   onChange(filter: FilterSettings): void;
+  /** Explains why the level filter is unavailable (unknown format) and what to do. */
+  onHelp(): void;
 }
 
-/** Level toggles of the command bar: a level switched off hides its lines (continuation lines follow their record). */
-export function LevelPills({ filter, enabled, onChange }: Props) {
+const TITLE: Record<LevelFilterStatus, string> = {
+  ok: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
+  merged: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
+  detecting: t("Filtre par niveau : détection du format de log en cours…"),
+  unknown: t("Filtre par niveau indisponible : format de log non reconnu (cliquez pour en savoir plus)"),
+};
+
+/**
+ * Level toggles of the command bar: a level switched off hides its lines (continuation lines follow their
+ * record). Without a known format they stay greyed out, but a click explains why instead of doing nothing.
+ */
+export function LevelPills({ filter, status, onChange, onHelp }: Props) {
+  const enabled = status === "ok" || status === "merged";
   return (
-    <span
-      className="level-pills"
-      role="group"
-      aria-label={t("Niveaux affichés")}
-      title={enabled ? t("Niveaux affichés (les lignes de suite suivent leur enregistrement)") : t("Filtre par niveau : format de log non reconnu")}
-    >
+    <span className="level-pills" role="group" aria-label={t("Niveaux affichés")} title={TITLE[status]}>
       {LEVEL_PILLS.map((pill) => {
         const on = pillActive(filter.levels, pill);
         return (
@@ -27,15 +37,20 @@ export function LevelPills({ filter, enabled, onChange }: Props) {
             type="button"
             role="checkbox"
             aria-checked={on}
-            disabled={!enabled}
-            className={`level-pill lvl-${pill.levels[pill.levels.length - 1]}${on ? " on" : ""}`}
-            onClick={() => onChange({ ...filter, levels: togglePill(filter.levels, pill) })}
+            aria-disabled={!enabled}
+            className={`level-pill lvl-${pill.levels[pill.levels.length - 1]}${on ? " on" : ""}${enabled ? "" : " unavailable"}`}
+            onClick={() => (enabled ? onChange({ ...filter, levels: togglePill(filter.levels, pill) }) : status === "unknown" && onHelp())}
           >
             <span className="level-dot" aria-hidden="true" />
             {pill.label}
           </button>
         );
       })}
+      {status === "unknown" && (
+        <button type="button" className="level-help" onClick={onHelp} title={t("Pourquoi ?")} aria-label={t("Pourquoi le filtre par niveau est-il indisponible ?")}>
+          ?
+        </button>
+      )}
     </span>
   );
 }

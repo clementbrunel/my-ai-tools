@@ -1,0 +1,17 @@
+.modal.level-help-modal {
+  width: min(520px, 94vw);
+}
+
+.modal.level-help-modal footer {
+  justify-content: flex-end;
+}
+
+.level-help-body {
+  padding: 0 16px 4px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.level-help-body p {
+  margin: 0 0 8px;
+}

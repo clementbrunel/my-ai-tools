@@ -73,7 +73,7 @@ export function StatusBar({ tab, onToggleFollow, onClear, onUnclear, onEditRules
       </span>
       <span className="status-sep" aria-hidden="true" />
       <span className="status-meta">
-        {formatBytes(tab.info.sizeBytes)} · <span title={t("Format de log détecté")}>{formatName ?? "brut"}</span>
+        {formatBytes(tab.info.sizeBytes)} · <span title={formatName ? t("Format de log détecté") : t("Format de log non reconnu : pas de filtre par niveau")}>{formatName ?? t("brut")}</span>
       </span>
       {history ? (
         <span className="status-file docker-file">
