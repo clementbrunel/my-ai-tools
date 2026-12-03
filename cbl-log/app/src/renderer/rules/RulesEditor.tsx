@@ -137,14 +137,20 @@ export function RulesEditor({ tab, onTab, format, sets, selectedId, choice, auto
                 </Button>
               </span>
             </div>
-            <p className="profile-formats">
-              {t("Choisi automatiquement (onglets en Auto) pour les fichiers au format :")}{" "}
-              {formatOptions.map((f) => (
-                <label key={f.id}>
-                  <input type="checkbox" checked={selected?.formats.includes(f.id) ?? false} onChange={() => onToggleFormat(f.id)} /> {f.name}
-                </label>
-              ))}
-            </p>
+            <p className="profile-formats-label">{t("Choisi automatiquement (onglets en Auto) pour les fichiers au format :")}</p>
+            <div className="profile-formats" role="group" aria-label={t("Formats")}>
+              {formatOptions.map((f) => {
+                const on = selected?.formats.includes(f.id) ?? false;
+                return (
+                  <button key={f.id} type="button" role="checkbox" aria-checked={on} className={`format-chip${on ? " on" : ""}`} onClick={() => onToggleFormat(f.id)}>
+                    <span className="format-chip-mark" aria-hidden="true">
+                      {on ? "✓" : ""}
+                    </span>
+                    {f.name}
+                  </button>
+                );
+              })}
+            </div>
           </section>
           <FormatAssistant {...format} />
         </>
