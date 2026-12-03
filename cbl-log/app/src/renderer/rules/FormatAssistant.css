@@ -1,0 +1,128 @@
+.format-box {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lvl-info);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.format-box.unknown {
+  border-left-color: var(--lvl-warn);
+}
+
+.format-box h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.format-box p {
+  margin: 0 0 6px;
+}
+
+.format-note {
+  color: var(--muted);
+}
+
+.format-ko {
+  color: var(--lvl-error);
+}
+
+.format-assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.format-step {
+  display: flex;
+  gap: 10px;
+}
+
+.format-step.pending {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.step-no {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.format-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.format-token {
+  padding: 2px 6px;
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+  background: var(--control);
+  color: var(--fg);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.format-token:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.format-token:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.format-token.picked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.format-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 4px;
+}
+
+.format-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 6px;
+  border-left: 3px solid var(--level-color, var(--border));
+}
+
+.format-level.lvl-fatal { --level-color: var(--lvl-fatal); }
+
+.format-level.lvl-error { --level-color: var(--lvl-error); }
+
+.format-level.lvl-warn { --level-color: var(--lvl-warn); }
+
+.format-level.lvl-info { --level-color: var(--lvl-info); }
+
+.format-level.lvl-debug { --level-color: var(--lvl-debug); }
+
+.format-level.lvl-trace { --level-color: var(--lvl-trace); }
+
+.format-save {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.format-save input {
+  width: 22ch;
+}

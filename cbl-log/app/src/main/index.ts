@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { release } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell } from "electron";
-import { defaultSettings, language, parseDockerUri, resolveLanguage, setLanguage, searchHistorySchema, type ParseRuleSetResult, type RuleSet, type SearchHistoryEntry, type Session, type Settings } from "@cbl-log/shared";
+import { defaultSettings, language, parseDockerUri, parseLogFormat, type LogFormat, resolveLanguage, setLanguage, searchHistorySchema, type ParseRuleSetResult, type RuleSet, type SearchHistoryEntry, type Session, type Settings } from "@cbl-log/shared";
 import { parseFileArgs } from "./cli-args";
 import { ConfigWatcher, type ConfigKind } from "./config-watcher";
 import { loadSession, loadSettings, readLanguageSetting, readSettingsText, saveSession, saveSettings, saveSettingsText, settingsPath } from "./config-store";
@@ -376,6 +376,15 @@ if (!app.requestSingleInstanceLock()) {
     shell.showItemInFolder(path);
   });
   ipcMain.handle("formats:load", () => loadFormats(join(app.getPath("userData"), "formats")));
+  ipcMain.handle("formats:save", async (_event, format: LogFormat) => {
+    // validated again here: the file is read back at startup, a bad one would be skipped with a warning
+    const parsed = parseLogFormat(JSON.stringify(format));
+    if (!parsed.ok) return { ok: false, error: parsed.error };
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(parsed.value.id)) return { ok: false, error: `Invalid id: ${parsed.value.id}` };
+    // not noted with the watcher: the change event reloads the formats in the renderer, like a hand edit
+    await writeJsonAtomic(join(app.getPath("userData"), "formats", `${parsed.value.id}.json`), parsed.value);
+    return { ok: true };
+  });
   ipcMain.handle("formats:reveal", async () => {
     const dir = join(app.getPath("userData"), "formats");
     mkdirSync(dir, { recursive: true });

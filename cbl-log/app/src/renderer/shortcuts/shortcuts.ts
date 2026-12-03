@@ -85,7 +85,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     shortcuts: [
       { keys: ["Pause"], label: t("Figer / reprendre la vue") },
       { keys: ["Ctrl", "L"], label: t("Effacer : masquer ce qui précède") },
-      { keys: ["Ctrl", "H"], label: t("Règles de surlignage") },
+      { keys: ["Ctrl", "H"], label: t("Profils et surlignage") },
       { keys: ["Ctrl", "+"], label: t("Zoom avant"), alt: ["Ctrl", "Molette ↑"] },
       { keys: ["Ctrl", "-"], label: t("Zoom arrière"), alt: ["Ctrl", "Molette ↓"] },
       { keys: ["Ctrl", "0"], label: t("Taille réelle (100 %)") },

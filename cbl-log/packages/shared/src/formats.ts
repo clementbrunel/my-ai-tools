@@ -275,22 +275,6 @@ export const BUILTIN_FORMATS: readonly LogFormat[] = [
   JSON_LINES,
 ];
 
-/**
- * Starting point of a user format, offered by the "why is the level filter unavailable?" help: a file
- * `formats\<id>.json` in the app data folder, picked up live. Matches `2026-12-02 10:15:30 ERROR message`.
- */
-export const FORMAT_TEMPLATE = `{
-  "schemaVersion": 1,
-  "id": "mon-format",
-  "name": "Mon format",
-  "detect": "^\\\\d{4}-\\\\d{2}-\\\\d{2} \\\\d{2}:\\\\d{2}:\\\\d{2} [A-Z]+ ",
-  "line": "^(?<ts>\\\\d{4}-\\\\d{2}-\\\\d{2} \\\\d{2}:\\\\d{2}:\\\\d{2}) (?<level>[A-Z]+) (?<msg>.*)$",
-  "timestamp": "yyyy-MM-dd HH:mm:ss",
-  "levels": { "FATAL": "fatal", "ERROR": "error", "WARN": "warn", "INFO": "info", "DEBUG": "debug", "TRACE": "trace" },
-  "continuation": "not-line"
-}
-`;
-
 // -------------------------------------------------------------------------------------------------
 // Compilation and line parsing
 

@@ -44,12 +44,11 @@ import { ReleaseNotesPanel } from "./update/ReleaseNotesPanel";
 import type { UpdatePanelState } from "../main/update-check";
 import { FilterBar } from "./filter/FilterBar";
 import { LevelPills, type LevelFilterStatus } from "./filter/LevelPills";
-import { LevelHelp } from "./filter/LevelHelp";
 import { nextVisibleHit } from "./filter/filter-nav";
 import { addMatcher } from "./filter/filter-state";
 import { compileRules, highlightLine } from "./highlight/highlight";
 import { AlertThrottle, alertText, matchAlerts, notifyingRules, rowsToCheck, type RuleHit } from "./alerts/rule-alerts";
-import { RulesEditor } from "./rules/RulesEditor";
+import { RulesEditor, type RulesEditorTab } from "./rules/RulesEditor";
 import { autoRuleSet, importAsCopy, importKind, pickRuleSet, uniqueRuleSetId, withRuleSet } from "./rules/rule-profile";
 import { buildSession, liveStartRow } from "./session/session-snapshot";
 import { MergedLegend, SOURCE_COLORS, type LegendSource } from "./tabs/MergedLegend";
@@ -114,7 +113,9 @@ export function App() {
   ruleSetsRef.current = ruleSets;
   const [rulesOpen, setRulesOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [levelHelpOpen, setLevelHelpOpen] = useState(false);
+  const [rulesTab, setRulesTab] = useState<RulesEditorTab>("rules");
+  /** First lines of the active tab, for the format assistant of the "Profil" tab (undefined while read). */
+  const [rulesSample, setRulesSample] = useState<string[] | undefined>();
   const [notesOpen, setNotesOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1089,6 +1090,19 @@ export function App() {
   const autoSet = autoRuleSet(ruleSets, active?.formatId);
   const activeFormat = active?.formatId ? formats.find((f) => f.format.id === active.formatId) : undefined;
   const levelStatus: LevelFilterStatus = active?.merged ? "merged" : activeFormat ? "ok" : active?.formatId === undefined ? "detecting" : "unknown";
+  const sampleTabId = rulesOpen && rulesTab === "profile" && !active?.merged ? active?.info.tabId : undefined;
+  useEffect(() => {
+    setRulesSample(undefined);
+    if (sampleTabId === undefined) return;
+    let stale = false;
+    void withEngine()
+      .then((engine) => engine.request("getRows", { tabId: sampleTabId, first: 0, count: DETECT_SAMPLE_LINES }))
+      .then(({ rows }) => !stale && setRulesSample(rows.map((r) => r.text)))
+      .catch(() => !stale && setRulesSample([]));
+    return () => {
+      stale = true;
+    };
+  }, [sampleTabId, withEngine]);
   // The filtered view is shown once the engine has answered with the filter in force.
   const filterProgress = active ? filterStatus(active) : undefined;
   const filterCache = active?.filterId ? runtime?.filterCache : undefined;
@@ -1353,6 +1367,20 @@ export function App() {
       )}
       {rulesOpen && (
         <RulesEditor
+          tab={rulesTab}
+          onTab={setRulesTab}
+          format={{
+            status: levelStatus,
+            formatName: activeFormat?.format.name || activeFormat?.format.id,
+            sample: rulesSample,
+            takenIds: formats.map((f) => f.format.id),
+            onSaved: (id) => {
+              // the profile of the tab is proposed for its new format, and the formats are read again (detection follows)
+              editRuleSet(editedSet.id, (set) => (set.formats.includes(id) ? set : { ...set, formats: [...set.formats, id] }));
+              loadFormatsNow();
+              setNotice({ text: t("Format enregistré"), isError: false });
+            },
+          }}
           sets={ruleSets}
           selectedId={editedSet.id}
           choice={profileChoice}
@@ -1380,7 +1408,6 @@ export function App() {
           onClose={() => setRulesOpen(false)}
         />
       )}
-      {levelHelpOpen && <LevelHelp onClose={() => setLevelHelpOpen(false)} />}
       {feedbackOpen && (
         <FeedbackPanel onClose={() => setFeedbackOpen(false)} onNotice={(text, isError) => setNotice({ text, isError })} />
       )}
@@ -1487,7 +1514,10 @@ export function App() {
               onPrev={() => void findHit("prev")}
             />
             <FilterBar settings={active.filter} onChange={onFilterChange} focusRequest={filterFocus} error={filterProgress?.error} />
-            <LevelPills filter={active.filter} status={levelStatus} onChange={onFilterChange} onHelp={() => setLevelHelpOpen(true)} />
+            <LevelPills filter={active.filter} status={levelStatus} onChange={onFilterChange} onHelp={() => {
+                setRulesTab("profile");
+                setRulesOpen(true);
+              }} />
           </div>
           {active.state !== "following" && !(active.docker && active.state === "stopped") && (
             <div className={`banner banner-${active.state}`} role="status">

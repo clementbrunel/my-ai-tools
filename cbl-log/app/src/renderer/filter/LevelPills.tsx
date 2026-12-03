@@ -10,7 +10,7 @@ interface Props {
   filter: FilterSettings;
   status: LevelFilterStatus;
   onChange(filter: FilterSettings): void;
-  /** Explains why the level filter is unavailable (unknown format) and what to do. */
+  /** Opens the "Profil" tab of the rules editor, where the format of the file can be described. */
   onHelp(): void;
 }
 
@@ -18,7 +18,7 @@ const TITLE: Record<LevelFilterStatus, string> = {
   ok: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
   merged: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
   detecting: t("Filtre par niveau : détection du format de log en cours…"),
-  unknown: t("Filtre par niveau indisponible : format de log non reconnu (cliquez pour en savoir plus)"),
+  unknown: t("Filtre par niveau indisponible : format de log non reconnu (cliquez pour le décrire)"),
 };
 
 /**

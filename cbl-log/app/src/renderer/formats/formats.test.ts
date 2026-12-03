@@ -2,7 +2,6 @@
 // real data.
 import {
   BUILTIN_FORMATS,
-  FORMAT_TEMPLATE,
   SPRING_BOOT,
   WEBSPHERE_BASIC,
   compileFormat,
@@ -127,16 +126,6 @@ describe("dates and time zones", () => {
 });
 
 describe("parseLogFormat (user formats)", () => {
-  it("accepts the template offered by the level filter help, which parses its own example line", () => {
-    const parsed = parseLogFormat(FORMAT_TEMPLATE);
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    const compiled = compileFormat(parsed.value);
-    const line = "2026-12-02 10:15:30 ERROR Connection refused";
-    expect(detectFormat([line, line, line], [compiled])?.format.id).toBe("mon-format");
-    expect(parseLine(compiled, line)?.level).toBe("error");
-  });
-
   const base = { id: "mine", detect: "^\\d", line: "^(?<ts>\\d+) (?<level>[A-Z]) (?<msg>.*)$", levels: { E: "error" } };
 
   it("accepts a valid format and fills in defaults", () => {

@@ -163,7 +163,7 @@ export function StatusBar({ tab, onToggleFollow, onClear, onUnclear, onEditRules
         </select>
       </label>
       <span className="status-tools">
-        <button type="button" className="icon-btn" onClick={onEditRules} title={t("Règles de surlignage (Ctrl+H)")} aria-label={t("Règles de surlignage")}>
+        <button type="button" className="icon-btn" onClick={onEditRules} title={t("Profils et surlignage (Ctrl+H)")} aria-label={t("Profils et surlignage")}>
           <RulesIcon />
         </button>
         <button type="button" className="icon-btn" onClick={onShowShortcuts} title={t("Raccourcis clavier (?)")} aria-label={t("Raccourcis clavier")}>
