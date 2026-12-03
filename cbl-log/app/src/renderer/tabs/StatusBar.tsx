@@ -41,6 +41,8 @@ interface Props {
   onProfileChange(choice: string): void;
   /** Name of the detected format (undefined = raw). */
   formatName?: string | undefined;
+  /** No format fits the file (detection done): a red dot on the "Profils et surlignage" button, where it can be described. */
+  formatUnknown?: boolean;
   /** Forces an encoding (the tab is reopened); undefined = detect again. */
   onEncodingChange(encoding: Encoding | undefined): void;
   /** The format has continuation lines (stack traces) that can be folded under their record. */
@@ -63,7 +65,7 @@ interface Props {
 }
 
 
-export function StatusBar({ tab, onToggleFollow, onClear, onUnclear, onEditRules, dark, onToggleTheme, formatName, profiles, profileChoice, autoProfileName, onProfileChange, onEncodingChange, canFoldTraces, onFilterChange, filterSuspended, hasFilter, onToggleFilterView, pendingLines, onTogglePause, onShowShortcuts, filterShown, history }: Props) {
+export function StatusBar({ tab, onToggleFollow, onClear, onUnclear, onEditRules, dark, onToggleTheme, formatName, formatUnknown, profiles, profileChoice, autoProfileName, onProfileChange, onEncodingChange, canFoldTraces, onFilterChange, filterSuspended, hasFilter, onToggleFilterView, pendingLines, onTogglePause, onShowShortcuts, filterShown, history }: Props) {
   const full = filterSuspended || !hasFilter;
   return (
     <footer className="statusbar">
@@ -163,8 +165,15 @@ export function StatusBar({ tab, onToggleFollow, onClear, onUnclear, onEditRules
         </select>
       </label>
       <span className="status-tools">
-        <button type="button" className="icon-btn" onClick={onEditRules} title={t("Profils et surlignage (Ctrl+H)")} aria-label={t("Profils et surlignage")}>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onEditRules}
+          title={formatUnknown ? t("Profils et surlignage (Ctrl+H) — format de log non reconnu : décrivez-le dans l'onglet Profil") : t("Profils et surlignage (Ctrl+H)")}
+          aria-label={formatUnknown ? t("Profils et surlignage (format de log non reconnu)") : t("Profils et surlignage")}
+        >
           <RulesIcon />
+          {formatUnknown && <span className="icon-badge" aria-hidden="true" />}
         </button>
         <button type="button" className="icon-btn" onClick={onShowShortcuts} title={t("Raccourcis clavier (?)")} aria-label={t("Raccourcis clavier")}>
           <KeyboardIcon />

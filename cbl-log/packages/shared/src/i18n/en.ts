@@ -180,6 +180,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Filtre par niveau : détection du format de log en cours…": "Level filter: detecting the log format…",
   "Pourquoi le filtre par niveau est-il indisponible ?": "Why is the level filter unavailable?",
   "brut": "raw",
+  "Profils et surlignage (Ctrl+H) — format de log non reconnu : décrivez-le dans l'onglet Profil": "Profiles and highlighting (Ctrl+H) — log format not recognised: describe it in the Profile tab",
+  "Profils et surlignage (format de log non reconnu)": "Profiles and highlighting (log format not recognised)",
   "Détection du format en cours (sur les {n} premières lignes du fichier)…": "Detecting the format (from the first {n} lines of the file)…",
   "Format « {name} » enregistré, détection en cours…": "Format \"{name}\" saved, detecting…",
   "Le format « {name} » est enregistré mais ne reconnaît pas assez de lignes de ce fichier : le filtre par niveau reste grisé.": "Format \"{name}\" is saved but does not recognise enough lines of this file: the level filter stays greyed out.",

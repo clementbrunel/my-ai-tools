@@ -1583,7 +1583,8 @@ export function App() {
             onClear={() => dispatch({ type: "clear", tabId: active.info.tabId })}
             onUnclear={() => dispatch({ type: "unclear", tabId: active.info.tabId })}
             onEditRules={() => {
-              setRulesTab("rules");
+              // the red dot of an unknown format leads to where it is described
+              setRulesTab(levelStatus === "unknown" ? "profile" : "rules");
               setRulesOpen(true);
             }}
             dark={dark}
@@ -1592,6 +1593,7 @@ export function App() {
             autoProfileName={autoSet?.name || autoSet?.id || "—"}
             onProfileChange={chooseProfile}
             formatName={activeFormat?.format.name || activeFormat?.format.id}
+            formatUnknown={levelStatus === "unknown"}
             onToggleTheme={toggleTheme}
             onEncodingChange={(encoding) => void reopenWithEncoding(active.info.tabId, encoding)}
             canFoldTraces={activeFormat?.format.continuation === "not-line"}
