@@ -116,9 +116,13 @@
 
 /* Sport header gradient — colors driven by active theme */
 .wc-header {
-  /* PWA standalone + viewport-fit=cover: keep content below the notch / status bar */
-  padding-top: env(safe-area-inset-top, 0px);
   background: linear-gradient(135deg, var(--theme-primary-dark) 0%, var(--theme-primary) 50%, var(--theme-primary-dark) 100%);
+}
+
+/* PWA standalone + viewport-fit=cover: keep the top navbar below the notch / status bar.
+   Kept separate from .wc-header so it doesn't override the p-* utilities of in-page banners. */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* Accent shimmer effect — colors driven by active theme */

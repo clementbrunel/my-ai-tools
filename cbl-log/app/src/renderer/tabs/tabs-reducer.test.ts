@@ -210,6 +210,17 @@ describe("tabsReducer", () => {
     expect(s.tabs[0]?.marks[0]?.row).toBe(1060);
   });
 
+  it("moves a tab before another one, or to the end of the file tabs", () => {
+    const opened = run({ type: "opened", info: info("a") }, { type: "opened", info: info("b") }, { type: "opened", info: info("c") });
+    const ids = (s: TabsState) => s.tabs.map((t) => t.info.tabId);
+    expect(ids(tabsReducer(opened, { type: "moved", tabId: "c", beforeId: "a" }))).toEqual(["c", "a", "b"]);
+    expect(ids(tabsReducer(opened, { type: "moved", tabId: "a", beforeId: "c" }))).toEqual(["b", "a", "c"]);
+    expect(ids(tabsReducer(opened, { type: "moved", tabId: "a" }))).toEqual(["b", "c", "a"]);
+    expect(tabsReducer(opened, { type: "moved", tabId: "b", beforeId: "c" })).toBe(opened);
+    expect(tabsReducer(opened, { type: "moved", tabId: "b", beforeId: "b" })).toBe(opened);
+    expect(tabsReducer(opened, { type: "moved", tabId: "a", beforeId: "c" }).activeId).toBe("c");
+  });
+
   describe("All tab", () => {
     const merged = (sources: string[], totalRows = 10): TabInfo => ({
       tabId: "all",
@@ -228,6 +239,13 @@ describe("tabsReducer", () => {
       expect(s.tabs[0]).toMatchObject({ merged: { sources: [{ tabId: "a", label: "a" }], hidden: [] } });
       expect(tabLabel(s.tabs[0]!)).toBe("Tout");
       expect(tabUri(s.tabs[0]!)).toBe("merged://all");
+    });
+
+    it("stays pinned: moves only reorder the file tabs", () => {
+      const s = run({ type: "opened", info: info("a") }, { type: "opened", info: info("b") }, { type: "opened", info: merged(["a", "b"]), index: 0 });
+      expect(tabsReducer(s, { type: "moved", tabId: "all", beforeId: "a" })).toBe(s);
+      expect(tabsReducer(s, { type: "moved", tabId: "a" }).tabs.map((t) => t.info.tabId)).toEqual(["all", "b", "a"]);
+      expect(tabsReducer(s, { type: "moved", tabId: "b", beforeId: "all" }).tabs.map((t) => t.info.tabId)).toEqual(["all", "a", "b"]);
     });
 
     it("starts over when its sources change, keeping the sources the user hid", () => {
