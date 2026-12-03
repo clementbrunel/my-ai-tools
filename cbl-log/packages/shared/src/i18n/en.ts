@@ -176,7 +176,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Exclure": "Exclude",
   // renderer/filter/LevelPills.tsx
   "Niveaux affichés": "Levels shown",
-  "Niveaux affichés (les lignes de suite suivent leur enregistrement)": "Levels shown (continuation lines follow their record)",
+  "Lignes {level} affichées : cliquez pour les masquer.": "{level} lines shown: click to hide them.",
+  "Lignes {level} masquées : cliquez pour les afficher.": "{level} lines hidden: click to show them.",
+  "Les lignes de suite (stack traces…) suivent le niveau de leur enregistrement.": "Continuation lines (stack traces…) follow the level of their record.",
+  "{level} et FATAL": "{level} and FATAL",
   "Filtre par niveau : détection du format de log en cours…": "Level filter: detecting the log format…",
   "Pourquoi le filtre par niveau est-il indisponible ?": "Why is the level filter unavailable?",
   "brut": "raw",

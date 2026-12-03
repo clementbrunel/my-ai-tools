@@ -14,12 +14,19 @@ interface Props {
   onHelp(): void;
 }
 
-const TITLE: Record<LevelFilterStatus, string> = {
-  ok: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
-  merged: t("Niveaux affichés (les lignes de suite suivent leur enregistrement)"),
+/** Tooltip of the whole group when the pills cannot act (each pill has its own when they can). */
+const UNAVAILABLE_TITLE: Partial<Record<LevelFilterStatus, string>> = {
   detecting: t("Filtre par niveau : détection du format de log en cours…"),
   unknown: t("Filtre par niveau indisponible : format de log non reconnu (cliquez pour le décrire)"),
 };
+
+/** Tooltip of one usable pill: what it shows now and what a click does. */
+function pillTitle(label: string, on: boolean): string {
+  const state = on
+    ? t("Lignes {level} affichées : cliquez pour les masquer.", { level: label })
+    : t("Lignes {level} masquées : cliquez pour les afficher.", { level: label });
+  return `${state}\n${t("Les lignes de suite (stack traces…) suivent le niveau de leur enregistrement.")}`;
+}
 
 /**
  * Level toggles of the command bar: a level switched off hides its lines (continuation lines follow their
@@ -28,7 +35,7 @@ const TITLE: Record<LevelFilterStatus, string> = {
 export function LevelPills({ filter, status, onChange, onHelp }: Props) {
   const enabled = status === "ok" || status === "merged";
   return (
-    <span className="level-pills" role="group" aria-label={t("Niveaux affichés")} title={TITLE[status]}>
+    <span className="level-pills" role="group" aria-label={t("Niveaux affichés")} title={UNAVAILABLE_TITLE[status]}>
       {LEVEL_PILLS.map((pill) => {
         const on = pillActive(filter.levels, pill);
         return (
@@ -38,6 +45,7 @@ export function LevelPills({ filter, status, onChange, onHelp }: Props) {
             role="checkbox"
             aria-checked={on}
             aria-disabled={!enabled}
+            title={enabled ? pillTitle(pill.levels.length > 1 ? t("{level} et FATAL", { level: pill.label }) : pill.label, on) : undefined}
             className={`level-pill lvl-${pill.levels[pill.levels.length - 1]}${on ? " on" : ""}${enabled ? "" : " unavailable"}`}
             onClick={() => (enabled ? onChange({ ...filter, levels: togglePill(filter.levels, pill) }) : status === "unknown" && onHelp())}
           >
