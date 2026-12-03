@@ -5,6 +5,11 @@ La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHu
 et affichée dans la fenêtre « Mise à jour disponible » de l'application : rédigez-la pour un
 utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
+## [3.5.0] — 2026-11-30
+
+- **Réorganiser les onglets** : glissez un onglet pour le déplacer dans la barre ; une barre bleue montre où il va se placer. L'ordre est conservé à la réouverture, et l'onglet « Tout » reste à droite.
+- **Bouton « + »** : quand Docker est activé, il propose « Fichier local… » ou « Conteneur Docker… », comme l'écran d'accueil.
+
 ## [3.4.0] — 2026-11-25
 
 - **Fichier sur un partage réseau** : suivi renforcé pour un log situé sur `\\serveur\...` : reprise après une mise en veille du PC et meilleure tenue quand le fichier tourne très souvent.

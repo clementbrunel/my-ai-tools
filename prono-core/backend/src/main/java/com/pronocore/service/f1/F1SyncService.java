@@ -368,20 +368,37 @@ public class F1SyncService {
         return fetchAndSettleResults(season, race, false);
     }
 
+    /** Outcome of one post-qualifying automatic attempt — drives the scheduler's admin emails. */
+    public enum GridImport {
+        /** A grid was staged where none existed — the admins get "grille à valider". */
+        STAGED,
+        /** A draft already existed (possibly re-fetched to pick up its times) — no new email, no late alert. */
+        ALREADY_STAGED,
+        /** Jolpica has nothing yet — the late alert may apply. */
+        NOT_AVAILABLE
+    }
+
     /**
      * Post-qualifying automatic attempt (scheduler): stages the starting grid as a draft if
-     * jolpica already has it. Never touches a validated grid nor an already-stored one (the admin
-     * may be reviewing it). Returns true when a new draft was staged (admin to validate).
+     * jolpica already has it. Never touches a validated grid. An existing draft is left alone
+     * once it carries times, but re-fetched while it has none: jolpica first publishes the
+     * classification without the Q1/Q2/Q3 laps and fills them in later, so the first draft
+     * staged right after the session is often time-less.
      */
     @Transactional
-    public boolean importQualifyingDraftIfAvailable(Long raceId) {
+    public GridImport importQualifyingDraftIfAvailable(Long raceId) {
         Race race = raceRepository.findById(raceId)
                 .orElseThrow(() -> new EntityNotFoundException("Race not found: " + raceId));
-        if (race.isQualifyingValidated()
-                || !qualifyingResultRepository.findByRaceIdWithDrivers(raceId).isEmpty()) {
-            return false;
+        if (race.isQualifyingValidated()) return GridImport.ALREADY_STAGED;
+        List<QualifyingResult> stored = qualifyingResultRepository.findByRaceIdWithDrivers(raceId);
+        if (stored.isEmpty()) {
+            return fetchAndStoreQualifyingGrid(requireSeason(race.getCompetition()), race)
+                    ? GridImport.STAGED : GridImport.NOT_AVAILABLE;
         }
-        return fetchAndStoreQualifyingGrid(requireSeason(race.getCompetition()), race);
+        if (stored.stream().noneMatch(qr -> qr.getTime() != null && !qr.getTime().isBlank())) {
+            fetchAndStoreQualifyingGrid(requireSeason(race.getCompetition()), race);
+        }
+        return GridImport.ALREADY_STAGED;
     }
 
     /** Fetches the full classification from jolpica — staged as a draft for an unsettled race, re-settled for a finished one. False if jolpica has nothing yet. */

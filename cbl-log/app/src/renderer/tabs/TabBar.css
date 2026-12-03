@@ -29,6 +29,36 @@
   user-select: none;
 }
 
+/* Drag & drop reordering: the dragged tab fades, a bar marks where it will land. */
+.tab.dragging {
+  opacity: 0.45;
+}
+
+.tab.drop-before,
+.tab.drop-after {
+  position: relative;
+}
+
+.tab.drop-before::after,
+.tab.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.tab.drop-before::after {
+  left: -2px;
+}
+
+.tab.drop-after::after {
+  right: -2px;
+}
+
 .tab:hover {
   color: var(--fg);
 }

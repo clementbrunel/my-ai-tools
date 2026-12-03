@@ -3,14 +3,6 @@ import { wordBounds } from "./word-at";
 /** Parts of a row's text that are decoration, not log content: never part of a word nor of a copy. */
 const DECORATION = ".fold-badge, .log-ellipsis";
 
-/** What a right-click aimed at: the text the menu acts on, and the DOM range to highlight. */
-export interface TextTarget {
-  text: string;
-  range: Range;
-  /** Several lines: usable for copying, not as a one-line search / filter text. */
-  multiline: boolean;
-}
-
 function textNodesOf(root: Element): Text[] {
   const nodes: Text[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -38,33 +30,40 @@ function caretAt(x: number, y: number): { node: Node; offset: number } | undefin
   return range ? { node: range.startContainer, offset: range.startOffset } : undefined;
 }
 
-/** The user's own selection, when the point falls inside it. */
-export function selectionAt(x: number, y: number, within: Element): TextTarget | undefined {
-  const sel = window.getSelection();
-  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return undefined;
-  const range = sel.getRangeAt(0);
-  if (!within.contains(range.commonAncestorContainer) || !rectsContain(range, x, y)) return undefined;
-  const text = sel.toString();
-  return text.trim() === "" ? undefined : { text, range, multiline: /[\r\n]/.test(text) };
-}
-
-/** The word of a log line under a point; undefined on blanks, separators, the gutter or past the end of the line. */
-export function wordAt(x: number, y: number): TextTarget | undefined {
-  const caret = caretAt(x, y);
-  if (!caret || caret.node.nodeType !== Node.TEXT_NODE) return undefined;
-  const logText = caret.node.parentElement?.closest(".log-text");
-  if (!logText) return undefined;
+/** Text nodes of a row's `.log-text` and where each starts in the row's text (the nodes concatenated). */
+function layout(logText: Element): { nodes: Text[]; starts: number[]; full: string } {
   const nodes = textNodesOf(logText);
-  const index = nodes.indexOf(caret.node as Text);
-  if (index < 0) return undefined;
-
   const starts: number[] = [];
   let full = "";
   for (const n of nodes) {
     starts.push(full.length);
     full += n.data;
   }
-  const bounds = wordBounds(full, starts[index]! + caret.offset);
+  return { nodes, starts, full };
+}
+
+/**
+ * Column (offset in the row's text) of the caret under a point, when that caret falls in the text of
+ * `logText`; undefined elsewhere (gutter, decorations, another row).
+ */
+export function columnAt(x: number, y: number, logText: Element): number | undefined {
+  return caretColumn(x, y, logText, layout(logText));
+}
+
+function caretColumn(x: number, y: number, logText: Element, { nodes, starts }: ReturnType<typeof layout>): number | undefined {
+  const caret = caretAt(x, y);
+  if (!caret || caret.node.nodeType !== Node.TEXT_NODE || !logText.contains(caret.node)) return undefined;
+  const index = nodes.indexOf(caret.node as Text);
+  return index < 0 ? undefined : starts[index]! + caret.offset;
+}
+
+/** Bounds `[start, end)` of the word of `logText` under a point; undefined on blanks, separators or past the end of the line. */
+export function wordAt(x: number, y: number, logText: Element): [number, number] | undefined {
+  const text = layout(logText);
+  const col = caretColumn(x, y, logText, text);
+  if (col === undefined) return undefined;
+  const { nodes, starts, full } = text;
+  const bounds = wordBounds(full, col);
   if (!bounds) return undefined;
 
   // global offset -> (node, offset); an end falling on a node boundary stays in the earlier node
@@ -81,20 +80,5 @@ export function wordAt(x: number, y: number): TextTarget | undefined {
   range.setStart(from.node, from.offset);
   range.setEnd(to.node, to.offset);
   // `caretRangeFromPoint` answers with the nearest caret even far from the text: the point must be on the word
-  if (!rectsContain(range, x, y)) return undefined;
-  return { text: full.slice(bounds[0], bounds[1]), range, multiline: false };
-}
-
-/** Highlights the range the way a manual selection would be. */
-export function selectRange(range: Range): void {
-  const sel = window.getSelection();
-  if (!sel) return;
-  sel.removeAllRanges();
-  sel.addRange(range);
-}
-
-/** A text selection exists inside `within` (the follow mode must not scroll it away). */
-export function hasTextSelection(within: Element | null): boolean {
-  const sel = window.getSelection();
-  return !!within && !!sel && !sel.isCollapsed && sel.rangeCount > 0 && within.contains(sel.getRangeAt(0).commonAncestorContainer);
+  return rectsContain(range, x, y) ? bounds : undefined;
 }

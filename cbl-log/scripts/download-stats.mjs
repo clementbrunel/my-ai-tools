@@ -5,7 +5,7 @@
 //   node scripts/download-stats.mjs           -> prints the markdown table
 //   node scripts/download-stats.mjs --write   -> rewrites the block between the markers in README.md
 //
-// GITHUB_TOKEN, when set, is sent to avoid the 60 requests/hour anonymous limit. Run by the release-tool
+// GITHUB_TOKEN, when set, is sent to avoid the 60 requests/hour anonymous limit (dropped if GitHub refuses it). Run by the release-tool
 // skill in the version-bump PR of each cbl-log release.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,7 +21,13 @@ const README = join(dirname(fileURLToPath(import.meta.url)), "..", "README.md");
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "cbl-log-download-stats" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
+const url = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
+let res = await fetch(url, { headers });
+if (res.status === 401 && headers.Authorization) {
+  // a token not valid for this API (e.g. one scoped to another use): the repository is public, retry anonymously
+  delete headers.Authorization;
+  res = await fetch(url, { headers });
+}
 if (!res.ok) {
   console.error(`GitHub API: ${res.status} ${res.statusText}`);
   process.exit(1);
