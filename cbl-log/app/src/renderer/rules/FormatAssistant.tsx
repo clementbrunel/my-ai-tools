@@ -31,17 +31,24 @@ const LEVEL_CHOICES: { level: Level; label: string }[] = [
 /** "Format du fichier" box of the Profil tab: is the level read, and a 3-step assistant to describe the format when it is not. */
 export function FormatAssistant({ status, formatName, sample, takenIds, onSaved }: Props) {
   const [open, setOpen] = useState(status === "unknown");
-  /** Name of the format just written: the assistant is closed (a second click would write a copy). */
-  const [saved, setSaved] = useState<string | undefined>();
+  /** Format just written: the assistant is closed (a second click would write a copy). */
+  const [saved, setSaved] = useState<{ id: string; name: string } | undefined>();
+  // While the tab is still unknown, the saved format is either not loaded yet or does not fit its lines
+  // (once it fits, the status turns "ok" and the parent starts the box over).
+  const pending = status === "unknown" && saved !== undefined;
+  const loaded = pending && takenIds.includes(saved.id);
   return (
     <section className={`format-box ${status}`}>
       <h3>{t("Format du fichier (niveaux)")}</h3>
       {status === "ok" && <p>✓ {t("Niveaux lus avec le format « {name} » : le filtre ERROR / WARN / INFO… fonctionne pour cet onglet.", { name: formatName ?? "" })}</p>}
       {status === "merged" && <p>✓ {t("Onglet « Tout » : chaque fichier garde le format avec lequel ses niveaux sont lus.")}</p>}
       {status === "detecting" && <p>{t("Détection du format en cours…")}</p>}
-      {status === "unknown" && <p className="format-ko">✗ {t("Format non reconnu : le filtre par niveau est grisé pour cet onglet.")}</p>}
+      {status === "unknown" && !pending && <p className="format-ko">✗ {t("Format non reconnu : le filtre par niveau est grisé pour cet onglet.")}</p>}
+      {pending && !loaded && <p>{t("Format « {name} » enregistré, détection en cours…", { name: saved.name })}</p>}
+      {pending && loaded && (
+        <p className="format-ko">✗ {t("Le format « {name} » est enregistré mais ne reconnaît pas assez de lignes de ce fichier : le filtre par niveau reste grisé.", { name: saved.name })}</p>
+      )}
       <p className="format-note">{t("Les niveaux viennent du format du fichier, pas des règles de surlignage de l'onglet Surlignage.")}</p>
-      {saved && <p>✓ {t("Format « {name} » enregistré : la détection du format est relancée.", { name: saved })}</p>}
       {status !== "merged" &&
         (open ? (
           <Assistant
@@ -49,13 +56,13 @@ export function FormatAssistant({ status, formatName, sample, takenIds, onSaved 
             takenIds={takenIds}
             onSaved={(id, name) => {
               setOpen(false);
-              setSaved(name);
+              setSaved({ id, name });
               onSaved(id);
             }}
           />
         ) : (
           <button type="button" className="link-btn" onClick={() => setOpen(true)}>
-            {t("Décrire un autre format…")}
+            {pending && loaded ? t("Réessayer avec une autre ligne ou un autre niveau…") : t("Décrire un autre format…")}
           </button>
         ))}
     </section>
