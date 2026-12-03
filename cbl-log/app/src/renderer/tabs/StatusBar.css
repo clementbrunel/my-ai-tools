@@ -152,11 +152,24 @@ input.switch:checked::after {
   color: var(--muted);
   font: inherit;
   cursor: pointer;
+  position: relative;
 }
 
 .icon-btn:hover {
   background: var(--segment-bg);
   color: var(--fg);
+}
+
+/* red dot in the top right corner of an icon button (something to look at inside) */
+.icon-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lvl-error);
+  box-shadow: 0 0 0 1.5px var(--chrome);
 }
 
 .icon-btn.cleared {
