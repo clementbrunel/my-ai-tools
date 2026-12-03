@@ -156,6 +156,8 @@
 .profile-formats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  /* every row as tall as the tallest tile (a long name wraps on two lines) */
+  grid-auto-rows: 1fr;
   gap: 6px;
 }
 
