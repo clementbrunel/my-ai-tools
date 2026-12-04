@@ -66,7 +66,7 @@ export const CATALOGUE: CatalogueTool[] = [
       {
         label: "Installer le package Python",
         command: "pip install 'headroom-ai[all]'",
-        manual: "ou uv tool install --python 3.13 'headroom-ai[all]' (CLI dans un env isolé) ; le paquet nu 'headroom-ai' n'inclut pas les extras proxy/MCP",
+        manual: "Python 3.11+ requis. Ou uv tool install --python 3.13 'headroom-ai[all]' (CLI dans un env isolé) ; le paquet nu 'headroom-ai' n'inclut pas les extras proxy/MCP",
       },
       {
         label: "Mode proxy (optionnel, zero-code-change)",
@@ -83,7 +83,7 @@ export const CATALOGUE: CatalogueTool[] = [
     id: "caveman",
     name: "Caveman",
     tagline: "Skill Claude Code qui oriente le modèle vers des réponses concises",
-    why: "Option la plus légère : zéro infrastructure, juste un plugin. Efficace pour réduire le bruit dans les réponses texte, mais ne compresse pas les sorties d'outils. À préférer si tu veux quelque chose d'immédiat et sans dépendances.",
+    why: "Option la plus légère : zéro infrastructure, juste un plugin. Réduit le bruit dans les réponses texte et, selon le README amont, aussi une partie des sorties d'outils (relecture de fichiers). Installation en deux commandes /plugin, sans infrastructure ; la voie npx exige Node.js 22.13+.",
     steps: [
       {
         label: "Ajouter le marketplace",
