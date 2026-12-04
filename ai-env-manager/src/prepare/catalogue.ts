@@ -66,7 +66,7 @@ export const CATALOGUE: CatalogueTool[] = [
       {
         label: "Installer le package Python",
         command: "pip install 'headroom-ai[all]'",
-        manual: "ou uv tool install --python 3.13 'headroom-ai[all]' (CLI dans un env isolé) ; le paquet nu 'headroom-ai' n'inclut pas les extras proxy/MCP",
+        manual: "Python 3.11+ requis. Ou uv tool install --python 3.13 'headroom-ai[all]' (CLI dans un env isolé) ; le paquet nu 'headroom-ai' n'inclut pas les extras proxy/MCP",
       },
       {
         label: "Mode proxy (optionnel, zero-code-change)",
@@ -83,7 +83,7 @@ export const CATALOGUE: CatalogueTool[] = [
     id: "caveman",
     name: "Caveman",
     tagline: "Skill Claude Code qui oriente le modèle vers des réponses concises",
-    why: "Option la plus légère : zéro infrastructure, juste un plugin. Efficace pour réduire le bruit dans les réponses texte, mais ne compresse pas les sorties d'outils. À préférer si tu veux quelque chose d'immédiat et sans dépendances.",
+    why: "Option la plus légère : zéro infrastructure, juste un plugin. Réduit le bruit dans les réponses texte et, selon le README amont, aussi une partie des sorties d'outils (relecture de fichiers). Installation en deux commandes /plugin, sans infrastructure ; la voie npx exige Node.js 22.13+.",
     steps: [
       {
         label: "Ajouter le marketplace",
@@ -158,7 +158,7 @@ export const CATALOGUE: CatalogueTool[] = [
       },
       {
         label: "Configurer le profil de hooks (optionnel)",
-        manual: "export ECC_HOOK_PROFILE=standard  (valeur par défaut ; dans ton shell profile — les autres profils ne sont pas détaillés dans le README)",
+        manual: "export ECC_HOOK_PROFILE=standard  (valeur par défaut ; dans ton shell profile — le README évoque quatre profils de hooks ECC)",
       },
     ],
   },
@@ -192,7 +192,7 @@ export const CATALOGUE: CatalogueTool[] = [
       {
         label: "Installer le package",
         command: "uv tool install graphifyy",
-        manual: "ou pipx install graphifyy",
+        manual: "ou pipx install graphifyy  (Python 3.11.5+ requis d'après PyPI ; le README amont dit 3.10+)",
       },
       {
         label: "Enregistrer le skill et les hooks Claude Code",
@@ -200,7 +200,7 @@ export const CATALOGUE: CatalogueTool[] = [
       },
       {
         label: "Serveur MCP (optionnel, après un premier build)",
-        manual: "graphify ./raw --mcp  (démarre le serveur MCP stdio ; remplacer ./raw par le dossier à indexer)",
+        manual: "/graphify ./raw --mcp  (dans une session Claude Code ; démarre le serveur MCP stdio ; remplacer ./raw par le dossier à indexer)",
       },
     ],
     conflictGroup: "memory",
@@ -307,7 +307,7 @@ export const CATALOGUE: CatalogueTool[] = [
     id: "claude-mem",
     name: "Claude-Mem",
     tagline: "Mémoire automatique entre sessions — capture ce que fait l'agent, le compresse, le ré-injecte au démarrage suivant",
-    why: "Contrairement à MemPalace (notes que tu rédiges), rien à écrire à la main : un plugin à hooks observe chaque session, résume les observations et les stocke localement (SQLite + base vectorielle Chroma, réglages dans ~/.claude-mem/). Le contexte des sessions précédentes réapparaît tout seul. Prérequis : Node 20+ (Bun et uv sont installés automatiquement). Chevauche MemPalace, CodeAlmanac et les outils d'indexation — en choisir un seul.",
+    why: "Contrairement à MemPalace (notes que tu rédiges), rien à écrire à la main : un plugin à hooks observe chaque session, résume les observations et les stocke localement (SQLite + base vectorielle Chroma, réglages dans ~/.claude-mem/). Le contexte des sessions précédentes réapparaît tout seul. Prérequis : Node 20.19+ ou 22.12+ (Bun et uv sont installés automatiquement). Chevauche MemPalace, CodeAlmanac et les outils d'indexation — en choisir un seul.",
     steps: [
       {
         label: "Ajouter le marketplace",
