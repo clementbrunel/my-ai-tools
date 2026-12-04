@@ -128,7 +128,118 @@
   gap: 4px;
 }
 
-.profile-formats label {
-  margin-right: 8px;
-  white-space: nowrap;
+.profile-card {
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.profile-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.profile-card h3 {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+}
+
+.profile-formats-label {
+  margin: 10px 0 6px;
+  color: var(--muted);
+}
+
+.profile-formats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  /* every row as tall as the tallest tile (a long name wraps on two lines) */
+  grid-auto-rows: 1fr;
+  gap: 6px;
+}
+
+.format-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.format-chip:hover {
+  border-color: var(--accent);
+}
+
+.format-chip.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.format-chip-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.format-chip.on .format-chip-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Profil / Surlignage tabs */
+.editor-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.editor-tabs button.on {
+  border-color: var(--border);
+  border-bottom-color: var(--bg);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tab-warn {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--lvl-error);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }

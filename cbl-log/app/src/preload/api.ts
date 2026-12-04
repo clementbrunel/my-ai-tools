@@ -64,6 +64,10 @@ export interface CblLogApi {
   submitFeedback(draft: FeedbackDraft): Promise<{ ok: true } | { ok: false; reason: string }>;
   /** User log formats from the formats folder (built-in ones come with the app). */
   loadFormats(): Promise<{ formats: LogFormat[]; warnings: string[] }>;
+  /** Writes a user format (formats/<id>.json, replaced if it exists); the formats are then reloaded. */
+  saveFormat(format: LogFormat): Promise<{ ok: true } | { ok: false; error: string }>;
+  /** Opens the user formats folder in the file manager (created if missing); `error` when it could not be opened. */
+  revealFormatsFolder(): Promise<{ path: string; error?: string }>;
   /** "Aide > Notes de version…" was chosen. */
   onOpenReleaseNotes(cb: () => void): () => void;
   /** "Aide > Raccourcis clavier" (or F1) was chosen. */

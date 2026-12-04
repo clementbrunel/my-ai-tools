@@ -4,7 +4,7 @@ Visualiseur de logs temps réel pour Windows, portage moderne et personnalisable
 suivi instantané de fichiers de toute taille, **rolling géré sans perte de ligne**, surlignage regex,
 filtres, parseurs de format, profils, vue fusionnée multi-fichiers.
 
-> **Statut : version 3.5.0.**
+> **Statut : version 3.6.0.**
 
 - [Cahier des charges fonctionnel](./docs/cahier-des-charges-fonctionnel.md)
 - [Dossier d'architecture](./docs/architecture.md)
@@ -41,10 +41,19 @@ séparateur à chaque archive. Quand des archives plus anciennes existent, un av
 
 ## Partager un profil de surlignage
 
-Dans **Règles de surlignage**, `Exporter…` enregistre le profil affiché dans un fichier `.json` à envoyer
+Dans **Profils et surlignage** (onglet Profil), `Exporter…` enregistre le profil affiché dans un fichier `.json` à envoyer
 à vos collègues ; `Importer…` l'ajoute chez eux et l'applique à l'onglet affiché. Si un profil de même id
 existe déjà (deux versions du même profil), cbl-log propose de le remplacer ou de garder les deux. Le fichier
 exporté a le même format que ceux de `%APPDATA%\cbl-log\rules\` : il peut aussi y être déposé directement.
+
+## Filtre par niveau et formats personnalisés
+
+Les pastilles ERROR / WARN / INFO… lisent le niveau des lignes grâce au **format** du fichier (pas grâce aux règles
+de surlignage). Quand il n'est pas reconnu (« brut » dans la barre d'état), elles restent grisées ; un clic dessus
+ouvre **Profils et surlignage › Profil**, dont l'encadré « Format du fichier » propose un assistant en 3 étapes :
+cliquer sur le niveau dans une ligne du fichier, dire ce que veut dire chaque niveau trouvé, nommer le format.
+Le format est enregistré dans `%APPDATA%\cbl-log\formats\<id>.json` (modifiable à la main), associé au profil de
+l'onglet, et pris en compte sans redémarrer.
 
 ## Configuration
 
@@ -122,11 +131,11 @@ télémétrie : c'est le compteur public de GitHub). Tableau rafraîchi à chaqu
 `node scripts/download-stats.mjs --write`. La version en cours de publication n'apparaît qu'à la release suivante.
 
 <!-- download-stats:start -->
-_Relevé du 2026-11-30._
+_Relevé du 2026-12-03._
 
 | Version | Publiée le | Installeur | Portable | Total |
 |---|---|---:|---:|---:|
-| 3.5.0 | 2026-11-30 | 0 | 0 | 0 |
+| 3.5.0 | 2026-11-30 | 6 | 3 | 9 |
 | 3.4.0 | 2026-11-25 | 6 | 2 | 8 |
 | 3.3.0 | 2026-11-23 | 5 | 1 | 6 |
 | 3.2.0 | 2026-11-03 | 7 | 1 | 8 |
