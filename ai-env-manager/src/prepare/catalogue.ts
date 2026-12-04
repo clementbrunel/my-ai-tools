@@ -192,7 +192,7 @@ export const CATALOGUE: CatalogueTool[] = [
       {
         label: "Installer le package",
         command: "uv tool install graphifyy",
-        manual: "ou pipx install graphifyy",
+        manual: "ou pipx install graphifyy  (Python 3.11.5+ requis d'après PyPI ; le README amont dit 3.10+)",
       },
       {
         label: "Enregistrer le skill et les hooks Claude Code",
@@ -200,7 +200,7 @@ export const CATALOGUE: CatalogueTool[] = [
       },
       {
         label: "Serveur MCP (optionnel, après un premier build)",
-        manual: "graphify ./raw --mcp  (démarre le serveur MCP stdio ; remplacer ./raw par le dossier à indexer)",
+        manual: "/graphify ./raw --mcp  (dans une session Claude Code ; démarre le serveur MCP stdio ; remplacer ./raw par le dossier à indexer)",
       },
     ],
     conflictGroup: "memory",
