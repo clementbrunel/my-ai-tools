@@ -5,6 +5,18 @@ La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHu
 et affichée dans la fenêtre « Mise à jour disponible » de l'application : rédigez-la pour un
 utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
+## [3.6.0] — 2026-12-03
+
+- **Niveaux de log pour vos propres formats** : quand le format d'un log n'est pas reconnu, un point rouge sur le bouton des profils le signale et un clic sur un niveau grisé ouvre un assistant en 3 étapes : cliquez sur le niveau dans une ligne du fichier, associez chaque niveau trouvé à un niveau cbl-log, nommez le format. Le format est enregistré, lié au profil de l'onglet et pris en compte aussitôt, sans redémarrer.
+- **Éditeur de règles réorganisé** : deux onglets « Profil » et « Surlignage ». L'onglet Profil sépare le choix du profil utilisé par l'onglet de ses propres réglages (nouveau, export, import) et présente les formats associés sous forme d'une grille de boutons à cocher.
+- **Sélection de texte fiable sur de gros blocs** : en sélectionnant au-delà de l'écran, le début de la sélection n'est plus perdu. Glisser avec défilement automatique, double-clic pour un mot, triple-clic pour une ligne, Maj+clic pour étendre ; Ctrl+C copie, Ctrl+Maj+C copie avec les numéros de ligne.
+- **Position de lecture conservée** : changer le filtre de niveaux ou replier les stack traces sur un gros fichier garde la ligne que vous lisiez au lieu de sauter en fin de fichier.
+
+## [3.5.0] — 2026-11-30
+
+- **Réorganiser les onglets** : glissez un onglet pour le déplacer dans la barre ; une barre bleue montre où il va se placer. L'ordre est conservé à la réouverture, et l'onglet « Tout » reste à droite.
+- **Bouton « + »** : quand Docker est activé, il propose « Fichier local… » ou « Conteneur Docker… », comme l'écran d'accueil.
+
 ## [3.4.0] — 2026-11-25
 
 - **Fichier sur un partage réseau** : suivi renforcé pour un log situé sur `\\serveur\...` : reprise après une mise en veille du PC et meilleure tenue quand le fichier tourne très souvent.

@@ -4,7 +4,7 @@ Visualiseur de logs temps réel pour Windows, portage moderne et personnalisable
 suivi instantané de fichiers de toute taille, **rolling géré sans perte de ligne**, surlignage regex,
 filtres, parseurs de format, profils, vue fusionnée multi-fichiers.
 
-> **Statut : version 3.4.0.**
+> **Statut : version 3.6.0.**
 
 - [Cahier des charges fonctionnel](./docs/cahier-des-charges-fonctionnel.md)
 - [Dossier d'architecture](./docs/architecture.md)
@@ -26,9 +26,11 @@ séparateur à chaque archive. Quand des archives plus anciennes existent, un av
 
 ## Sélectionner, copier, rebondir sur un terme
 
-- Le texte des lignes se sélectionne à la souris comme dans un navigateur (un mot au double-clic, un morceau en
-  glissant) ; `Ctrl+C` copie la sélection, sans le gutter (numéro, niveau). La sélection vit dans les lignes
-  affichées : si le défilement l'éloigne de l'écran, elle s'efface.
+- Le texte des lignes se sélectionne à la souris (un mot au double-clic, une ligne au triple-clic, un morceau en
+  glissant, `Maj+clic` pour étendre) ; `Ctrl+C` copie la sélection, sans le gutter (numéro, niveau),
+  `Ctrl+Maj+C` avec les numéros de ligne. La sélection peut dépasser l'écran : glisser au-delà du bord fait
+  défiler (d'autant plus vite que le pointeur est loin) et le début reste sélectionné (copie limitée à
+  200 000 lignes). `Échap` l'efface.
 - `Ctrl+A` puis `Ctrl+C` copie **toutes** les lignes de la vue (`Ctrl+Maj+C` avec les numéros de ligne).
 - **Clic droit** sur un mot (il est surligné) ou sur la sélection : *Copier*, *Rechercher* (remplit la barre de
   recherche, en texte littéral), *Inclure dans le filtre*, *Exclure du filtre* (puces + / − de la barre de filtre).
@@ -39,10 +41,19 @@ séparateur à chaque archive. Quand des archives plus anciennes existent, un av
 
 ## Partager un profil de surlignage
 
-Dans **Règles de surlignage**, `Exporter…` enregistre le profil affiché dans un fichier `.json` à envoyer
+Dans **Profils et surlignage** (onglet Profil), `Exporter…` enregistre le profil affiché dans un fichier `.json` à envoyer
 à vos collègues ; `Importer…` l'ajoute chez eux et l'applique à l'onglet affiché. Si un profil de même id
 existe déjà (deux versions du même profil), cbl-log propose de le remplacer ou de garder les deux. Le fichier
 exporté a le même format que ceux de `%APPDATA%\cbl-log\rules\` : il peut aussi y être déposé directement.
+
+## Filtre par niveau et formats personnalisés
+
+Les pastilles ERROR / WARN / INFO… lisent le niveau des lignes grâce au **format** du fichier (pas grâce aux règles
+de surlignage). Quand il n'est pas reconnu (« brut » dans la barre d'état), elles restent grisées ; un clic dessus
+ouvre **Profils et surlignage › Profil**, dont l'encadré « Format du fichier » propose un assistant en 3 étapes :
+cliquer sur le niveau dans une ligne du fichier, dire ce que veut dire chaque niveau trouvé, nommer le format.
+Le format est enregistré dans `%APPDATA%\cbl-log\formats\<id>.json` (modifiable à la main), associé au profil de
+l'onglet, et pris en compte sans redémarrer.
 
 ## Configuration
 
@@ -120,15 +131,15 @@ télémétrie : c'est le compteur public de GitHub). Tableau rafraîchi à chaqu
 `node scripts/download-stats.mjs --write`. La version en cours de publication n'apparaît qu'à la release suivante.
 
 <!-- download-stats:start -->
-_Relevé du 2026-11-25._
+_Relevé du 2026-12-03._
 
 | Version | Publiée le | Installeur | Portable | Total |
 |---|---|---:|---:|---:|
+| 3.5.0 | 2026-11-30 | 6 | 3 | 9 |
+| 3.4.0 | 2026-11-25 | 6 | 2 | 8 |
 | 3.3.0 | 2026-11-23 | 5 | 1 | 6 |
 | 3.2.0 | 2026-11-03 | 7 | 1 | 8 |
 | 3.1.1 | 2026-11-03 | 2 | 1 | 3 |
-| 3.1.0 | 2026-11-02 | 4 | 2 | 6 |
-| 3.0.0 | 2026-11-02 | 3 | 2 | 5 |
 <!-- download-stats:end -->
 
 ### Conteneurs Docker (Docker Desktop)

@@ -1,6 +1,6 @@
 # cbl-log — Cahier des charges fonctionnel
 
-> Statut : **v0.5 — à jour de ce qui est développé (v3.4.0)**. L'avancement par exigence est au § 11.
+> Statut : **v0.5 — à jour de ce qui est développé (v3.6.0)**. L'avancement par exigence est au § 11.
 > v0.5 : conteneurs Docker Desktop (§ 3.9, D-01 à D-10), onglet « Tout » livré (M-01 à M-01e, A-07), historique du rolling chargé avec le fichier (T-08/T-09), recherche et filtre sur tout le flux, recette automatisée fichier + Docker (§ 7, [`recette/`](./recette/README.md)). Le périmètre est ramené à ce qui est livré ou à venir : les exigences abandonnées sont retirées (§ 5).
 > v0.4 : rolling confirmé (même nom + archives à côté), bind mount Windows, format de log fourni plus tard.
 > v0.3 : source de référence = WebSphere en conteneur Docker, perf 10 Go conservée (plusieurs logs en parallèle).
@@ -140,7 +140,7 @@ Priorités : **P0** = MVP (parité BareTail utile), **P1** = V1 (ce qui justifie
 
 | ID     | Exigence                                                                                              | Prio |
 |--------|-------------------------------------------------------------------------------------------------------|------|
-| B-01   | **Sélectionner du texte** dans une ligne (un mot, un morceau, quelques lignes) à la souris et le copier (`Ctrl+C`) ; le gutter (numéro, niveau), le séparateur de rotation et le badge de repli ne font jamais partie du texte copié | P0   |
+| B-01   | **Sélectionner du texte** dans une ligne (un mot, un morceau, quelques lignes) à la souris et le copier (`Ctrl+C`), y compris au-delà de l'écran (défilement automatique en glissant, le début de la sélection est conservé) ; le gutter (numéro, niveau), le séparateur de rotation et le badge de repli ne font jamais partie du texte copié | P0   |
 | B-02   | `Ctrl+A` puis `Ctrl+C` copie **toutes** les lignes de la vue (avec numéros : `Ctrl+Maj+C`), au-delà de la fenêtre affichée (max 200 000 lignes) | P0   |
 | B-03   | **Clic droit** sur un mot (surligné pendant que le menu est ouvert) ou sur une sélection d'une ligne : *Copier*, *Rechercher* (barre de recherche remplie en littéral, insensible à la casse), *Inclure dans le filtre*, *Exclure du filtre* | P0   |
 | B-04   | Double-clic sur le gutter (ou entrée du clic droit) : voir la ligne dans son contexte / dans son fichier / dans l'onglet Tout ; le double-clic sur le texte sélectionne un mot | P0   |

@@ -16,9 +16,14 @@ describe('PWA — safe-area-inset-top', () => {
     expect(viewport).toContain('viewport-fit=cover');
   });
 
-  it('le header .wc-header applique env(safe-area-inset-top) en padding-top', () => {
-    const block = indexCss.match(/\.wc-header\s*\{[^}]*\}/)?.[0] ?? '';
+  it('.safe-top applies env(safe-area-inset-top) as padding-top', () => {
+    const block = indexCss.match(/\.safe-top\s*\{[^}]*\}/)?.[0] ?? '';
     expect(block).toMatch(/padding-top:\s*env\(safe-area-inset-top/);
+  });
+
+  it(".wc-header sets no padding (it would override the p-* utilities of banners)", () => {
+    const block = indexCss.match(/\.wc-header\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(block).not.toMatch(/padding/);
   });
 });
 

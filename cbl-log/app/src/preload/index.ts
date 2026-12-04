@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { CblLogApi } from "./api";
 
 const api: CblLogApi = {
-  version: "3.4.0",
+  version: "3.6.0",
   openFileDialog: () => ipcRenderer.invoke("dialog:open-files") as Promise<string[]>,
   onOpenFiles: (cb) => {
     const listener = (_event: unknown, paths: string[]): void => cb(paths);
@@ -44,6 +44,8 @@ const api: CblLogApi = {
   loadSession: () => ipcRenderer.invoke("session:load") as ReturnType<CblLogApi["loadSession"]>,
   saveSession: (session) => ipcRenderer.invoke("session:save", session) as Promise<void>,
   loadFormats: () => ipcRenderer.invoke("formats:load") as ReturnType<CblLogApi["loadFormats"]>,
+  saveFormat: (format) => ipcRenderer.invoke("formats:save", format) as ReturnType<CblLogApi["saveFormat"]>,
+  revealFormatsFolder: () => ipcRenderer.invoke("formats:reveal") as ReturnType<CblLogApi["revealFormatsFolder"]>,
   onOpenFeedback: (cb) => {
     const listener = (): void => cb();
     ipcRenderer.on("feedback:open", listener);

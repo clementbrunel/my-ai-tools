@@ -106,9 +106,19 @@
   user-select: none;
 }
 
-.viewport ::selection {
+/* Text selection: drawn by the viewer (rows are virtualized, see TextSelection), not by the browser. */
+.viewport .sel {
   background: rgba(47, 111, 220, 0.55);
-  color: inherit;
+}
+
+/* the selection goes on to the next line: show the line break as selected, as a browser would */
+.log-text.sel-eol::after {
+  content: " ";
+  background: rgba(47, 111, 220, 0.55);
+}
+
+.viewport ::selection {
+  background: transparent;
 }
 
 .roll-label {

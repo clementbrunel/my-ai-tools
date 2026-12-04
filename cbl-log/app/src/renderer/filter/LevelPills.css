@@ -28,9 +28,28 @@
   color: var(--fg);
 }
 
-.level-pill:disabled {
-  cursor: default;
+.level-pill.unavailable {
+  cursor: help;
   opacity: 0.4;
+}
+
+.level-help {
+  width: 22px;
+  height: 22px;
+  align-self: center;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.level-help:hover {
+  background: var(--control);
 }
 
 .level-dot {
