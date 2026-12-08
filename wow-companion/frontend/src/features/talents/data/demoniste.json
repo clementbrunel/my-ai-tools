@@ -1,0 +1,754 @@
+{
+ "classId": "demoniste",
+ "source": "wowhead.com/forever/talent-calc",
+ "importedAt": "2026-12-08",
+ "trees": [
+  {
+   "id": "302",
+   "name": "Affliction",
+   "icon": "ability_deathknight_hemorrhagicfever",
+   "talents": [
+    {
+     "id": "105921",
+     "name": "Connexion améliorée",
+     "icon": "spell_shadow_burningspirit",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 18182,
+     "ranks": [
+      "Augmente de 10% le montant de points de mana gagné par votre sort Connexion.",
+      "Augmente de 20% le montant de points de mana gagné par votre sort Connexion."
+     ]
+    },
+    {
+     "id": "105925",
+     "name": "Suppression",
+     "icon": "spell_shadow_unsummonbuilding",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 18174,
+     "ranks": [
+      "Améliore de 1 % vos chances de toucher et réduit le niveau de menace que vous générez de 4 %.",
+      "Améliore de 2 % vos chances de toucher et réduit le niveau de menace que vous générez de 8 %.",
+      "Améliore de 3 % vos chances de toucher et réduit le niveau de menace que vous générez de 12 %.",
+      "Améliore de 4 % vos chances de toucher et réduit le niveau de menace que vous générez de 16 %.",
+      "Améliore de 5 % vos chances de toucher et réduit le niveau de menace que vous générez de 20 %."
+     ]
+    },
+    {
+     "id": "105924",
+     "name": "Corruption améliorée",
+     "icon": "spell_shadow_abominationexplosion",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17810,
+     "ranks": [
+      "Réduit le temps d’incantation de votre sort Corruption de 0.4 s et augmente les dégâts qu’il inflige de 2 %.",
+      "Réduit le temps d’incantation de votre sort Corruption de 0.8 s et augmente les dégâts qu’il inflige de 4 %.",
+      "Réduit le temps d’incantation de votre sort Corruption de 1.2 s et augmente les dégâts qu’il inflige de 6 %.",
+      "Réduit le temps d’incantation de votre sort Corruption de 1.6 s et augmente les dégâts qu’il inflige de 8 %.",
+      "Réduit le temps d’incantation de votre sort Corruption de 2 s et augmente les dégâts qu’il inflige de 10 %."
+     ]
+    },
+    {
+     "id": "105923",
+     "name": "Allonge sinistre",
+     "icon": "spell_shadow_callofbone",
+     "row": 1,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 18218,
+     "ranks": [
+      "Augmente la portée de vos sorts d'Affliction de 10%.",
+      "Augmente la portée de vos sorts d'Affliction de 20%."
+     ]
+    },
+    {
+     "id": "105922",
+     "name": "Récolte d’âmes",
+     "icon": "inv_elemental_primal_shadow",
+     "row": 1,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 437032,
+     "ranks": [
+      "Le fait de tuer une cible non négligeable affectée par votre Drain d’âme augmente votre régénération de mana de 50 % pendant 10 sec et permet à 50 % de la régénération de mana normale de se poursuivre pendant les incantations.",
+      "Le fait de tuer une cible non négligeable affectée par votre Drain d’âme augmente votre régénération de mana de 100 % pendant 10 sec et permet à 100 % de la régénération de mana normale de se poursuivre pendant les incantations."
+     ]
+    },
+    {
+     "id": "105920",
+     "name": "Drains améliorés",
+     "icon": "spell_shadow_haunting",
+     "row": 1,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 403511,
+     "ranks": [
+      "Augmente les points de vie ou de mana drainés ou les dégâts infligés par vos sorts Drain de vie, Drain de mana et Drain d’âme de 7 %.",
+      "Augmente les points de vie ou de mana drainés ou les dégâts infligés par vos sorts Drain de vie, Drain de mana et Drain d’âme de 13 %.",
+      "Augmente les points de vie ou de mana drainés ou les dégâts infligés par vos sorts Drain de vie, Drain de mana et Drain d’âme de 20 %."
+     ]
+    },
+    {
+     "id": "105919",
+     "name": "Plaie d’agonie améliorée",
+     "icon": "spell_shadow_curseofsargeras",
+     "row": 2,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 18827,
+     "ranks": [
+      "Augmente de 5 % les dégâts infligés par votre sort Plaie d’agonie.",
+      "Augmente de 10 % les dégâts infligés par votre sort Plaie d’agonie."
+     ]
+    },
+    {
+     "id": "105918",
+     "name": "Concentration corrompue",
+     "icon": "spell_shadow_fingerofdeath",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 17783,
+     "ranks": [
+      "Confère à vos sorts Drain de vie, Drain de mana, Drain d’âme et Calvaire 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts Drain de vie, Drain de mana, Drain d’âme et Calvaire 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts Drain de vie, Drain de mana, Drain d’âme et Calvaire 70 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts."
+     ]
+    },
+    {
+     "id": "105916",
+     "name": "Malédiction amplifiée",
+     "icon": "spell_shadow_contagion",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 18288,
+     "ranks": [
+      "Augmente de 50 % l’effet de votre prochaine Malédiction de faiblesse ou Plaie d’agonie, ou de 20 % celui de votre prochaine Malédiction de fatigue. Dure 30 sec."
+     ]
+    },
+    {
+     "id": "105917",
+     "name": "Pandémie",
+     "icon": "spell_shadow_unstableaffliction_2",
+     "row": 2,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 427712,
+     "ranks": [
+      "Augmente de 33 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts Corruption, Plaie d’agonie, Plaie funeste, Drain d’âme, Drain de vie, Siphon de vie et Calvaire.",
+      "Augmente de 67 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts Corruption, Plaie d’agonie, Plaie funeste, Drain d’âme, Drain de vie, Siphon de vie et Calvaire.",
+      "Augmente de 100 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts Corruption, Plaie d’agonie, Plaie funeste, Drain d’âme, Drain de vie, Siphon de vie et Calvaire."
+     ]
+    },
+    {
+     "id": "110876",
+     "name": "Malveillance",
+     "icon": "spell_shadow_focusedpower",
+     "row": 3,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 1310949,
+     "ranks": [
+      "Augmente de 1 % les chances d’obtenir un effet critique avec vos sorts d’ombre.",
+      "Augmente de 2 % les chances d’obtenir un effet critique avec vos sorts d’ombre.",
+      "Augmente de 3 % les chances d’obtenir un effet critique avec vos sorts d’ombre.",
+      "Augmente de 4 % les chances d’obtenir un effet critique avec vos sorts d’ombre.",
+      "Augmente de 5 % les chances d’obtenir un effet critique avec vos sorts d’ombre."
+     ]
+    },
+    {
+     "id": "105914",
+     "name": "Crépuscule",
+     "icon": "spell_shadow_twilight",
+     "row": 3,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 18094,
+     "ranks": [
+      "Confère à vos sorts Corruption, Drain d’âme, Drain de vie et Calvaire 2 % de chances de vous plonger dans une Transe de l’ombre après avoir infligé des dégâts à votre adversaire. Cet état réduit le temps d’incantation de votre prochain sort Trait de l’ombre de 100 %.",
+      "Confère à vos sorts Corruption, Drain d’âme, Drain de vie et Calvaire 4 % de chances de vous plonger dans une Transe de l’ombre après avoir infligé des dégâts à votre adversaire. Cet état réduit le temps d’incantation de votre prochain sort Trait de l’ombre de 100 %."
+     ]
+    },
+    {
+     "id": "105913",
+     "name": "Malédiction de fatigue",
+     "icon": "spell_shadow_grimward",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 18223,
+     "ranks": [
+      "Réduit la vitesse de la cible de 30% pendant 12 sec. La cible ne peut être victime que d'une malédiction par démoniste présent à la fois."
+     ],
+     "requires": "105916"
+    },
+    {
+     "id": "105912",
+     "name": "Siphon de vie",
+     "icon": "spell_shadow_requiem",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 18265,
+     "ranks": [
+      "Transfère 11 points de vie de la cible vers le lanceur ou la lanceuse toutes les 3 s. Dure 30 sec."
+     ]
+    },
+    {
+     "id": "105911",
+     "name": "Siphon d’âme",
+     "icon": "spell_shadow_lifedrain02",
+     "row": 4,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 17804,
+     "ranks": [
+      "Augmente les dégâts infligés ou les points de vie drainés par vos sorts Drain de vie, Drain d’âme et Calvaire de 4 % pour chacun des effets des sorts Corruption, Siphon de vie et Plaie d’agonie actifs sur la cible, jusqu’à une augmentation maximum de 12 %.",
+      "Augmente les dégâts infligés ou les points de vie drainés par vos sorts Drain de vie, Drain d’âme et Calvaire de 8 % pour chacun des effets des sorts Corruption, Siphon de vie et Plaie d’agonie actifs sur la cible, jusqu’à une augmentation maximum de 24 %.",
+      "Augmente les dégâts infligés ou les points de vie drainés par vos sorts Drain de vie, Drain d’âme et Calvaire de 12 % pour chacun des effets des sorts Corruption, Siphon de vie et Plaie d’agonie actifs sur la cible, jusqu’à une augmentation maximum de 36 %."
+     ]
+    },
+    {
+     "id": "105910",
+     "name": "Maîtrise de l'ombre",
+     "icon": "spell_shadow_shadetruesight",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 18271,
+     "ranks": [
+      "Augmente de 2% les points de dégâts infligés ou les points de vie drainés par vos sorts d'Ombre.",
+      "Augmente de 4% les points de dégâts infligés ou les points de vie drainés par vos sorts d'Ombre.",
+      "Augmente de 6% les points de dégâts infligés ou les points de vie drainés par vos sorts d'Ombre.",
+      "Augmente de 8% les points de dégâts infligés ou les points de vie drainés par vos sorts d'Ombre.",
+      "Augmente de 10% les points de dégâts infligés ou les points de vie drainés par vos sorts d'Ombre."
+     ]
+    },
+    {
+     "id": "105909",
+     "name": "Calvaire",
+     "icon": "ability_deathknight_hemorrhagicfever",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 1316697,
+     "ranks": [
+      "Déchire la cible de l’intérieur pendant 6 sec, ce qui lui inflige 60 points de dégâts d’ombre toutes les 1 s. Lorsque vous canalisez ce sort, la vitesse des dégâts périodiques des effets de vos sorts Siphon de vie, Corruption et Plaie d’agonie sur la cible augmente de 100 %."
+     ],
+     "requires": "105912"
+    }
+   ]
+  },
+  {
+   "id": "303",
+   "name": "Démonologie",
+   "icon": "inv_ability_soulharvesterwarlock_demonicsoul",
+   "talents": [
+    {
+     "id": "105905",
+     "name": "Captation de vie améliorée",
+     "icon": "spell_shadow_lifedrain",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 18703,
+     "ranks": [
+      "Augmente le nombre de points de vie transférés par votre sort Captation de vie de 20 %, réduit de 15 % son coût en points de vie et réduit de 50 % le niveau de menace qu’il génère. Vous pouvez utiliser Captation de vie quel que soit le nombre de points de vie de votre familier.",
+      "Augmente le nombre de points de vie transférés par votre sort Captation de vie de 40 %, réduit de 30 % son coût en points de vie et réduit de 100 % le niveau de menace qu’il génère. Vous pouvez utiliser Captation de vie quel que soit le nombre de points de vie de votre familier."
+     ]
+    },
+    {
+     "id": "105908",
+     "name": "Diablotin amélioré",
+     "icon": "spell_shadow_summonimp",
+     "row": 0,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 18694,
+     "ranks": [
+      "Augmente les dégâts du sort Éclair de feu de votre diablotin de 10 % et l’effet de son Bouclier de feu de 10 %.",
+      "Augmente les dégâts du sort Éclair de feu de votre diablotin de 20 % et l’effet de son Bouclier de feu de 20 %.",
+      "Augmente les dégâts du sort Éclair de feu de votre diablotin de 30 % et l’effet de son Bouclier de feu de 30 %."
+     ]
+    },
+    {
+     "id": "105907",
+     "name": "Baiser démoniaque",
+     "icon": "spell_shadow_metamorphosis",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 18697,
+     "ranks": [
+      "Augmente votre total d'Endurance de 3%.",
+      "Augmente votre total d'Endurance de 6%.",
+      "Augmente votre total d'Endurance de 9%.",
+      "Augmente votre total d'Endurance de 12%.",
+      "Augmente votre total d'Endurance de 15%."
+     ]
+    },
+    {
+     "id": "105906",
+     "name": "Puissance impie",
+     "icon": "spell_shadow_shadowworddominate",
+     "row": 0,
+     "col": 3,
+     "maxRank": 5,
+     "spell": 18769,
+     "ranks": [
+      "Augmente de 2 % les dégâts infligés par vos familiers Diablotin, Marcheur du Vide, Succube, Incube et Chasseur corrompu.",
+      "Augmente de 4 % les dégâts infligés par vos familiers Diablotin, Marcheur du Vide, Succube, Incube et Chasseur corrompu.",
+      "Augmente de 6 % les dégâts infligés par vos familiers Diablotin, Marcheur du Vide, Succube, Incube et Chasseur corrompu.",
+      "Augmente de 8 % les dégâts infligés par vos familiers Diablotin, Marcheur du Vide, Succube, Incube et Chasseur corrompu.",
+      "Augmente de 10 % les dégâts infligés par vos familiers Diablotin, Marcheur du Vide, Succube, Incube et Chasseur corrompu."
+     ]
+    },
+    {
+     "id": "105902",
+     "name": "Égide démoniaque",
+     "icon": "spell_shadow_ragingscream",
+     "row": 1,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 1235316,
+     "ranks": [
+      "Augmente de 15 % l’efficacité de vos sorts Peau de démon et Armure démoniaque.",
+      "Augmente de 30 % l’efficacité de vos sorts Peau de démon et Armure démoniaque."
+     ]
+    },
+    {
+     "id": "105904",
+     "name": "Marcheur du Vide amélioré",
+     "icon": "spell_shadow_summonvoidwalker",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 18705,
+     "ranks": [
+      "Augmente de 10 % l’efficacité des sorts Tourment, Consumer les ombres, Sacrifice et Souffrance de votre Marcheur du Vide.",
+      "Augmente de 20 % l’efficacité des sorts Tourment, Consumer les ombres, Sacrifice et Souffrance de votre Marcheur du Vide.",
+      "Augmente de 30 % l’efficacité des sorts Tourment, Consumer les ombres, Sacrifice et Souffrance de votre Marcheur du Vide."
+     ]
+    },
+    {
+     "id": "105903",
+     "name": "Vitalité gangrenée",
+     "icon": "spell_shadow_demonictactics",
+     "row": 1,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 18731,
+     "ranks": [
+      "Augmente de 5 % le maximum de points de vie et de mana de vos diablotins, marcheurs du Vide, succubes, incubes et chasseurs corrompus. De plus, augmente votre maximum de mana de 5 %.",
+      "Augmente de 10 % le maximum de points de vie et de mana de vos diablotins, marcheurs du Vide, succubes, incubes et chasseurs corrompus. De plus, augmente votre maximum de mana de 10 %.",
+      "Augmente de 15 % le maximum de points de vie et de mana de vos diablotins, marcheurs du Vide, succubes, incubes et chasseurs corrompus. De plus, augmente votre maximum de mana de 15 %."
+     ]
+    },
+    {
+     "id": "105899",
+     "name": "Énergie démoniaque",
+     "icon": "spell_shadow_felmending",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 1225214,
+     "ranks": [
+      "Vous soignez votre familier d’un montant égal à 8 % de tous les dégâts des sorts que vous infligez. Lorsque vous obtenez du mana avec Connexion, votre démon invoqué reçoit 50 % du mana que vous récupérez.",
+      "Vous soignez votre familier d’un montant égal à 15 % de tous les dégâts des sorts que vous infligez. Lorsque vous obtenez du mana avec Connexion, votre démon invoqué reçoit 100 % du mana que vous récupérez."
+     ]
+    },
+    {
+     "id": "105901",
+     "name": "Sayaad amélioré",
+     "icon": "ability_warlock_randomizesuccubusincubus",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 18754,
+     "ranks": [
+      "Augmente de 10% les effets des techniques Fouet de la douleur et Baiser apaisant de votre succube et de votre incube. Augmente également la durée des techniques Séduction et Invisibilité inférieure de 10%.",
+      "Augmente de 20% les effets des techniques Fouet de la douleur et Baiser apaisant de votre succube et de votre incube. Augmente également la durée des techniques Séduction et Invisibilité inférieure de 20%.",
+      "Augmente de 30% les effets des techniques Fouet de la douleur et Baiser apaisant de votre succube et de votre incube. Augmente également la durée des techniques Séduction et Invisibilité inférieure de 30%."
+     ]
+    },
+    {
+     "id": "105900",
+     "name": "Sacrifice démoniaque",
+     "icon": "spell_shadow_psychicscream",
+     "row": 2,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 18788,
+     "ranks": [
+      "À l’activation, sacrifie votre démon invoqué pour renforcer l’aspect opposé de votre pouvoir et vous confère un effet qui dure 2 heures. L’effet est annulé si un démon est invoqué.\n\nDiablotin : augmente vos dégâts d’ombre de 15 %.\n\nMarcheur du Vide : restaure 2 % de votre total de mana toutes les 4 s.\n\nSuccube/Incube : augmente vos dégâts de feu de 15 %.\n\nChasseur corrompu : restaure 3 % de votre total de points de vie toutes les 4 s."
+     ]
+    },
+    {
+     "id": "105898",
+     "name": "Maître invocateur",
+     "icon": "spell_shadow_impphaseshift",
+     "row": 2,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 18709,
+     "ranks": [
+      "Réduit le temps d’incantation de vos sorts d’invocations de diablotin, de succube, d’incube, de marcheur du Vide ou de chasseur corrompu de 2 s et leur coût en mana de 20%.",
+      "Réduit le temps d’incantation de vos sorts d’invocations de diablotin, de succube, d’incube, de marcheur du Vide ou de chasseur corrompu de 4 s et leur coût en mana de 40%."
+     ]
+    },
+    {
+     "id": "105897",
+     "name": "Décimation",
+     "icon": "spell_fire_fireball02",
+     "row": 3,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 440870,
+     "ranks": [
+      "Réduit le temps de recharge de votre sort Feu de l’âme de 45 %. Lorsque vous lancez Trait de l’ombre ou Douleur brûlante sur un personnage adverse avec moins de 35 % de ses points de vie, ces sorts infligent 3 % de dégâts supplémentaires. De plus, pendant 10 sec, votre sort Feu de l’âme voit son temps d’incantation réduit de 20 %, et il ne coûte aucun éclat d’âme.",
+      "Réduit le temps de recharge de votre sort Feu de l’âme de 90 %. Lorsque vous lancez Trait de l’ombre ou Douleur brûlante sur un personnage adverse avec moins de 35 % de ses points de vie, ces sorts infligent 6 % de dégâts supplémentaires. De plus, pendant 10 sec, votre sort Feu de l’âme voit son temps d’incantation réduit de 40 %, et il ne coûte aucun éclat d’âme."
+     ]
+    },
+    {
+     "id": "105895",
+     "name": "Domination corrompue",
+     "icon": "spell_nature_removecurse",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 18708,
+     "ranks": [
+      "Le temps d’incantation de votre prochain sort d’invocation de diablotin, de marcheur du Vide, de succube, d’incube ou de chasseur corrompu est réduit de 6 s, et son coût en mana est réduit de 50%."
+     ],
+     "requires": "105898"
+    },
+    {
+     "id": "105896",
+     "name": "Marque démoniaque",
+     "icon": "ability_demonhunter_chaoticimprint_fire",
+     "row": 3,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 1293695,
+     "ranks": [
+      "Votre sort Douleur brûlante génère 17 % de menace en moins et marque la cible pendant 10 sec. Les 2 prochaines attaques de votre familier contre la cible infligent entre ((((60 - 26) * 1.5) + 14 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) et ((((60 - 26) * 1.5) + 17 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) points de dégâts de feu ou d’ombre, selon votre familier. Si des dégâts d’ombre sont infligés, le niveau de menace généré est élevé.",
+      "Votre sort Douleur brûlante génère 33 % de menace en moins et marque la cible pendant 10 sec. Les 4 prochaines attaques de votre familier contre la cible infligent entre ((((60 - 26) * 1.5) + 14 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) et ((((60 - 26) * 1.5) + 17 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) points de dégâts de feu ou d’ombre, selon votre familier. Si des dégâts d’ombre sont infligés, le niveau de menace généré est élevé.",
+      "Votre sort Douleur brûlante génère 50 % de menace en moins et marque la cible pendant 10 sec. Les 6 prochaines attaques de votre familier contre la cible infligent entre ((((60 - 26) * 1.5) + 14 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) et ((((60 - 26) * 1.5) + 17 + (0.078 * ((Puissance des sorts de l'ombre)))) * (1 * 1 * 1)) points de dégâts de feu ou d’ombre, selon votre familier. Si des dégâts d’ombre sont infligés, le niveau de menace généré est élevé."
+     ]
+    },
+    {
+     "id": "105894",
+     "name": "Chasseur corrompu amélioré",
+     "icon": "spell_shadow_summonfelhunter",
+     "row": 4,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 1225217,
+     "ranks": [
+      "Augmente de 10 % la réduction de puissance d’attaque infligée par la technique Corruption sanguine de votre chasseur corrompu, les soins de sa technique Dévorer la magie, et le niveau de détection de sa technique Paranoïa. De plus, réduit le temps de recharge de sa technique Verrou magique de 2 s.",
+      "Augmente de 20 % la réduction de puissance d’attaque infligée par la technique Corruption sanguine de votre chasseur corrompu, les soins de sa technique Dévorer la magie, et le niveau de détection de sa technique Paranoïa. De plus, réduit le temps de recharge de sa technique Verrou magique de 4 s.",
+      "Augmente de 30 % la réduction de puissance d’attaque infligée par la technique Corruption sanguine de votre chasseur corrompu, les soins de sa technique Dévorer la magie, et le niveau de détection de sa technique Paranoïa. De plus, réduit le temps de recharge de sa technique Verrou magique de 6 s."
+     ]
+    },
+    {
+     "id": "105892",
+     "name": "Lien spirituel",
+     "icon": "spell_shadow_gathershadows",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 19028,
+     "ranks": [
+      "À l’activation, 30 % de tous les dégâts subis par le personnage lanceur sont transférés à son démon Diablotin, Marcheur du Vide, Succube, Incube ou Chasseur corrompu. De plus, le démon et son maître infligent tous deux 3 % de dégâts supplémentaires. Dure tant que le démon est actif."
+     ],
+     "requires": "105900"
+    },
+    {
+     "id": "105893",
+     "name": "Connaissance démoniaque",
+     "icon": "spell_shadow_improvedvampiricembrace",
+     "row": 4,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 412732,
+     "ranks": [
+      "Augmente les dégâts de vos sorts et ceux des sorts de votre familier démon d’un montant pouvant atteindre 33 % de votre niveau tant que vous avez un familier démon invoqué actif.",
+      "Augmente les dégâts de vos sorts et ceux des sorts de votre familier démon d’un montant pouvant atteindre 67 % de votre niveau tant que vous avez un familier démon invoqué actif.",
+      "Augmente les dégâts de vos sorts et ceux des sorts de votre familier démon d’un montant pouvant atteindre 100 % de votre niveau tant que vous avez un familier démon invoqué actif."
+     ]
+    },
+    {
+     "id": "105891",
+     "name": "Maître démonologue",
+     "icon": "spell_shadow_shadowpact",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 23785,
+     "ranks": [
+      "Fait bénéficier le personnage démoniste et le démon invoqué d’un effet aussi longtemps que le démon est actif.\n\nDiablotin : augmente les dégâts de feu infligés de 2 %.\n\nMarcheur du Vide : réduit les dégâts physiques subis de 2 %.\n\nSuccube/Incube : augmente les dégâts d’ombre infligés de 2 %.\n\nChasseur corrompu : réduit les dégâts magiques subis de 2 %.",
+      "Fait bénéficier le personnage démoniste et le démon invoqué d’un effet aussi longtemps que le démon est actif.\n\nDiablotin : augmente les dégâts de feu infligés de 4 %.\n\nMarcheur du Vide : réduit les dégâts physiques subis de 4 %.\n\nSuccube/Incube : augmente les dégâts d’ombre infligés de 4 %.\n\nChasseur corrompu : réduit les dégâts magiques subis de 4 %.",
+      "Fait bénéficier le personnage démoniste et le démon invoqué d’un effet aussi longtemps que le démon est actif.\n\nDiablotin : augmente les dégâts de feu infligés de 6 %.\n\nMarcheur du Vide : réduit les dégâts physiques subis de 6 %.\n\nSuccube/Incube : augmente les dégâts d’ombre infligés de 6 %.\n\nChasseur corrompu : réduit les dégâts magiques subis de 6 %.",
+      "Fait bénéficier le personnage démoniste et le démon invoqué d’un effet aussi longtemps que le démon est actif.\n\nDiablotin : augmente les dégâts de feu infligés de 8 %.\n\nMarcheur du Vide : réduit les dégâts physiques subis de 8 %.\n\nSuccube/Incube : augmente les dégâts d’ombre infligés de 8 %.\n\nChasseur corrompu : réduit les dégâts magiques subis de 8 %.",
+      "Fait bénéficier le personnage démoniste et le démon invoqué d’un effet aussi longtemps que le démon est actif.\n\nDiablotin : augmente les dégâts de feu infligés de 10 %.\n\nMarcheur du Vide : réduit les dégâts physiques subis de 10 %.\n\nSuccube/Incube : augmente les dégâts d’ombre infligés de 10 %.\n\nChasseur corrompu : réduit les dégâts magiques subis de 10 %."
+     ]
+    },
+    {
+     "id": "105890",
+     "name": "Pacte démoniaque",
+     "icon": "inv_ability_soulharvesterwarlock_demonicsoul",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 425464,
+     "ranks": [
+      "Votre effet de Sacrifice démoniaque ne s’annule plus lorsque vous invoquez un autre familier démon. L’effet sera toujours annulé si vous réinvoquez le familier sacrifié."
+     ],
+     "requires": "105892"
+    }
+   ]
+  },
+  {
+   "id": "301",
+   "name": "Destruction",
+   "icon": "spell_fire_burnout",
+   "talents": [
+    {
+     "id": "105881",
+     "name": "Allonge de destruction",
+     "icon": "spell_shadow_corpseexplode",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 17917,
+     "ranks": [
+      "Augmente de 10 % la portée de vos sorts de Destruction.",
+      "Augmente de 20 % la portée de vos sorts de Destruction."
+     ]
+    },
+    {
+     "id": "105889",
+     "name": "Trait de l'ombre amélioré",
+     "icon": "spell_shadow_shadowbolt",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 17793,
+     "ranks": [
+      "Les coups critiques de votre Trait de l’ombre augmentent les dégâts d’ombre subis par la cible de vos attaques de 4 % pendant 12 sec.",
+      "Les coups critiques de votre Trait de l’ombre augmentent les dégâts d’ombre subis par la cible de vos attaques de 8 % pendant 12 sec.",
+      "Les coups critiques de votre Trait de l’ombre augmentent les dégâts d’ombre subis par la cible de vos attaques de 12 % pendant 12 sec.",
+      "Les coups critiques de votre Trait de l’ombre augmentent les dégâts d’ombre subis par la cible de vos attaques de 16 % pendant 12 sec.",
+      "Les coups critiques de votre Trait de l’ombre augmentent les dégâts d’ombre subis par la cible de vos attaques de 20 % pendant 12 sec."
+     ]
+    },
+    {
+     "id": "105888",
+     "name": "Fléau",
+     "icon": "spell_shadow_deathpact",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17788,
+     "ranks": [
+      "Réduit de 0.1 s le temps d’incantation de vos sorts Trait de l’ombre, Immolation et Incinérer, et de 0.4 s celui de votre sort Feu de l’âme.",
+      "Réduit de 0.2 s le temps d’incantation de vos sorts Trait de l’ombre, Immolation et Incinérer, et de 0.8 s celui de votre sort Feu de l’âme.",
+      "Réduit de 0.3 s le temps d’incantation de vos sorts Trait de l’ombre, Immolation et Incinérer, et de 1.2 s celui de votre sort Feu de l’âme.",
+      "Réduit de 0.4 s le temps d’incantation de vos sorts Trait de l’ombre, Immolation et Incinérer, et de 1.6 s celui de votre sort Feu de l’âme.",
+      "Réduit de 0.5 s le temps d’incantation de vos sorts Trait de l’ombre, Immolation et Incinérer, et de 2 s celui de votre sort Feu de l’âme."
+     ]
+    },
+    {
+     "id": "105885",
+     "name": "Peau de la fournaise",
+     "icon": "ability_mage_moltenarmor",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 1225220,
+     "ranks": [
+      "Réduit tous les dégâts subis de 2 %.",
+      "Réduit tous les dégâts subis de 4 %.",
+      "Réduit tous les dégâts subis de 6 %.",
+      "Réduit tous les dégâts subis de 8 %.",
+      "Réduit tous les dégâts subis de 10 %."
+     ]
+    },
+    {
+     "id": "105887",
+     "name": "Cataclysme",
+     "icon": "spell_fire_windsofwoe",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 17778,
+     "ranks": [
+      "Réduit le coût en mana de vos sorts de Destruction de 3%.",
+      "Réduit le coût en mana de vos sorts de Destruction de 6%.",
+      "Réduit le coût en mana de vos sorts de Destruction de 10%."
+     ]
+    },
+    {
+     "id": "105886",
+     "name": "Conséquences",
+     "icon": "spell_fire_fire",
+     "row": 1,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 18119,
+     "ranks": [
+      "Augmente les dégâts initiaux infligés par votre Immolation de 10 % et votre Conflagration a 20 % de chances d’hébéter la cible, ce qui réduit sa vitesse de déplacement de 50 % pendant 5 sec.",
+      "Augmente les dégâts initiaux infligés par votre Immolation de 20 % et votre Conflagration a 40 % de chances d’hébéter la cible, ce qui réduit sa vitesse de déplacement de 50 % pendant 5 sec.",
+      "Augmente les dégâts initiaux infligés par votre Immolation de 30 % et votre Conflagration a 60 % de chances d’hébéter la cible, ce qui réduit sa vitesse de déplacement de 50 % pendant 5 sec.",
+      "Augmente les dégâts initiaux infligés par votre Immolation de 40 % et votre Conflagration a 80 % de chances d’hébéter la cible, ce qui réduit sa vitesse de déplacement de 50 % pendant 5 sec.",
+      "Augmente les dégâts initiaux infligés par votre Immolation de 50 % et votre Conflagration a 100 % de chances d’hébéter la cible, ce qui réduit sa vitesse de déplacement de 50 % pendant 5 sec."
+     ]
+    },
+    {
+     "id": "105883",
+     "name": "Ruine",
+     "icon": "spell_shadow_shadowwordpain",
+     "row": 2,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 17959,
+     "ranks": [
+      "Augmente de 20% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Destruction.",
+      "Augmente de 40% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Destruction.",
+      "Augmente de 60% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Destruction.",
+      "Augmente de 80% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Destruction.",
+      "Augmente de 100% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Destruction."
+     ]
+    },
+    {
+     "id": "105884",
+     "name": "Brûlure de l'ombre",
+     "icon": "spell_shadow_scourgebuild",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 17877,
+     "ranks": [
+      "Frappe instantanément la cible et lui inflige 65 à 74 points de dégâts d’ombre. Si une cible non négligeable meurt dans les 8 sec après avoir été touchée par Brûlure de l’ombre, le lanceur ou la lanceuse gagne un éclat d’âme."
+     ]
+    },
+    {
+     "id": "105882",
+     "name": "Intensité",
+     "icon": "spell_fire_lavaspawn",
+     "row": 3,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 18135,
+     "ranks": [
+      "Confère à vos sorts Destruction 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts Destruction 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts Destruction 70 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts."
+     ]
+    },
+    {
+     "id": "105879",
+     "name": "Flammes déchirantes",
+     "icon": "spell_fire_soulburn",
+     "row": 3,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 17927,
+     "ranks": [
+      "Augmente de 3 % les chances de coup critique de votre sort Douleur brûlante. De plus, augmente de 3 % les dégâts infligés par tous vos sorts de destruction.",
+      "Augmente de 7 % les chances de coup critique de votre sort Douleur brûlante. De plus, augmente de 7 % les dégâts infligés par tous vos sorts de destruction.",
+      "Augmente de 10 % les chances de coup critique de votre sort Douleur brûlante. De plus, augmente de 10 % les dégâts infligés par tous vos sorts de destruction."
+     ]
+    },
+    {
+     "id": "105880",
+     "name": "Conflagration",
+     "icon": "spell_fire_fireball",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1293817,
+     "ranks": [
+      "Enflamme une cible qui est déjà affectée par votre sort Immolation, lui inflige 88 à 111 points de dégâts de feu et annule le sort Immolation."
+     ]
+    },
+    {
+     "id": "105878",
+     "name": "Pyroclasme",
+     "icon": "spell_fire_volcano",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 18073,
+     "ranks": [
+      "Confère à votre sort Feu de l’âme 13 % de chances d’étourdir la cible pendant 3 sec et à vos sorts Pluie de feu et Flammes infernales 13 % de chances d’étourdir les cibles touchées pendant 3 sec avant que leur effet prenne fin.",
+      "Confère à votre sort Feu de l’âme 26 % de chances d’étourdir la cible pendant 3 sec et à vos sorts Pluie de feu et Flammes infernales 26 % de chances d’étourdir les cibles touchées pendant 3 sec avant que leur effet prenne fin."
+     ],
+     "requires": "105882"
+    },
+    {
+     "id": "105876",
+     "name": "Plaie de tumulte",
+     "icon": "ability_warlock_baneofhavoc",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 1225228,
+     "ranks": [
+      "Afflige la cible pendant 5 min. La cible maudite subit 15 % de tous les dégâts infligés par le personnage démoniste à d’autres cibles. Plaie de tumulte est limité à 1 cible, et une seule plaie par démoniste peut être active sur une même cible."
+     ]
+    },
+    {
+     "id": "105877",
+     "name": "Feu et soufre",
+     "icon": "spell_fire_meteorstorm",
+     "row": 4,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 412751,
+     "ranks": [
+      "Augmente de 8 % les chances de coup critique de votre sort Conflagration.",
+      "Augmente de 17 % les chances de coup critique de votre sort Conflagration.",
+      "Augmente de 25 % les chances de coup critique de votre sort Conflagration."
+     ],
+     "requires": "105880"
+    },
+    {
+     "id": "105875",
+     "name": "Ombre et flammes",
+     "icon": "spell_fire_playingwithfire",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 426316,
+     "ranks": [
+      "Le fait de toucher un personnage adverse avec Conflagration augmente tous les dégâts d’ombre de 4 % pendant 20 sec. Le fait de toucher un personnage adverse avec Brûlure de l’ombre augmente tous les dégâts de feu de 4 % pendant 20 sec. De plus, Conflagration a 20 % de chances de ne pas consommer Immolation, et Brûlure de l’ombre a 20 % de chances de rendre instantanément un éclat d’âme.",
+      "Le fait de toucher un personnage adverse avec Conflagration augmente tous les dégâts d’ombre de 8 % pendant 20 sec. Le fait de toucher un personnage adverse avec Brûlure de l’ombre augmente tous les dégâts de feu de 8 % pendant 20 sec. De plus, Conflagration a 40 % de chances de ne pas consommer Immolation, et Brûlure de l’ombre a 40 % de chances de rendre instantanément un éclat d’âme.",
+      "Le fait de toucher un personnage adverse avec Conflagration augmente tous les dégâts d’ombre de 12 % pendant 20 sec. Le fait de toucher un personnage adverse avec Brûlure de l’ombre augmente tous les dégâts de feu de 12 % pendant 20 sec. De plus, Conflagration a 60 % de chances de ne pas consommer Immolation, et Brûlure de l’ombre a 60 % de chances de rendre instantanément un éclat d’âme.",
+      "Le fait de toucher un personnage adverse avec Conflagration augmente tous les dégâts d’ombre de 16 % pendant 20 sec. Le fait de toucher un personnage adverse avec Brûlure de l’ombre augmente tous les dégâts de feu de 16 % pendant 20 sec. De plus, Conflagration a 80 % de chances de ne pas consommer Immolation, et Brûlure de l’ombre a 80 % de chances de rendre instantanément un éclat d’âme.",
+      "Le fait de toucher un personnage adverse avec Conflagration augmente tous les dégâts d’ombre de 20 % pendant 20 sec. Le fait de toucher un personnage adverse avec Brûlure de l’ombre augmente tous les dégâts de feu de 20 % pendant 20 sec. De plus, Conflagration a 100 % de chances de ne pas consommer Immolation, et Brûlure de l’ombre a 100 % de chances de rendre instantanément un éclat d’âme."
+     ]
+    },
+    {
+     "id": "105874",
+     "name": "Incinérer",
+     "icon": "spell_fire_burnout",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 412758,
+     "ranks": [
+      "Inflige 100 à 114 points de dégâts de feu à votre cible et 25 % de dégâts supplémentaires si elle est affectée par Immolation."
+     ],
+     "requires": "105876"
+    }
+   ]
+  }
+ ]
+}

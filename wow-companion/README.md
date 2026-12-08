@@ -9,7 +9,7 @@ backend Spring Boot pour tout ce qui touche à Blizzard.
 | Étape | Module | État |
 |---|---|---|
 | — | **Tier list donjons** (DPS / tanks / soigneurs, fiche détaillée par spé) | ✅ reprise de l'artefact « Tier list donjons » |
-| 1 | **Calculateur de talents** par classe, build partageable par lien | 🟡 moteur et interface prêts, données d'exemple (guerrier) |
+| 1 | **Calculateur de talents** des 9 classes, arbres WoW Forever en français, build partageable par lien | ✅ |
 | 2 | **Carte du monde** : zones colorées par niveau, clic + zoom sur les donjons | ⏳ |
 | 3 | **Mes personnages** : stuff, talents, stats via le backend | ⏳ |
 | 4 | Recommandations d'objets et de quêtes | ⏳ |
@@ -41,16 +41,24 @@ Variables du backend : `BLIZZARD_REGION` (défaut `eu`), `BLIZZARD_CLIENT_ID`, `
 Un artefact « WoW Forever Companion — aperçu » montre l'état courant de l'app :
 https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf (slug `6322093b-66bf-4201-9d08-7ed4d10584b6`).
 Il est republié à chaque étape à partir de `npm run build:preview` (routage par hash, sans service
-worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : les icônes
-Blizzard y sont remplacées par une icône de secours ; elles s'affichent normalement dans l'app.
+worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : le build
+d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/icons/*.json`
+(`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`).
 
 ## Données
 
 - **Icônes** : CDN officiel `render.worldofwarcraft.com`, mises en cache par le service worker.
 - **Tier list** : `frontend/src/features/tierlist/data.ts` (sources citées dans l'app).
-- **Talents** : un fichier par classe dans `frontend/src/features/talents/data/`, chargé à la demande.
-  Le guerrier actuel est un **exemple** (`placeholder: true`) : les arbres de Forever ont changé
-  par rapport à Vanilla (talents ultimes, etc.) et restent à saisir à partir d'une source fiable.
+- **Talents** : un JSON par classe dans `frontend/src/features/talents/data/`, chargé à la demande,
+  généré depuis les données du calculateur wowhead Forever (en français) :
+  ```bash
+  cd frontend && node scripts/import-talents.mjs
+  # derrière un proxy que Node n'utilise pas :
+  curl -o /tmp/talents.js 'https://nether.wowhead.com/forever/data/talents-classic?locale=2' \
+    && node scripts/import-talents.mjs /tmp/talents.js
+  ```
+  Relancer après un patch qui touche aux talents : les builds partagés restent valides tant que la
+  disposition des arbres ne change pas (un chiffre par talent, dans l'ordre ligne/colonne).
 - **Personnages** : l'armurerie officielle Forever existe
   (`worldofwarcraft.blizzard.com/…/forever/…/armory/character/prénom-nom`) et alimente les armureries
   tierces ; le backend l'interrogera côté serveur. OAuth Battle.net servira à lister ses propres persos.

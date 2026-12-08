@@ -37,3 +37,6 @@
 @media(min-width:901px){.tal-tabs{display:none}}
 @media(max-width:900px){.tree{display:none}.tree.current{display:block}.trees{grid-template-columns:1fr}}
 @media(max-width:380px){.trees{--cell:56px}}
+.tal-desc{white-space:pre-line}
+.tal-source{font-size:14px;margin:-4px 0 12px}
+.tal-detail{max-height:45vh;overflow-y:auto}

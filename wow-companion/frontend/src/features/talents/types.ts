@@ -13,6 +13,8 @@ export interface Talent {
   ranks: string[]
   /** Talent devant être au rang max avant de pouvoir investir ici (flèche). */
   requires?: string
+  /** Id du sort de rang 1 (lien wowhead). */
+  spell?: number
 }
 
 export interface TalentTree {
@@ -24,8 +26,11 @@ export interface TalentTree {
 
 export interface ClassTalents {
   classId: ClassId
-  /** true tant que les données ne sont pas celles de WoW Forever vérifiées en jeu. */
+  /** true pour des données d'exemple non issues du jeu. */
   placeholder?: boolean
+  /** Provenance des données (voir scripts/import-talents.mjs). */
+  source?: string
+  importedAt?: string
   trees: [TalentTree, TalentTree, TalentTree]
 }
 

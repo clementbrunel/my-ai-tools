@@ -1,0 +1,757 @@
+{
+ "classId": "mage",
+ "source": "wowhead.com/forever/talent-calc",
+ "importedAt": "2026-12-08",
+ "trees": [
+  {
+   "id": "81",
+   "name": "Arcanes",
+   "icon": "spell_nature_lightning",
+   "talents": [
+    {
+     "id": "105815",
+     "name": "Spécialisation Baguette",
+     "icon": "inv_wand_01",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 6057,
+     "ranks": [
+      "Augmente de 13% les points de dégâts que vous infligez avec une Baguette.",
+      "Augmente de 25% les points de dégâts que vous infligez avec une Baguette."
+     ]
+    },
+    {
+     "id": "105813",
+     "name": "Canalisation améliorée",
+     "icon": "spell_nature_starfall",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 11237,
+     "ranks": [
+      "Confère à votre sort Projectiles des arcanes 20 % de chances et à vos sorts Déflagration des arcanes et Colère des arcanes 14 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à votre sort Projectiles des arcanes 40 % de chances et à vos sorts Déflagration des arcanes et Colère des arcanes 28 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à votre sort Projectiles des arcanes 60 % de chances et à vos sorts Déflagration des arcanes et Colère des arcanes 42 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à votre sort Projectiles des arcanes 80 % de chances et à vos sorts Déflagration des arcanes et Colère des arcanes 56 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à votre sort Projectiles des arcanes 100 % de chances et à vos sorts Déflagration des arcanes et Colère des arcanes 70 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts."
+     ]
+    },
+    {
+     "id": "105802",
+     "name": "Résistance des arcanes",
+     "icon": "spell_arcane_arcaneresilience",
+     "row": 0,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 28574,
+     "ranks": [
+      "Augmente votre armure d’un montant égal à 25 % de votre Intelligence.",
+      "Augmente votre armure d’un montant égal à 50 % de votre Intelligence.",
+      "Augmente votre armure d’un montant égal à 75 % de votre Intelligence."
+     ]
+    },
+    {
+     "id": "105812",
+     "name": "Subtilité des arcanes",
+     "icon": "spell_holy_dispelmagic",
+     "row": 1,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 11210,
+     "ranks": [
+      "Réduit de 8 la résistance de votre cible à tous les types de magie, et diminue de 15% la menace générée par vos sorts d'Arcanes.",
+      "Réduit de 15 la résistance de votre cible à tous les types de magie, et diminue de 30% la menace générée par vos sorts d'Arcanes."
+     ]
+    },
+    {
+     "id": "105811",
+     "name": "Absorption de magie",
+     "icon": "spell_nature_astralrecalgroup",
+     "row": 1,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 29441,
+     "ranks": [
+      "Augmente toutes les résistances de 5. Tous les sorts auxquels vous résistez entièrement restaurent 1 % de votre total de mana. Cet effet ne peut pas se déclencher plus d’une fois par seconde.",
+      "Augmente toutes les résistances de 10. Tous les sorts auxquels vous résistez entièrement restaurent 2 % de votre total de mana. Cet effet ne peut pas se déclencher plus d’une fois par seconde."
+     ]
+    },
+    {
+     "id": "105810",
+     "name": "Concentration des arcanes",
+     "icon": "spell_shadow_manaburn",
+     "row": 1,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 11213,
+     "ranks": [
+      "Vous confère 2 % de chances d’entrer dans un état d’Idées claires après qu’un sort de dégâts a touché une cible. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts.",
+      "Vous confère 4 % de chances d’entrer dans un état d’Idées claires après qu’un sort de dégâts a touché une cible. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts.",
+      "Vous confère 6 % de chances d’entrer dans un état d’Idées claires après qu’un sort de dégâts a touché une cible. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts.",
+      "Vous confère 8 % de chances d’entrer dans un état d’Idées claires après qu’un sort de dégâts a touché une cible. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts.",
+      "Vous confère 10 % de chances d’entrer dans un état d’Idées claires après qu’un sort de dégâts a touché une cible. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts."
+     ]
+    },
+    {
+     "id": "105809",
+     "name": "Barrage de projectiles",
+     "icon": "ability_mage_missilebarrage",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 400588,
+     "ranks": [
+      "Confère à votre sort Déflagration des arcanes 20 % de chances, et à vos sorts Colère des arcanes, Boule de feu, Éclair de givre et Éclair de givrefeu 10 % de chances de réduire de 50 % la durée de canalisation de votre prochain sort Projectiles des arcanes, de réduire son coût en mana de 100 % et de faire tirer des projectiles toutes les 0.5 s.",
+      "Confère à votre sort Déflagration des arcanes 40 % de chances, et à vos sorts Colère des arcanes, Boule de feu, Éclair de givre et Éclair de givrefeu 20 % de chances de réduire de 50 % la durée de canalisation de votre prochain sort Projectiles des arcanes, de réduire son coût en mana de 100 % et de faire tirer des projectiles toutes les 0.5 s."
+     ]
+    },
+    {
+     "id": "105808",
+     "name": "Géométrie des arcanes",
+     "icon": "inv_ability_mage_radiantspark",
+     "row": 2,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 11247,
+     "ranks": [
+      "Augmente la portée de vos sorts des Arcanes de 3 m.",
+      "Augmente la portée de vos sorts des Arcanes de 6 m."
+     ]
+    },
+    {
+     "id": "105807",
+     "name": "Impact des arcanes",
+     "icon": "spell_nature_wispsplode",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 11242,
+     "ranks": [
+      "Augmente de 2 % les chances de coup critique de vos sorts des arcanes.",
+      "Augmente de 4 % les chances de coup critique de vos sorts des arcanes.",
+      "Augmente de 6 % les chances de coup critique de vos sorts des arcanes."
+     ]
+    },
+    {
+     "id": "105806",
+     "name": "Déflagration des arcanes",
+     "icon": "spell_arcane_blast",
+     "row": 2,
+     "col": 3,
+     "maxRank": 1,
+     "spell": 400574,
+     "ranks": [
+      "Frappe la cible avec de l’énergie et lui inflige 34 à 38 points de dégâts des arcanes. Chaque fois que vous lancez Déflagration des arcanes, vous gagnez un montant de dégâts des sorts égal à 12 % de votre Intelligence, mais le coût en mana de Déflagration des arcanes augmente de 100 %. Effet cumulable jusqu’à 4 fois. Dure 18 sec à partir de la première application."
+     ]
+    },
+    {
+     "id": "105805",
+     "name": "Sauvegarde des arcanes",
+     "icon": "spell_shadow_detectlesserinvisibility",
+     "row": 3,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 11252,
+     "ranks": [
+      "Réduit de 17 % le mana perdu par point de dégâts subi lorsque votre sort Bouclier de mana est actif et augmente de 25 % les résistances conférées par votre sort Armure du mage.",
+      "Réduit de 33 % le mana perdu par point de dégâts subi lorsque votre sort Bouclier de mana est actif et augmente de 50 % les résistances conférées par votre sort Armure du mage."
+     ]
+    },
+    {
+     "id": "105804",
+     "name": "Contresort amélioré",
+     "icon": "spell_frost_iceshock",
+     "row": 3,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 11255,
+     "ranks": [
+      "Votre Contresort réduit également la cible au silence pendant 2 s.",
+      "Votre Contresort réduit également la cible au silence pendant 4 s."
+     ]
+    },
+    {
+     "id": "105803",
+     "name": "Méditation des arcanes",
+     "icon": "spell_shadow_siphonmana",
+     "row": 3,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 18462,
+     "ranks": [
+      "Vous confère 17% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 33% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 50% de votre vitesse de récupération du mana normale pendant l'incantation."
+     ],
+     "requires": "105810"
+    },
+    {
+     "id": "113627",
+     "name": "Colère des arcanes",
+     "icon": "ability_mage_netherwindpresence",
+     "row": 3,
+     "col": 3,
+     "maxRank": 1,
+     "spell": 1326079,
+     "ranks": [
+      "Lance sur la cible adverse un projectile d’énergie arcanique pure qui inflige 122 à 146 points de dégâts des arcanes. Ce sort gagne un montant supplémentaire de dégâts des sorts égal à 5 % de votre maximum de mana."
+     ],
+     "requires": "105806"
+    },
+    {
+     "id": "105801",
+     "name": "Présence spirituelle",
+     "icon": "spell_nature_enchantarmor",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12043,
+     "ranks": [
+      "Lorsque cette technique est activée, votre prochain sort de mage dont le temps d'incantation est inférieur à 10 sec. devient un sort instantané."
+     ]
+    },
+    {
+     "id": "105800",
+     "name": "Esprit des arcanes",
+     "icon": "spell_shadow_charm",
+     "row": 4,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 11232,
+     "ranks": [
+      "Augmente de 2 % votre intelligence et de 20 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts des arcanes.",
+      "Augmente de 4 % votre intelligence et de 40 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts des arcanes.",
+      "Augmente de 6 % votre intelligence et de 60 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts des arcanes.",
+      "Augmente de 8 % votre intelligence et de 80 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts des arcanes.",
+      "Augmente de 10 % votre intelligence et de 100 % les points de dégâts supplémentaires infligés par les coups critiques de vos sorts des arcanes."
+     ]
+    },
+    {
+     "id": "105799",
+     "name": "Instabilité des arcanes",
+     "icon": "spell_shadow_teleport",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 15058,
+     "ranks": [
+      "Augmente les dégâts infligés par vos sorts de 1 % et vos chances de coup critique de 1 %.",
+      "Augmente les dégâts infligés par vos sorts de 2 % et vos chances de coup critique de 2 %.",
+      "Augmente les dégâts infligés par vos sorts de 3 % et vos chances de coup critique de 3 %."
+     ]
+    },
+    {
+     "id": "105798",
+     "name": "Pouvoir des arcanes",
+     "icon": "spell_nature_lightning",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12042,
+     "ranks": [
+      "Pendant 15 sec, vos sorts infligent 30 % de points de dégâts supplémentaires et ils vous coûtent 30 % de points de mana supplémentaires."
+     ],
+     "requires": "105801"
+    }
+   ]
+  },
+  {
+   "id": "41",
+   "name": "Feu",
+   "icon": "spell_fire_sealoffire",
+   "talents": [
+    {
+     "id": "105796",
+     "name": "Incinération",
+     "icon": "spell_fire_flameshock",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 18459,
+     "ranks": [
+      "Augmente de 2 % les chances de coup critique de vos sorts Trait de feu, Javelot de glace, Déflagration des arcanes et Brûlure.",
+      "Augmente de 4 % les chances de coup critique de vos sorts Trait de feu, Javelot de glace, Déflagration des arcanes et Brûlure.",
+      "Augmente de 6 % les chances de coup critique de vos sorts Trait de feu, Javelot de glace, Déflagration des arcanes et Brûlure.",
+      "Augmente de 8 % les chances de coup critique de vos sorts Trait de feu, Javelot de glace, Déflagration des arcanes et Brûlure.",
+      "Augmente de 10 % les chances de coup critique de vos sorts Trait de feu, Javelot de glace, Déflagration des arcanes et Brûlure."
+     ]
+    },
+    {
+     "id": "105795",
+     "name": "Empressement",
+     "icon": "spell_fire_flamebolt",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 11069,
+     "ranks": [
+      "Réduit le temps d’incantation de vos sorts Boule de feu, Éclair de givrefeu et Colère des arcanes de 0.1 s.",
+      "Réduit le temps d’incantation de vos sorts Boule de feu, Éclair de givrefeu et Colère des arcanes de 0.2 s.",
+      "Réduit le temps d’incantation de vos sorts Boule de feu, Éclair de givrefeu et Colère des arcanes de 0.3 s.",
+      "Réduit le temps d’incantation de vos sorts Boule de feu, Éclair de givrefeu et Colère des arcanes de 0.4 s.",
+      "Réduit le temps d’incantation de vos sorts Boule de feu, Éclair de givrefeu et Colère des arcanes de 0.5 s."
+     ]
+    },
+    {
+     "id": "105794",
+     "name": "Enflammer",
+     "icon": "spell_fire_incinerate",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 11119,
+     "ranks": [
+      "Les coups critiques de vos sorts de feu embrasent la cible pendant 4 sec, lui infligeant un montant de dégâts supplémentaires égal à 8 % des dégâts de votre sort.",
+      "Les coups critiques de vos sorts de feu embrasent la cible pendant 4 sec, lui infligeant un montant de dégâts supplémentaires égal à 16 % des dégâts de votre sort.",
+      "Les coups critiques de vos sorts de feu embrasent la cible pendant 4 sec, lui infligeant un montant de dégâts supplémentaires égal à 24 % des dégâts de votre sort.",
+      "Les coups critiques de vos sorts de feu embrasent la cible pendant 4 sec, lui infligeant un montant de dégâts supplémentaires égal à 32 % des dégâts de votre sort.",
+      "Les coups critiques de vos sorts de feu embrasent la cible pendant 4 sec, lui infligeant un montant de dégâts supplémentaires égal à 40 % des dégâts de votre sort."
+     ]
+    },
+    {
+     "id": "105793",
+     "name": "Jet de flammes",
+     "icon": "spell_fire_flare",
+     "row": 1,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 11100,
+     "ranks": [
+      "Augmente la portée de vos sorts de Feu de 3 mètres.",
+      "Augmente la portée de vos sorts de Feu de 6 mètres."
+     ]
+    },
+    {
+     "id": "105792",
+     "name": "Impact",
+     "icon": "spell_fire_meteorstorm",
+     "row": 1,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 11103,
+     "ranks": [
+      "Confère 3 % de chances à vos sorts de Feu d’étourdir vos cibles pendant 2 sec.",
+      "Confère 7 % de chances à vos sorts de Feu d’étourdir vos cibles pendant 2 sec.",
+      "Confère 10 % de chances à vos sorts de Feu d’étourdir vos cibles pendant 2 sec."
+     ]
+    },
+    {
+     "id": "105789",
+     "name": "Ame ardente",
+     "icon": "spell_fire_fire",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 11083,
+     "ranks": [
+      "Vos sorts de Feu gagnent 23% de chances de ne pas être retardés lorsque vous subissez des dégâts pendant l'incantation, et la menace qu'ils génèrent est réduite de 10%.",
+      "Vos sorts de Feu gagnent 47% de chances de ne pas être retardés lorsque vous subissez des dégâts pendant l'incantation, et la menace qu'ils génèrent est réduite de 20%.",
+      "Vos sorts de Feu gagnent 70% de chances de ne pas être retardés lorsque vous subissez des dégâts pendant l'incantation, et la menace qu'ils génèrent est réduite de 30%."
+     ]
+    },
+    {
+     "id": "105791",
+     "name": "Choc de flammes amélioré",
+     "icon": "spell_fire_selfdestruct",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 11108,
+     "ranks": [
+      "Augmente de 5% vos chances de réaliser un coup critique avec votre sort Choc de flammes.",
+      "Augmente de 10% vos chances de réaliser un coup critique avec votre sort Choc de flammes.",
+      "Augmente de 15% vos chances de réaliser un coup critique avec votre sort Choc de flammes."
+     ]
+    },
+    {
+     "id": "105790",
+     "name": "Explosion pyrotechnique",
+     "icon": "spell_fire_fireball02",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 11366,
+     "ranks": [
+      "Lance un immense rocher enflammé qui inflige 101 à 131 points de dégâts de Feu et 44 points de dégâts de Feu supplémentaires en 12 sec."
+     ]
+    },
+    {
+     "id": "105797",
+     "name": "Trait de feu amélioré",
+     "icon": "spell_fire_lavaspawn",
+     "row": 2,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 11078,
+     "ranks": [
+      "Réduit le temps de recharge de votre sort Trait de feu de 1 s et augmente sa portée de 8 m.",
+      "Réduit le temps de recharge de votre sort Trait de feu de 2 s et augmente sa portée de 15 m."
+     ]
+    },
+    {
+     "id": "105788",
+     "name": "Brûlure améliorée",
+     "icon": "spell_fire_soulburn",
+     "row": 3,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 11095,
+     "ranks": [
+      "Votre sort Brûlure a 33 % de chances de rendre votre cible vulnérable aux dégâts de feu. Cette vulnérabilité augmente tous les dégâts de feu que vous infligez à votre cible de 3 % et dure 30 sec. Cumulable jusqu’à 5 fois.",
+      "Votre sort Brûlure a 67 % de chances de rendre votre cible vulnérable aux dégâts de feu. Cette vulnérabilité augmente tous les dégâts de feu que vous infligez à votre cible de 3 % et dure 30 sec. Cumulable jusqu’à 5 fois.",
+      "Votre sort Brûlure a 100 % de chances de rendre votre cible vulnérable aux dégâts de feu. Cette vulnérabilité augmente tous les dégâts de feu que vous infligez à votre cible de 3 % et dure 30 sec. Cumulable jusqu’à 5 fois."
+     ]
+    },
+    {
+     "id": "105787",
+     "name": "Gardien de feu amélioré",
+     "icon": "spell_fire_firearmor",
+     "row": 3,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 11094,
+     "ranks": [
+      "Confère à votre Gardien de feu 10% de chances de renvoyer les sorts de Feu tant qu'il est actif.",
+      "Confère à votre Gardien de feu 20% de chances de renvoyer les sorts de Feu tant qu'il est actif."
+     ]
+    },
+    {
+     "id": "105786",
+     "name": "Réchauffement",
+     "icon": "spell_fire_firebolt",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 400624,
+     "ranks": [
+      "Les coups critiques non périodiques obtenus avec Boule de feu, Éclair de givrefeu, Trait de feu et Brûlure réduisent de 25 % le temps d’incantation de votre prochaine explosion pyrotechnique lancée dans les 20 sec. Cet effet est cumulable jusqu’à 3 fois. Trait de feu confère un cumul supplémentaire chaque fois que ce sort inflige des dégâts."
+     ],
+     "requires": "105790"
+    },
+    {
+     "id": "105785",
+     "name": "Maître des éléments",
+     "icon": "spell_fire_masterofelements",
+     "row": 3,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 29074,
+     "ranks": [
+      "Vos coups critiques de feu et de givre vous rendent 10 % du coût en mana de base de ces sorts.",
+      "Vos coups critiques de feu et de givre vous rendent 20 % du coût en mana de base de ces sorts.",
+      "Vos coups critiques de feu et de givre vous rendent 30 % du coût en mana de base de ces sorts."
+     ]
+    },
+    {
+     "id": "105784",
+     "name": "Masse critique",
+     "icon": "spell_nature_wispheal",
+     "row": 4,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 11115,
+     "ranks": [
+      "Augmente de 2% vos chances d'infliger un coup critique avec vos sorts de Feu.",
+      "Augmente de 4% vos chances d'infliger un coup critique avec vos sorts de Feu.",
+      "Augmente de 6% vos chances d'infliger un coup critique avec vos sorts de Feu."
+     ]
+    },
+    {
+     "id": "105783",
+     "name": "Vague explosive",
+     "icon": "spell_holy_excorcism_02",
+     "row": 4,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 11113,
+     "ranks": [
+      "Une vague de flammes se propage autour du personnage lanceur, infligeant 154 à 184 points de dégâts de feu aux personnages adverses pris dans l’explosion et les hébétant pendant 6 sec, ce qui réduit leur vitesse de déplacement de 50 %."
+     ]
+    },
+    {
+     "id": "105782",
+     "name": "Puissance du feu",
+     "icon": "spell_fire_immolation",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 11124,
+     "ranks": [
+      "Augmente de 1 % les dégâts de vos sorts de feu pour chacun de vos effets de feu actifs sur la cible, jusqu’à un maximum de 4 %. Les effets combinant plusieurs écoles de magie ne sont pas pris en compte.",
+      "Augmente de 2 % les dégâts de vos sorts de feu pour chacun de vos effets de feu actifs sur la cible, jusqu’à un maximum de 8 %. Les effets combinant plusieurs écoles de magie ne sont pas pris en compte.",
+      "Augmente de 3 % les dégâts de vos sorts de feu pour chacun de vos effets de feu actifs sur la cible, jusqu’à un maximum de 12 %. Les effets combinant plusieurs écoles de magie ne sont pas pris en compte."
+     ]
+    },
+    {
+     "id": "105781",
+     "name": "Combustion",
+     "icon": "spell_fire_sealoffire",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 11129,
+     "ranks": [
+      "Lorsqu’il est activé, ce sort augmente de 10 % les chances de coup critique chaque fois que vous touchez une cible avec un sort de feu. L’effet dure jusqu’à ce que vous ayez infligé 3 coups critiques non périodiques avec des sorts de feu."
+     ],
+     "requires": "105784"
+    }
+   ]
+  },
+  {
+   "id": "61",
+   "name": "Givre",
+   "icon": "spell_ice_lament",
+   "talents": [
+    {
+     "id": "105780",
+     "name": "Protection contre le Givre",
+     "icon": "spell_frost_frostward",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 11189,
+     "ranks": [
+      "Augmente de 15 % l’armure et les résistances conférées par vos sorts Armure de givre et Armure de glace, et augmente les dégâts absorbés par vos sorts Barrière de glace et Gardien de givre de 10 %. Votre Gardien de givre a également 10 % de chances d’annuler le sort dont il a absorbé les dégâts.",
+      "Augmente de 30 % l’armure et les résistances conférées par vos sorts Armure de givre et Armure de glace, et augmente les dégâts absorbés par vos sorts Barrière de glace et Gardien de givre de 20 %. Votre Gardien de givre a également 20 % de chances d’annuler le sort dont il a absorbé les dégâts."
+     ]
+    },
+    {
+     "id": "105779",
+     "name": "Eclair de givre amélioré",
+     "icon": "spell_frost_frostbolt02",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 11070,
+     "ranks": [
+      "Réduit le temps d’incantation de votre sort Éclair de givre de 0.1 s.",
+      "Réduit le temps d’incantation de votre sort Éclair de givre de 0.2 s.",
+      "Réduit le temps d’incantation de votre sort Éclair de givre de 0.3 s.",
+      "Réduit le temps d’incantation de votre sort Éclair de givre de 0.4 s.",
+      "Réduit le temps d’incantation de votre sort Éclair de givre de 0.5 s."
+     ]
+    },
+    {
+     "id": "105778",
+     "name": "Précision",
+     "icon": "spell_ice_magicdamage",
+     "row": 0,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 29438,
+     "ranks": [
+      "Augmente de 2 % les chances de toucher avec tous les sorts.",
+      "Augmente de 4 % les chances de toucher avec tous les sorts.",
+      "Augmente de 6 % les chances de toucher avec tous les sorts."
+     ]
+    },
+    {
+     "id": "105777",
+     "name": "Eclats de glace",
+     "icon": "spell_frost_iceshard",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 11207,
+     "ranks": [
+      "Augmente de 20% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Givre.",
+      "Augmente de 40% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Givre.",
+      "Augmente de 60% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Givre.",
+      "Augmente de 80% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Givre.",
+      "Augmente de 100% les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de Givre."
+     ]
+    },
+    {
+     "id": "105774",
+     "name": "Morsure de givre",
+     "icon": "spell_frost_frostarmor",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 11071,
+     "ranks": [
+      "Confère 5 % de chances à vos effets d’engourdissement de geler la cible pendant 5 sec.",
+      "Confère 10 % de chances à vos effets d’engourdissement de geler la cible pendant 5 sec.",
+      "Confère 15 % de chances à vos effets d’engourdissement de geler la cible pendant 5 sec."
+     ]
+    },
+    {
+     "id": "105775",
+     "name": "Nova de givre améliorée",
+     "icon": "spell_frost_freezingbreath",
+     "row": 1,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 11165,
+     "ranks": [
+      "Réduit le temps de recharge du sort Nova de givre de 2 secondes.",
+      "Réduit le temps de recharge du sort Nova de givre de 4 secondes."
+     ]
+    },
+    {
+     "id": "105776",
+     "name": "Gel prolongé",
+     "icon": "spell_frost_wisp",
+     "row": 1,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 11175,
+     "ranks": [
+      "Augmente de 11 % la durée de vos effets d’engourdissement et réduit la vitesse de la cible de 3 % supplémentaires.",
+      "Augmente de 22 % la durée de vos effets d’engourdissement et réduit la vitesse de la cible de 7 % supplémentaires.",
+      "Augmente de 33 % la durée de vos effets d’engourdissement et réduit la vitesse de la cible de 10 % supplémentaires."
+     ]
+    },
+    {
+     "id": "105772",
+     "name": "Canalisation du givre",
+     "icon": "spell_frost_stun",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 11160,
+     "ranks": [
+      "Réduit de 5% le coût en mana de vos sorts de Givre, et réduit de 10% la menace qu'ils génèrent.",
+      "Réduit de 10% le coût en mana de vos sorts de Givre, et réduit de 20% la menace qu'ils génèrent.",
+      "Réduit de 15% le coût en mana de vos sorts de Givre, et réduit de 30% la menace qu'ils génèrent."
+     ]
+    },
+    {
+     "id": "105771",
+     "name": "Blizzard amélioré",
+     "icon": "spell_frost_icestorm",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 11185,
+     "ranks": [
+      "Ajoute un effet d’engourdissement à votre sort Blizzard. Il réduit la vitesse de déplacement de la cible de 15 % pendant 1.5 s.",
+      "Ajoute un effet d’engourdissement à votre sort Blizzard. Il réduit la vitesse de déplacement de la cible de 25 % pendant 1.5 s.",
+      "Ajoute un effet d’engourdissement à votre sort Blizzard. Il réduit la vitesse de déplacement de la cible de 40 % pendant 1.5 s."
+     ]
+    },
+    {
+     "id": "105767",
+     "name": "Javelot de glace",
+     "icon": "spell_frost_frostblast",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1312002,
+     "ranks": [
+      "Inflige 28 à 32 points de dégâts de givre à une cible ennemie. Inflige 300 % de dégâts de givre supplémentaires aux cibles gelées."
+     ]
+    },
+    {
+     "id": "105770",
+     "name": "Allonge arctique",
+     "icon": "spell_shadow_darkritual",
+     "row": 3,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 16757,
+     "ranks": [
+      "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 10%.",
+      "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%."
+     ]
+    },
+    {
+     "id": "105769",
+     "name": "Bloc de glace",
+     "icon": "spell_frost_frost",
+     "row": 3,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 11958,
+     "ranks": [
+      "Vous enveloppe dans un bloc de glace qui vous protège des attaques physiques et des sorts pendant 10 sec. En contrepartie, vous ne pouvez pas attaquer, vous déplacer ni lancer de sorts."
+     ]
+    },
+    {
+     "id": "105768",
+     "name": "Fracasser",
+     "icon": "spell_frost_frostshock",
+     "row": 3,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 11170,
+     "ranks": [
+      "Augmente de 17 % les chances de coup critique de tous vos sorts contre les cibles gelées.",
+      "Augmente de 33 % les chances de coup critique de tous vos sorts contre les cibles gelées.",
+      "Augmente de 50 % les chances de coup critique de tous vos sorts contre les cibles gelées."
+     ]
+    },
+    {
+     "id": "105765",
+     "name": "Cône de froid amélioré",
+     "icon": "spell_frost_glacier",
+     "row": 4,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 11190,
+     "ranks": [
+      "Augmente de 12% les points de dégâts infligés par votre sort Cône de froid.",
+      "Augmente de 23% les points de dégâts infligés par votre sort Cône de froid.",
+      "Augmente de 35% les points de dégâts infligés par votre sort Cône de froid."
+     ]
+    },
+    {
+     "id": "105766",
+     "name": "Morsure du froid",
+     "icon": "spell_frost_wizardmark",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12472,
+     "ranks": [
+      "Réinitialise les temps de recharge restants de tous vos autres sorts de givre."
+     ]
+    },
+    {
+     "id": "105764",
+     "name": "Doigts de givre",
+     "icon": "ability_mage_wintersgrasp",
+     "row": 4,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 400647,
+     "ranks": [
+      "Donne à vos effets d’engourdissement 15 % de chances de déclencher l’effet Doigts de givre, qui permet à 1 prochain sort d’agir comme si la cible était gelée. Dure 15 sec.",
+      "Donne à vos effets d’engourdissement 15 % de chances de déclencher l’effet Doigts de givre, qui permet à 2 prochains sorts d’agir comme si la cible était gelée. Dure 15 sec."
+     ],
+     "requires": "105767"
+    },
+    {
+     "id": "105763",
+     "name": "Froid hivernal",
+     "icon": "spell_frost_chillingblast",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 11180,
+     "ranks": [
+      "Confère à vos sorts Éclair de givre et Javelot de glace renforcé par Doigts de givre 20 % de chances d’appliquer l’effet Froid de l’hiver, qui augmente les dégâts infligés à la cible par votre prochain sort Cône de froid de 20 % ainsi que de 7 % de vos dégâts des sorts. Cumulable jusqu’à 5 fois.",
+      "Confère à vos sorts Éclair de givre et Javelot de glace renforcé par Doigts de givre 40 % de chances d’appliquer l’effet Froid de l’hiver, qui augmente les dégâts infligés à la cible par votre prochain sort Cône de froid de 20 % ainsi que de 7 % de vos dégâts des sorts. Cumulable jusqu’à 5 fois.",
+      "Confère à vos sorts Éclair de givre et Javelot de glace renforcé par Doigts de givre 60 % de chances d’appliquer l’effet Froid de l’hiver, qui augmente les dégâts infligés à la cible par votre prochain sort Cône de froid de 20 % ainsi que de 7 % de vos dégâts des sorts. Cumulable jusqu’à 5 fois.",
+      "Confère à vos sorts Éclair de givre et Javelot de glace renforcé par Doigts de givre 80 % de chances d’appliquer l’effet Froid de l’hiver, qui augmente les dégâts infligés à la cible par votre prochain sort Cône de froid de 20 % ainsi que de 7 % de vos dégâts des sorts. Cumulable jusqu’à 5 fois.",
+      "Confère à vos sorts Éclair de givre et Javelot de glace renforcé par Doigts de givre 100 % de chances d’appliquer l’effet Froid de l’hiver, qui augmente les dégâts infligés à la cible par votre prochain sort Cône de froid de 20 % ainsi que de 7 % de vos dégâts des sorts. Cumulable jusqu’à 5 fois."
+     ]
+    },
+    {
+     "id": "105762",
+     "name": "Barrière de glace",
+     "icon": "spell_ice_lament",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 11426,
+     "ranks": [
+      "Vous protège à l’aide d’un bouclier qui absorbe [448 + (Puissance des sorts de givre * 0.1) * (1)] point de dégâts et augmente vos dégâts de givre de 15 % pendant 1 min. Tant que le bouclier est actif, vos dégâts de givre augmentent de 5 % supplémentaires, et vos incantations ne sont plus interrompues lorsque vous subissez des dégâts."
+     ],
+     "requires": "105766"
+    }
+   ]
+  }
+ ]
+}

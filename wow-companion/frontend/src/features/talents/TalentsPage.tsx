@@ -85,6 +85,9 @@ function Calculator({ classId }: { classId: ClassId }) {
       {data.placeholder && (
         <p className="warn">Données d'exemple : les vrais arbres de WoW Forever ne sont pas encore intégrés.</p>
       )}
+      {data.source && (
+        <p className="sub tal-source">Arbres WoW Forever importés de <a href="https://www.wowhead.com/forever/talent-calc" target="_blank" rel="noreferrer">wowhead</a> le {data.importedAt}.</p>
+      )}
 
       <div className="tal-bar">
         <span><b>{spent}</b> / {budget} points</span>
@@ -148,7 +151,13 @@ function Calculator({ classId }: { classId: ClassId }) {
               onClick={() => update(addPoint(data, build, sel.tree, sel.talent))}>+</button>
             <button className="chip" aria-label="Fermer" onClick={() => setSelected(null)}>×</button>
           </div>
-          <p>{sel.talent.ranks[Math.max(0, Math.min(selRank, sel.talent.ranks.length) - 1)] ?? sel.talent.ranks[0]}</p>
+          <p className="tal-desc">{sel.talent.ranks[Math.max(0, Math.min(selRank, sel.talent.ranks.length) - 1)] ?? sel.talent.ranks[0]}</p>
+          {selRank > 0 && selRank < sel.talent.maxRank && (
+            <p className="tal-desc mute">Rang suivant : {sel.talent.ranks[selRank]}</p>
+          )}
+          {sel.talent.spell && (
+            <p><a href={`https://www.wowhead.com/forever/spell=${sel.talent.spell}`} target="_blank" rel="noreferrer">Voir sur wowhead</a></p>
+          )}
           {sel.talent.requires && (
             <p className="mute">Nécessite {data.trees[sel.tree].talents.find((t) => t.id === sel.talent.requires)?.name} au rang max.</p>
           )}

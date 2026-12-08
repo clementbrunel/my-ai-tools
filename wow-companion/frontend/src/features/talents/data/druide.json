@@ -1,0 +1,754 @@
+{
+ "classId": "druide",
+ "source": "wowhead.com/forever/talent-calc",
+ "importedAt": "2026-12-08",
+ "trees": [
+  {
+   "id": "283",
+   "name": "Équilibre",
+   "icon": "spell_nature_forceofnature",
+   "talents": [
+    {
+     "id": "104923",
+     "name": "Colère améliorée",
+     "icon": "spell_nature_abolishmagic",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 16814,
+     "ranks": [
+      "Réduit le temps d’incantation de votre sort Colère de 0.1 s et son coût en mana de 10 %.",
+      "Réduit le temps d’incantation de votre sort Colère de 0.2 s et son coût en mana de 20 %.",
+      "Réduit le temps d’incantation de votre sort Colère de 0.3 s et son coût en mana de 30 %.",
+      "Réduit le temps d’incantation de votre sort Colère de 0.4 s et son coût en mana de 40 %.",
+      "Réduit le temps d’incantation de votre sort Colère de 0.5 s et son coût en mana de 50 %."
+     ]
+    },
+    {
+     "id": "104924",
+     "name": "Genèse",
+     "icon": "spell_arcane_arcane03",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 1223081,
+     "ranks": [
+      "Augmente de 2 % les dégâts et les soins périodiques produits par vos sorts et techniques.",
+      "Augmente de 4 % les dégâts et les soins périodiques produits par vos sorts et techniques.",
+      "Augmente de 6 % les dégâts et les soins périodiques produits par vos sorts et techniques.",
+      "Augmente de 8 % les dégâts et les soins périodiques produits par vos sorts et techniques.",
+      "Augmente de 10 % les dégâts et les soins périodiques produits par vos sorts et techniques."
+     ]
+    },
+    {
+     "id": "104925",
+     "name": "Lueur de la lune",
+     "icon": "spell_nature_sentinal",
+     "row": 1,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 16845,
+     "ranks": [
+      "Réduit de 8 % le coût en mana de vos sorts de dégâts.",
+      "Réduit de 17 % le coût en mana de vos sorts de dégâts.",
+      "Réduit de 25 % le coût en mana de vos sorts de dégâts."
+     ]
+    },
+    {
+     "id": "104931",
+     "name": "Eclat lunaire amélioré",
+     "icon": "spell_nature_starfall",
+     "row": 1,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 16821,
+     "ranks": [
+      "Augmente les points de dégâts et les chances de porter un coup critique avec votre sort Eclat lunaire de 5%.",
+      "Augmente les points de dégâts et les chances de porter un coup critique avec votre sort Eclat lunaire de 10%."
+     ]
+    },
+    {
+     "id": "104927",
+     "name": "Majesté de la nature",
+     "icon": "inv_staff_01",
+     "row": 1,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 1223082,
+     "ranks": [
+      "Augmente les chances de coup critique de vos sorts et attaques de mêlée de 2 %.",
+      "Augmente les chances de coup critique de vos sorts et attaques de mêlée de 4 %."
+     ]
+    },
+    {
+     "id": "104929",
+     "name": "Allonge de la Nature",
+     "icon": "spell_nature_naturetouchgrow",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 16819,
+     "ranks": [
+      "Augmente de 10 % la portée de vos sorts d’Équilibre offensifs et améliore de 2 % vos chances de toucher.",
+      "Augmente de 20 % la portée de vos sorts d’Équilibre offensifs et améliore de 4 % vos chances de toucher."
+     ]
+    },
+    {
+     "id": "104926",
+     "name": "Sarments améliorés",
+     "icon": "spell_nature_stranglevines",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 16918,
+     "ranks": [
+      "Augmente les dégâts infligés par votre sort Sarments de 25 %. Sa victime peut subir 25 % de dégâts supplémentaires sans interrompre l’effet.",
+      "Augmente les dégâts infligés par votre sort Sarments de 50 %. Sa victime peut subir 50 % de dégâts supplémentaires sans interrompre l’effet.",
+      "Augmente les dégâts infligés par votre sort Sarments de 75 %. Sa victime peut subir 75 % de dégâts supplémentaires sans interrompre l’effet."
+     ]
+    },
+    {
+     "id": "104928",
+     "name": "Splendeur de la nature",
+     "icon": "spell_nature_natureresistancetotem",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1223083,
+     "ranks": [
+      "Augmente la durée de vos sorts Éclat lunaire et Récupération de 3 s, celle de Rétablissement de 6 s et celle d’Essaim d’insectes de 2 s."
+     ],
+     "requires": "104927"
+    },
+    {
+     "id": "104930",
+     "name": "Essaim d'insectes",
+     "icon": "spell_nature_insectswarm",
+     "row": 3,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 5570,
+     "ranks": [
+      "La cible adverse est assaillie par des insectes. Ses chances de toucher avec les attaques sont réduites de 2 % et elle subit 48 points de dégâts de nature en 12 sec."
+     ]
+    },
+    {
+     "id": "104932",
+     "name": "Vengeance",
+     "icon": "spell_nature_purge",
+     "row": 3,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 16909,
+     "ranks": [
+      "Augmente de 20 % le bonus de dégâts des coups critiques de vos sorts des arcanes et de nature.",
+      "Augmente de 40 % le bonus de dégâts des coups critiques de vos sorts des arcanes et de nature.",
+      "Augmente de 60 % le bonus de dégâts des coups critiques de vos sorts des arcanes et de nature.",
+      "Augmente de 80 % le bonus de dégâts des coups critiques de vos sorts des arcanes et de nature.",
+      "Augmente de 100 % le bonus de dégâts des coups critiques de vos sorts des arcanes et de nature."
+     ],
+     "requires": "104931"
+    },
+    {
+     "id": "104933",
+     "name": "Feu stellaire amélioré",
+     "icon": "spell_arcane_starfire",
+     "row": 3,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 16850,
+     "ranks": [
+      "Réduit le temps d’incantation de Feu stellaire de 0.1 s. Feu stellaire a 3 % de chances d’étourdir la cible pendant 3 sec.",
+      "Réduit le temps d’incantation de Feu stellaire de 0.2 s. Feu stellaire a 6 % de chances d’étourdir la cible pendant 3 sec."
+     ]
+    },
+    {
+     "id": "110844",
+     "name": "Lacis",
+     "icon": "inv_misc_herb_15",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 17245,
+     "ranks": [
+      "Augmente de 1 le nombre maximum de cibles pouvant être affectées par Sarments.",
+      "Augmente de 2 le nombre maximum de cibles pouvant être affectées par Sarments."
+     ]
+    },
+    {
+     "id": "104934",
+     "name": "Grâce de la nature",
+     "icon": "spell_nature_naturesblessing",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 16880,
+     "ranks": [
+      "Tous les coups critiques non périodiques des sorts vous confèrent une bénédiction de la nature, qui augmente votre vitesse d’incantation des sorts et réduit votre temps de recharge global de 10 % pendant 3 sec."
+     ]
+    },
+    {
+     "id": "104935",
+     "name": "Éclipse",
+     "icon": "ability_druid_eclipse",
+     "row": 4,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 408248,
+     "ranks": [
+      "Votre sort Colère réduit le temps d’incantation de vos 2 prochains sorts Feu stellaire de 0.17 s. Vous pouvez cumuler jusqu’à 4 charges. Dure 15 sec.",
+      "Votre sort Colère réduit le temps d’incantation de vos 2 prochains sorts Feu stellaire de 0.33 s. Vous pouvez cumuler jusqu’à 4 charges. Dure 15 sec.",
+      "Votre sort Colère réduit le temps d’incantation de vos 2 prochains sorts Feu stellaire de 0.50 s. Vous pouvez cumuler jusqu’à 4 charges. Dure 15 sec."
+     ]
+    },
+    {
+     "id": "104936",
+     "name": "État de rêve",
+     "icon": "ability_druid_dreamstate",
+     "row": 5,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 408258,
+     "ranks": [
+      "Augmente les dégâts infligés par vos sorts des arcanes et de nature de 2 %.",
+      "Augmente les dégâts infligés par vos sorts des arcanes et de nature de 4 %.",
+      "Augmente les dégâts infligés par vos sorts des arcanes et de nature de 6 %.",
+      "Augmente les dégâts infligés par vos sorts des arcanes et de nature de 8 %.",
+      "Augmente les dégâts infligés par vos sorts des arcanes et de nature de 10 %."
+     ]
+    },
+    {
+     "id": "104937",
+     "name": "Forme de sélénien",
+     "icon": "spell_nature_forceofnature",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 24858,
+     "ranks": [
+      "Vous adoptez votre forme de sélénien, qui augmente de 100 % les chances de déclenchement d’Augure de clarté, de 360 % la contribution des objets à l’armure et de 3 % les chances de coup critique de tous les membres du groupe ou du raid à moins de 45 m. Cet effet vous protège des effets de métamorphose et empêche l’utilisation de sorts de soins.\n\nLa transformation vous libère des métamorphoses et des effets qui affectent le déplacement."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "281",
+   "name": "Combat farouche",
+   "icon": "spell_druid_displacement",
+   "talents": [
+    {
+     "id": "104938",
+     "name": "Férocité",
+     "icon": "ability_hunter_pet_hyena",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 16934,
+     "ranks": [
+      "Réduit de 1 point de rage ou d’énergie le coût de vos techniques Mutiler, Morsure primordiale, Balayage, Griffe et Griffure.",
+      "Réduit de 2 points de rage ou d’énergie le coût de vos techniques Mutiler, Morsure primordiale, Balayage, Griffe et Griffure.",
+      "Réduit de 3 points de rage ou d’énergie le coût de vos techniques Mutiler, Morsure primordiale, Balayage, Griffe et Griffure.",
+      "Réduit de 4 points de rage ou d’énergie le coût de vos techniques Mutiler, Morsure primordiale, Balayage, Griffe et Griffure.",
+      "Réduit de 5 points de rage ou d’énergie le coût de vos techniques Mutiler, Morsure primordiale, Balayage, Griffe et Griffure."
+     ]
+    },
+    {
+     "id": "104939",
+     "name": "Fureur",
+     "icon": "spell_holy_blessingofstamina",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17056,
+     "ranks": [
+      "Vous confère 20 % de chances de gagner 10 points de rage lorsque vous adoptez la forme d’ours ou d’ours redoutable. Lorsque vous adoptez la forme de félin, vous regagnez 20 % de l’énergie que vous possédiez lors de votre dernière forme de félin, plus 2 points d’énergie pour chaque seconde que vous n’avez pas passée sous forme d’ours ou d’ours redoutable, jusqu’à un bonus maximum de 20 points d’énergie.",
+      "Vous confère 40 % de chances de gagner 10 points de rage lorsque vous adoptez la forme d’ours ou d’ours redoutable. Lorsque vous adoptez la forme de félin, vous regagnez 40 % de l’énergie que vous possédiez lors de votre dernière forme de félin, plus 4 points d’énergie pour chaque seconde que vous n’avez pas passée sous forme d’ours ou d’ours redoutable, jusqu’à un bonus maximum de 40 points d’énergie.",
+      "Vous confère 60 % de chances de gagner 10 points de rage lorsque vous adoptez la forme d’ours ou d’ours redoutable. Lorsque vous adoptez la forme de félin, vous regagnez 60 % de l’énergie que vous possédiez lors de votre dernière forme de félin, plus 6 points d’énergie pour chaque seconde que vous n’avez pas passée sous forme d’ours ou d’ours redoutable, jusqu’à un bonus maximum de 60 points d’énergie.",
+      "Vous confère 80 % de chances de gagner 10 points de rage lorsque vous adoptez la forme d’ours ou d’ours redoutable. Lorsque vous adoptez la forme de félin, vous regagnez 80 % de l’énergie que vous possédiez lors de votre dernière forme de félin, plus 8 points d’énergie pour chaque seconde que vous n’avez pas passée sous forme d’ours ou d’ours redoutable, jusqu’à un bonus maximum de 80 points d’énergie.",
+      "Vous confère 100 % de chances de gagner 10 points de rage lorsque vous adoptez la forme d’ours ou d’ours redoutable. Lorsque vous adoptez la forme de félin, vous regagnez 100 % de l’énergie que vous possédiez lors de votre dernière forme de félin, plus 10 points d’énergie pour chaque seconde que vous n’avez pas passée sous forme d’ours ou d’ours redoutable, jusqu’à un bonus maximum de 100 points d’énergie."
+     ]
+    },
+    {
+     "id": "104943",
+     "name": "Célérité farouche",
+     "icon": "spell_nature_spiritwolf",
+     "row": 1,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 17002,
+     "ranks": [
+      "Augmente de 15 % votre vitesse de déplacement et de 2 % vos chances d’esquiver sous votre forme de félin.",
+      "Augmente de 30 % votre vitesse de déplacement et de 4 % vos chances d’esquiver sous votre forme de félin."
+     ]
+    },
+    {
+     "id": "104940",
+     "name": "Instinct farouche",
+     "icon": "ability_ambush",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 16947,
+     "ranks": [
+      "Augmente de 10 % les dégâts infligés par votre technique Balayage et réduit les chances de vous faire détecter par vos ennemis lorsque vous rôdez, comme si vous aviez gagné 1 niveaux.",
+      "Augmente de 20 % les dégâts infligés par votre technique Balayage et réduit les chances de vous faire détecter par vos ennemis lorsque vous rôdez, comme si vous aviez gagné 2 niveaux.",
+      "Augmente de 30 % les dégâts infligés par votre technique Balayage et réduit les chances de vous faire détecter par vos ennemis lorsque vous rôdez, comme si vous aviez gagné 3 niveaux."
+     ]
+    },
+    {
+     "id": "104941",
+     "name": "Impact brutal",
+     "icon": "ability_druid_bash",
+     "row": 1,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 16940,
+     "ranks": [
+      "Augmente la durée d’étourdissement de vos techniques Sonner et Traquenard de 0.5 s et réduit le temps de recharge de Sonner de 15 s.",
+      "Augmente la durée d’étourdissement de vos techniques Sonner et Traquenard de 1 s et réduit le temps de recharge de Sonner de 30 s."
+     ]
+    },
+    {
+     "id": "104942",
+     "name": "Peau épaisse",
+     "icon": "inv_misc_pelt_bear_03",
+     "row": 1,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 16929,
+     "ranks": [
+      "Sous forme d’ours, de félin, d’ours redoutable ou de sélénien, vous bénéficiez d’un bonus d’armure de base de 180 par niveau, ainsi que d’un bonus d’armure de base supplémentaire de 0.67 pour chaque point de défense dépassant cinq fois votre niveau. Ce montant peut être augmenté par les multiplicateurs de ces formes.",
+      "Sous forme d’ours, de félin, d’ours redoutable ou de sélénien, vous bénéficiez d’un bonus d’armure de base de 180 par niveau, ainsi que d’un bonus d’armure de base supplémentaire de 1.33 pour chaque point de défense dépassant cinq fois votre niveau. Ce montant peut être augmenté par les multiplicateurs de ces formes.",
+      "Sous forme d’ours, de félin, d’ours redoutable ou de sélénien, vous bénéficiez d’un bonus d’armure de base de 180 par niveau, ainsi que d’un bonus d’armure de base supplémentaire de 2.00 pour chaque point de défense dépassant cinq fois votre niveau. Ce montant peut être augmenté par les multiplicateurs de ces formes."
+     ]
+    },
+    {
+     "id": "104945",
+     "name": "Attaques lacérantes",
+     "icon": "spell_shadow_vampiricaura",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 16966,
+     "ranks": [
+      "Réduit de 6 le coût en énergie de votre technique Lambeau et de 1 le coût en rage de votre technique Lacérer.",
+      "Réduit de 12 le coût en énergie de votre technique Lambeau et de 2 le coût en rage de votre technique Lacérer.",
+      "Réduit de 18 le coût en énergie de votre technique Lambeau et de 3 le coût en rage de votre technique Lacérer."
+     ]
+    },
+    {
+     "id": "104948",
+     "name": "Furie sauvage",
+     "icon": "ability_druid_ravage",
+     "row": 2,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 16998,
+     "ranks": [
+      "Augmente de 5 % les dégâts infligés par vos techniques Griffe, Griffure, Lambeau, Mutiler et Balayage.",
+      "Augmente de 10 % les dégâts infligés par vos techniques Griffe, Griffure, Lambeau, Mutiler et Balayage."
+     ]
+    },
+    {
+     "id": "104944",
+     "name": "Charge farouche",
+     "icon": "ability_hunter_pet_bear",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1238122,
+     "ranks": [
+      "Nécessite la forme d’ours ou la forme d’ours redoutable\nVous chargez un personnage adverse, stoppez son déplacement et interrompez le sort qu’il lançait pendant 4 sec.\n\nCharge farouche (félin)\nPortée de 8 - 25 m.Instantané\n30 s de recharge\n\nRequires Druid\nRequires level 1\n\nRequiert Forme de félin\nBondit derrière une cible adverse."
+     ]
+    },
+    {
+     "id": "104946",
+     "name": "Griffes aiguisées",
+     "icon": "inv_misc_monsterclaw_04",
+     "row": 2,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 16942,
+     "ranks": [
+      "Augmente de 3 % vos chances de coup critique lorsque vous êtes sous forme d’ours, d’ours redoutable ou de félin.",
+      "Augmente de 6 % vos chances de coup critique lorsque vous êtes sous forme d’ours, d’ours redoutable ou de félin."
+     ]
+    },
+    {
+     "id": "104952",
+     "name": "Frappes de prédateur",
+     "icon": "ability_hunter_pet_cat",
+     "row": 3,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 16972,
+     "ranks": [
+      "Sous forme de félin, d’ours ou d’ours redoutable, augmente votre puissance d’attaque en mêlée d’un montant correspondant à 50 % de votre niveau.",
+      "Sous forme de félin, d’ours ou d’ours redoutable, augmente votre puissance d’attaque en mêlée d’un montant correspondant à 100 % de votre niveau.",
+      "Sous forme de félin, d’ours ou d’ours redoutable, augmente votre puissance d’attaque en mêlée d’un montant correspondant à 150 % de votre niveau."
+     ]
+    },
+    {
+     "id": "104949",
+     "name": "Lacérer",
+     "icon": "ability_druid_lacerate",
+     "row": 3,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 1328617,
+     "ranks": [
+      "Lacère la cible, ce qui la fait saigner et lui inflige 20 points de dégâts en 15 sec, plus 10 % des dégâts de l’arme par application existante de Lacérer sur la cible. Génère un niveau de menace très élevé. Cet effet se cumule jusqu’à 5 fois sur la même cible."
+     ],
+     "requires": "104948"
+    },
+    {
+     "id": "104951",
+     "name": "Discipline prédatrice",
+     "icon": "spell_druid_savagery",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1328613,
+     "ranks": [
+      "Votre technique Morsure féroce ne convertit plus les points d’énergie supplémentaires en dégâts, mais elle inflige toujours des dégâts supplémentaires en fonction de votre énergie excédentaire."
+     ]
+    },
+    {
+     "id": "104947",
+     "name": "Frénésie sanglante",
+     "icon": "ability_ghoulfrenzy",
+     "row": 3,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 16958,
+     "ranks": [
+      "Vous confère 50 % de chances de générer 5 points de rage supplémentaires chaque fois que vous réussissez un coup critique en forme d’ours ou d’ours redoutable. De plus, vos coups critiques non périodiques obtenus avec les techniques de la forme de félin ajoutant des points de combo ont 50 % de chances d’ajouter un point de combo supplémentaire.",
+      "Vous confère 100 % de chances de générer 5 points de rage supplémentaires chaque fois que vous réussissez un coup critique en forme d’ours ou d’ours redoutable. De plus, vos coups critiques non périodiques obtenus avec les techniques de la forme de félin ajoutant des points de combo ont 100 % de chances d’ajouter un point de combo supplémentaire."
+     ],
+     "requires": "104946"
+    },
+    {
+     "id": "104955",
+     "name": "Chef de la meute",
+     "icon": "spell_nature_unyeildingstamina",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 17007,
+     "ranks": [
+      "Pendant qu’il est en forme de félin, d’ours ou d’ours redoutable, le Chef de la meute augmente de 3 % les chances de tous les membres du groupe ou du raid se trouvant à moins de 45 m d’obtenir un coup critique."
+     ]
+    },
+    {
+     "id": "104950",
+     "name": "Instinct naturel",
+     "icon": "ability_druid_predatoryinstincts",
+     "row": 4,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 1223242,
+     "ranks": [
+      "Augmente le bonus aux dégâts critiques de vos techniques de mêlée de 10 %, et augmente les soins de vos sorts d’un montant égal à 12 % de votre Intelligence.",
+      "Augmente le bonus aux dégâts critiques de vos techniques de mêlée de 20 %, et augmente les soins de vos sorts d’un montant égal à 25 % de votre Intelligence."
+     ]
+    },
+    {
+     "id": "104953",
+     "name": "Pourfendre et déchirer",
+     "icon": "ability_druid_primalagression",
+     "row": 5,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 1223246,
+     "ranks": [
+      "Augmente les dégâts infligés par vos techniques de mêlée aux cibles qui saignent de 3 %.",
+      "Augmente les dégâts infligés par vos techniques de mêlée aux cibles qui saignent de 6 %.",
+      "Augmente les dégâts infligés par vos techniques de mêlée aux cibles qui saignent de 9 %.",
+      "Augmente les dégâts infligés par vos techniques de mêlée aux cibles qui saignent de 12 %.",
+      "Augmente les dégâts infligés par vos techniques de mêlée aux cibles qui saignent de 15 %."
+     ],
+     "requires": "104952"
+    },
+    {
+     "id": "104954",
+     "name": "Réaction naturelle",
+     "icon": "ability_bullrush",
+     "row": 5,
+     "col": 3,
+     "maxRank": 5,
+     "spell": 417051,
+     "ranks": [
+      "Augmente vos chances d’esquiver de 1 % et vous confère 20 % de chances d’obtenir 5 points de rage chaque fois que vous esquivez.",
+      "Augmente vos chances d’esquiver de 2 % et vous confère 40 % de chances d’obtenir 5 points de rage chaque fois que vous esquivez.",
+      "Augmente vos chances d’esquiver de 3 % et vous confère 60 % de chances d’obtenir 5 points de rage chaque fois que vous esquivez.",
+      "Augmente vos chances d’esquiver de 4 % et vous confère 80 % de chances d’obtenir 5 points de rage chaque fois que vous esquivez.",
+      "Augmente vos chances d’esquiver de 5 % et vous confère 100 % de chances d’obtenir 5 points de rage chaque fois que vous esquivez."
+     ]
+    },
+    {
+     "id": "104956",
+     "name": "Morsure primordiale",
+     "icon": "ability_racial_cannibalize",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 407995,
+     "ranks": [
+      "Vous mordez la cible, ce qui lui inflige 100 % des dégâts normaux et 42 points de dégâts supplémentaires tout en générant une quantité considérable de menace."
+     ],
+     "requires": "104955"
+    },
+    {
+     "id": "113563",
+     "name": "Puissance fluctuante",
+     "icon": "spell_druid_displacement",
+     "row": 6,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 1322605,
+     "ranks": [
+      "Vous convertissez instantanément 0 points de mana en 40 points d’énergie. Le coût de Puissance fluctuante est réduit par les effets qui réduisent le coût de la transformation."
+     ],
+     "requires": "104951"
+    }
+   ]
+  },
+  {
+   "id": "282",
+   "name": "Restauration",
+   "icon": "ability_druid_flourish",
+   "talents": [
+    {
+     "id": "104957",
+     "name": "Focalisation de la nature",
+     "icon": "spell_nature_healingwavegreater",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 17063,
+     "ranks": [
+      "Confère à vos sorts des arcanes et de nature 14 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts des arcanes et de nature 28 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts des arcanes et de nature 42 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts des arcanes et de nature 56 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts des arcanes et de nature 70 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts."
+     ]
+    },
+    {
+     "id": "104958",
+     "name": "Cœur de fauve",
+     "icon": "spell_holy_blessingofagility",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17003,
+     "ranks": [
+      "Augmente votre Intelligence de 2 %. Sous forme d’ours ou d’ours redoutable, votre Endurance augmente de 4 %. Sous forme de félin, votre Force augmente de 2 %.",
+      "Augmente votre Intelligence de 4 %. Sous forme d’ours ou d’ours redoutable, votre Endurance augmente de 8 %. Sous forme de félin, votre Force augmente de 4 %.",
+      "Augmente votre Intelligence de 6 %. Sous forme d’ours ou d’ours redoutable, votre Endurance augmente de 12 %. Sous forme de félin, votre Force augmente de 6 %.",
+      "Augmente votre Intelligence de 8 %. Sous forme d’ours ou d’ours redoutable, votre Endurance augmente de 16 %. Sous forme de félin, votre Force augmente de 8 %.",
+      "Augmente votre Intelligence de 10 %. Sous forme d’ours ou d’ours redoutable, votre Endurance augmente de 20 %. Sous forme de félin, votre Force augmente de 10 %."
+     ]
+    },
+    {
+     "id": "104922",
+     "name": "Naturaliste",
+     "icon": "spell_nature_healingtouch",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 17069,
+     "ranks": [
+      "Réduit le temps d’incantation de vos sorts Toucher guérisseur et Croissance sauvage de 0.1 s et augmente tous les dégâts que vous infligez de 2 %.",
+      "Réduit le temps d’incantation de vos sorts Toucher guérisseur et Croissance sauvage de 0.2 s et augmente tous les dégâts que vous infligez de 4 %.",
+      "Réduit le temps d’incantation de vos sorts Toucher guérisseur et Croissance sauvage de 0.3 s et augmente tous les dégâts que vous infligez de 6 %.",
+      "Réduit le temps d’incantation de vos sorts Toucher guérisseur et Croissance sauvage de 0.4 s et augmente tous les dégâts que vous infligez de 8 %.",
+      "Réduit le temps d’incantation de vos sorts Toucher guérisseur et Croissance sauvage de 0.5 s et augmente tous les dégâts que vous infligez de 10 %."
+     ]
+    },
+    {
+     "id": "104920",
+     "name": "Renvoi",
+     "icon": "spell_frost_windwalkon",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 17106,
+     "ranks": [
+      "Vous confère 17% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 33% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 50% de votre vitesse de récupération du mana normale pendant l'incantation."
+     ]
+    },
+    {
+     "id": "104919",
+     "name": "Changeforme naturel",
+     "icon": "spell_nature_wispsplode",
+     "row": 1,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 16833,
+     "ranks": [
+      "Réduit le coût en mana de tous les changements de forme de 10%.",
+      "Réduit le coût en mana de tous les changements de forme de 20%.",
+      "Réduit le coût en mana de tous les changements de forme de 30%."
+     ]
+    },
+    {
+     "id": "104917",
+     "name": "Discrétion",
+     "icon": "ability_eyeoftheowl",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 17118,
+     "ranks": [
+      "Réduit de 10 % le niveau de menace généré par vos sorts de nature et des arcanes.",
+      "Réduit de 20 % le niveau de menace généré par vos sorts de nature et des arcanes.",
+      "Réduit de 30 % le niveau de menace généré par vos sorts de nature et des arcanes."
+     ]
+    },
+    {
+     "id": "104916",
+     "name": "Don de la Nature",
+     "icon": "spell_nature_protectionformnature",
+     "row": 2,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17104,
+     "ranks": [
+      "Augmente de 2 % l’effet de tous vos sorts de soins.",
+      "Augmente de 4 % l’effet de tous vos sorts de soins.",
+      "Augmente de 6 % l’effet de tous vos sorts de soins.",
+      "Augmente de 8 % l’effet de tous vos sorts de soins.",
+      "Augmente de 10 % l’effet de tous vos sorts de soins."
+     ]
+    },
+    {
+     "id": "104918",
+     "name": "Floraison",
+     "icon": "inv_misc_herb_felblossom",
+     "row": 2,
+     "col": 3,
+     "maxRank": 1,
+     "spell": 1328621,
+     "ranks": [
+      "Quand vos sorts Récupération et Rétablissement prennent fin naturellement, la cible récupère instantanément un montant de points de vie égal à 100 % de votre Esprit. Si les sorts sont annulés, la cible récupère à la place un montant de points de vie égal à 50 % de votre Esprit."
+     ]
+    },
+    {
+     "id": "104915",
+     "name": "Tranquillité de l'esprit",
+     "icon": "spell_holy_elunesgrace",
+     "row": 3,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 24968,
+     "ranks": [
+      "Réduit le coût en mana de vos sorts Toucher guérisseur et Tranquillité de 2%.",
+      "Réduit le coût en mana de vos sorts Toucher guérisseur et Tranquillité de 4%.",
+      "Réduit le coût en mana de vos sorts Toucher guérisseur et Tranquillité de 6%.",
+      "Réduit le coût en mana de vos sorts Toucher guérisseur et Tranquillité de 8%.",
+      "Réduit le coût en mana de vos sorts Toucher guérisseur et Tranquillité de 10%."
+     ]
+    },
+    {
+     "id": "104914",
+     "name": "Récupération améliorée",
+     "icon": "spell_nature_rejuvenation",
+     "row": 3,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 17111,
+     "ranks": [
+      "Augmente les effets de votre sort Récupération de 5%.",
+      "Augmente les effets de votre sort Récupération de 10%.",
+      "Augmente les effets de votre sort Récupération de 15%."
+     ]
+    },
+    {
+     "id": "104912",
+     "name": "Prompte guérison",
+     "icon": "inv_relics_idolofrejuvenation",
+     "row": 3,
+     "col": 3,
+     "maxRank": 1,
+     "spell": 18562,
+     "ranks": [
+      "Soigne instantanément une cible avec votre effet actif de Récupération ou de Rétablissement pour lui rendre un montant de points de vie équivalent à la durée totale de l’effet périodique."
+     ]
+    },
+    {
+     "id": "104921",
+     "name": "Rapidité de la nature",
+     "icon": "spell_nature_ravenform",
+     "row": 4,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 17116,
+     "ranks": [
+      "Lorsque cette technique est activée, votre prochain sort de Nature devient un sort instantané."
+     ],
+     "requires": "104922"
+    },
+    {
+     "id": "104911",
+     "name": "Esprit vif",
+     "icon": "spell_nature_giftofthewaterspirit",
+     "row": 4,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 1309631,
+     "ranks": [
+      "Augmente votre Esprit de 5 %.",
+      "Augmente votre Esprit de 10 %.",
+      "Augmente votre Esprit de 15 %."
+     ]
+    },
+    {
+     "id": "104909",
+     "name": "Tranquillité améliorée",
+     "icon": "spell_nature_tranquility",
+     "row": 4,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 17123,
+     "ranks": [
+      "Diminue le niveau de menace généré par Tranquillité de 50 % et réduit le temps de recharge de 30 %.",
+      "Diminue le niveau de menace généré par Tranquillité de 100 % et réduit le temps de recharge de 60 %."
+     ]
+    },
+    {
+     "id": "104913",
+     "name": "Rétablissement amélioré",
+     "icon": "spell_nature_resistnature",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 17074,
+     "ranks": [
+      "Augmente les chances d'obtenir un effet critique avec votre sort Rétablissement de 10%.",
+      "Augmente les chances d'obtenir un effet critique avec votre sort Rétablissement de 20%.",
+      "Augmente les chances d'obtenir un effet critique avec votre sort Rétablissement de 30%.",
+      "Augmente les chances d'obtenir un effet critique avec votre sort Rétablissement de 40%.",
+      "Augmente les chances d'obtenir un effet critique avec votre sort Rétablissement de 50%."
+     ],
+     "requires": "104914"
+    },
+    {
+     "id": "104910",
+     "name": "Croissance sauvage",
+     "icon": "ability_druid_flourish",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 408120,
+     "ranks": [
+      "Rend 336 points de vie en 7 sec à la cible et aux membres de son groupe se trouvant à moins de 43.5 m d’elle. La quantité de soins prodiguée est importante au début, puis diminue à mesure que Croissance sauvage atteint sa durée maximale."
+     ],
+     "requires": "104911"
+    }
+   ]
+  }
+ ]
+}
