@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CLASSES, type ClassId } from '../../lib/classes'
 import { iconFallback, iconUrl } from '../../lib/icons'
+import { load, save } from '../../lib/storage'
 import { TALENT_DATA } from './data'
 import {
   MAX_LEVEL, addPoint, canAdd, canRemove, decodeBuild, emptyBuild, encodeBuild,
@@ -44,9 +45,24 @@ function Calculator({ classId }: { classId: ClassId }) {
   const [data, setData] = useState<ClassTalents | null>(null)
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const [treeIdx, setTreeIdx] = useState(0)
+  const saved = load<{ b: string; tree: number }>(`talents:${classId}`)
+  const [treeIdx, setTreeIdx] = useState(saved?.tree ?? 0)
   const [selected, setSelected] = useState<{ tree: number; talent: Talent } | null>(null)
+  const [expanded, setExpanded] = useState(false)
   const [copied, setCopied] = useState(false)
+
+  // Lien sans build (onglet du bas, « Autre classe ») : on reprend le build mémorisé.
+  useEffect(() => {
+    if (!params.has('b') && saved?.b) setParams({ b: saved.b }, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Mémorise le build et l'arbre affiché, et la page à rouvrir depuis l'onglet Talents.
+  useEffect(() => {
+    const b = params.get('b') ?? ''
+    save(`talents:${classId}`, { b, tree: treeIdx })
+    save('talents:last', `/talents/${classId}${b ? `?b=${b}` : ''}`)
+  }, [classId, params, treeIdx])
 
   useEffect(() => {
     const load = TALENT_DATA[classId]
@@ -76,6 +92,11 @@ function Calculator({ classId }: { classId: ClassId }) {
     })
   }
 
+  function select(tree: number, talent: Talent) {
+    if (selected?.talent.id !== talent.id) setExpanded(false)
+    setSelected({ tree, talent })
+  }
+
   const sel = selected
   const selRank = sel ? build[sel.tree]?.[sel.talent.id] ?? 0 : 0
 
@@ -95,7 +116,7 @@ function Calculator({ classId }: { classId: ClassId }) {
         <span className="tal-split">{data.trees.map((t, i) => treePoints(build, i)).join(' / ')}</span>
         <button className="chip" onClick={() => update(emptyBuild(data))} disabled={spent === 0}>Réinitialiser</button>
         <button className="chip" onClick={share}>{copied ? 'Lien copié ✓' : 'Copier le lien'}</button>
-        <Link className="chip" to="/talents">Autre classe</Link>
+        <Link className="chip" to="/talents" onClick={() => save('talents:last', '/talents')}>Autre classe</Link>
       </div>
 
       <nav className="tabs tal-tabs" aria-label="Arbres">
@@ -122,8 +143,8 @@ function Calculator({ classId }: { classId: ClassId }) {
                       className={`talent ${state}`}
                       style={{ gridRow: t.row + 1, gridColumn: t.col + 1 }}
                       aria-label={`${t.name}, rang ${r} sur ${t.maxRank}`}
-                      onClick={() => { setSelected({ tree: ti, talent: t }); update(addPoint(data, build, ti, t)) }}
-                      onContextMenu={(e) => { e.preventDefault(); setSelected({ tree: ti, talent: t }); update(removePoint(data, build, ti, t)) }}
+                      onClick={() => { select(ti, t); update(addPoint(data, build, ti, t)) }}
+                      onContextMenu={(e) => { e.preventDefault(); select(ti, t); update(removePoint(data, build, ti, t)) }}
                     >
                       <img src={iconUrl(t.icon)} onError={iconFallback} alt="" loading="lazy" />
                       <span className="rank">{r}/{t.maxRank}</span>
@@ -136,32 +157,39 @@ function Calculator({ classId }: { classId: ClassId }) {
         })}
       </div>
       <p className="sub tal-help">Clic : ajouter un point · Clic droit ou bouton « − » : retirer.</p>
+      {sel && <div className="tal-spacer" aria-hidden="true" />}
 
       {sel && (
-        <div className="tal-detail panel">
+        <div className={`tal-detail${expanded ? ' open' : ''}`} role="region" aria-label="Talent sélectionné">
           <div className="tal-detail__head">
             <img src={iconUrl(sel.talent.icon)} onError={iconFallback} alt="" />
-            <div>
+            <button className="tal-detail__name" onClick={() => setExpanded((x) => !x)} aria-expanded={expanded}>
               <b>{sel.talent.name}</b>
-              <small>Rang {selRank}/{sel.talent.maxRank}</small>
-            </div>
+              <small>Rang {selRank}/{sel.talent.maxRank} · {expanded ? 'réduire' : 'détails'}</small>
+            </button>
             <button className="chip" aria-label="Retirer un point" disabled={!canRemove(data, build, sel.tree, sel.talent)}
               onClick={() => update(removePoint(data, build, sel.tree, sel.talent))}>−</button>
             <button className="chip" aria-label="Ajouter un point" disabled={!canAdd(data, build, sel.tree, sel.talent, budget)}
               onClick={() => update(addPoint(data, build, sel.tree, sel.talent))}>+</button>
             <button className="chip" aria-label="Fermer" onClick={() => setSelected(null)}>×</button>
           </div>
-          <p className="tal-desc">{sel.talent.ranks[Math.max(0, Math.min(selRank, sel.talent.ranks.length) - 1)] ?? sel.talent.ranks[0]}</p>
-          {selRank > 0 && selRank < sel.talent.maxRank && (
-            <p className="tal-desc mute">Rang suivant : {sel.talent.ranks[selRank]}</p>
-          )}
-          {sel.talent.spell && (
-            <p><a href={`https://www.wowhead.com/forever/spell=${sel.talent.spell}`} target="_blank" rel="noreferrer">Voir sur wowhead</a></p>
-          )}
-          {sel.talent.requires && (
-            <p className="mute">Nécessite {data.trees[sel.tree].talents.find((t) => t.id === sel.talent.requires)?.name} au rang max.</p>
-          )}
-          {sel.talent.row > 0 && <p className="mute">Nécessite {sel.talent.row * 5} points dans {data.trees[sel.tree].name}.</p>}
+          <div className="tal-detail__body" onClick={() => !expanded && setExpanded(true)}>
+            <p className="tal-desc">{sel.talent.ranks[Math.max(0, Math.min(selRank, sel.talent.ranks.length) - 1)] ?? sel.talent.ranks[0]}</p>
+            {expanded && (
+              <>
+                {selRank > 0 && selRank < sel.talent.maxRank && (
+                  <p className="tal-desc mute">Rang suivant : {sel.talent.ranks[selRank]}</p>
+                )}
+                {sel.talent.requires && (
+                  <p className="mute">Nécessite {data.trees[sel.tree].talents.find((t) => t.id === sel.talent.requires)?.name} au rang max.</p>
+                )}
+                {sel.talent.row > 0 && <p className="mute">Nécessite {sel.talent.row * 5} points dans {data.trees[sel.tree].name}.</p>}
+                {sel.talent.spell && (
+                  <p><a href={`https://www.wowhead.com/forever/spell=${sel.talent.spell}`} target="_blank" rel="noreferrer">Voir sur wowhead</a></p>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </>
