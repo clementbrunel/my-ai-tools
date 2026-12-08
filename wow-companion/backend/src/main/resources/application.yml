@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+blizzard:
+  region: ${BLIZZARD_REGION:eu}
+  client-id: ${BLIZZARD_CLIENT_ID:}
+  client-secret: ${BLIZZARD_CLIENT_SECRET:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

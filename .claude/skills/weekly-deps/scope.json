@@ -107,6 +107,21 @@
       "status": "wip",
       "enabled": false,
       "_note": "Images Docker / Home Assistant : pas encore géré par le script (ni npm, ni maven, ni pip)."
+    },
+    {
+      "name": "wow-companion",
+      "status": "wip",
+      "enabled": true,
+      "npm": [
+        "wow-companion/frontend"
+      ],
+      "maven": [
+        "wow-companion/backend"
+      ],
+      "checks": [
+        "cd wow-companion/frontend && npm ci && npm run build",
+        "cd wow-companion/backend && mvn -q -B package -DskipTests"
+      ]
     }
   ]
 }

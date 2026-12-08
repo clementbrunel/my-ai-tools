@@ -1,0 +1,39 @@
+.class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.class-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--line);border-top:3px solid var(--cc);border-radius:12px;background:var(--stone);color:var(--cc);text-decoration:none;font:700 16px Cinzel,serif}
+.class-tile img{width:48px;height:48px;border-radius:8px;box-shadow:0 0 0 1px #000}
+.class-tile.off{opacity:.4}
+.class-tile small{font:500 12px "Alegreya Sans",sans-serif;color:var(--mute)}
+.warn{background:#5a3b12;border:1px solid #a8701f;border-radius:8px;padding:8px 12px;margin:0 0 14px}
+.tal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}
+.tal-bar .chip{text-decoration:none;display:inline-grid;place-items:center}
+.tal-bar .chip:disabled{opacity:.4;cursor:default}
+.tal-split{color:var(--mute)}
+.tal-tabs .tab{background:none;border-left:0;border-right:0;border-top:0;cursor:pointer}
+.trees{--cell:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tree{border:1px solid var(--line);border-radius:12px;background:var(--stone);padding:12px}
+.tree header{display:flex;align-items:center;gap:8px;font:700 16px Cinzel,serif;margin-bottom:10px}
+.tree header img{width:28px;height:28px;border-radius:6px}
+.tree header span{margin-left:auto;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(4,var(--cell));gap:10px;justify-content:center}
+.talent{position:relative;width:var(--cell);height:var(--cell);padding:0;border:2px solid #555;border-radius:8px;background:#000;cursor:pointer}
+.talent img{width:100%;height:100%;border-radius:6px;display:block}
+.talent.locked img{filter:grayscale(1) brightness(.5)}
+.talent.open{border-color:#3fbf3f}
+.talent.some{border-color:#3fbf3f;box-shadow:0 0 8px #3fbf3f88}
+.talent.max{border-color:var(--gold);box-shadow:0 0 10px #e2b85788}
+.talent:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rank{position:absolute;right:-6px;bottom:-6px;background:#111;border:1px solid var(--line);border-radius:6px;padding:0 4px;font:700 12px/18px "Alegreya Sans",sans-serif;color:var(--ink)}
+.talent.max .rank{color:var(--gold)}
+.tal-help{margin-top:12px}
+.tal-detail{position:sticky;bottom:calc(var(--nav-h) + 12px);margin-top:12px;box-shadow:0 10px 30px #000a}
+.tal-detail__head{display:flex;align-items:center;gap:10px}
+.tal-detail__head img{width:40px;height:40px;border-radius:6px}
+.tal-detail__head div{display:flex;flex-direction:column;margin-right:auto}
+.tal-detail__head small{color:var(--mute)}
+.tal-detail .chip{min-width:44px}
+.tal-detail .chip:disabled{opacity:.4}
+.tal-detail p{margin:8px 0 0}
+.mute{color:var(--mute)}
+@media(min-width:901px){.tal-tabs{display:none}}
+@media(max-width:900px){.tree{display:none}.tree.current{display:block}.trees{grid-template-columns:1fr}}
+@media(max-width:380px){.trees{--cell:56px}}

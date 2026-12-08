@@ -16,6 +16,7 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 | `my-money-hub/`    | `my-money-hub`    | Personal multi-bank/insurance account aggregator (Java/Spring + React), self-hosted alternative to Linxo | wip |
 | `showcase/` | `showcase` | Static FR/EN catalogue page promoting my public apps (BienvenueBébé, prono-core, cbl-log, ai-env-manager) — Vite + React; cards driven by `src/apps.ts` | active |
 | `cbl-log/` | `cbl-log` | Real-time Windows log viewer, modern customizable BareTail replacement with rolling-file support (Electron + TypeScript + React) — v2.0.0, see `cbl-log/docs/` | active |
+| `wow-companion/` | `wow-companion` | WoW Forever companion PWA (tier list, talent calculator, world map, characters via Blizzard armory) — React/Vite PWA + Java/Spring Boot backend | wip |
 | `spec-merger/` | `spec-merger` | Merges a project's Word spec with its JWAY JXML source into a single editable, version-tracked markdown (Java/Spring Boot + React + Postgres) | active |
 
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
@@ -30,7 +31,7 @@ Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds print
 ## GitHub issues & PRs
 
 Every issue/PR gets a label matching the sub-project directory it belongs to (`ai-env-manager`,
-`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`) so work stays filterable by tool in
+`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`, `wow-companion`) so work stays filterable by tool in
 this monorepo. See `.claude/skills/github-issue-pr/` for the convention and how to apply it.
 
 ## Weekly dependency routine
