@@ -1,0 +1,31 @@
+name: wow-companion – Backend CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "wow-companion/backend/**"
+      - ".github/workflows/wow-companion-backend.yml"
+  pull_request:
+    paths:
+      - "wow-companion/backend/**"
+      - ".github/workflows/wow-companion-backend.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wow-companion/backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          # Same major as wow-companion/backend/pom.xml (java.version).
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: wow-companion/backend/pom.xml
+
+      - run: mvn -B verify
