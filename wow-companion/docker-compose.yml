@@ -1,0 +1,17 @@
+# Test local : construit les images depuis les sources.
+#   docker compose up --build   →   http://localhost:3010
+services:
+  backend:
+    build: ./backend
+    environment:
+      BLIZZARD_REGION: ${BLIZZARD_REGION:-eu}
+      BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}
+      BLIZZARD_CLIENT_SECRET: ${BLIZZARD_CLIENT_SECRET:-}
+      TZ: Europe/Paris
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3010:80"
+    depends_on:
+      - backend

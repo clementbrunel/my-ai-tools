@@ -36,6 +36,37 @@ depuis Chrome Android et « Installer l'application ».
 Variables du backend : `BLIZZARD_REGION` (défaut `eu`), `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET`
 (client créé sur https://develop.battle.net/access/clients). Le secret ne quitte jamais le serveur.
 
+## Déploiement (NAS, Docker)
+
+Même principe que prono-core : images construites et poussées sur le registre Docker privé, puis
+lancées sur le NAS.
+
+```bash
+# poste de dev
+REGISTRY=nas.local:5000 ./build-and-push.sh [tag]
+
+# NAS (dans un dossier contenant docker-compose.prod.yml, et un .env si besoin)
+docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+```
+
+- **frontend** (`wowcompanion-frontend`, port **3010**) : nginx sert la PWA (routes côté client →
+  `index.html`, `sw.js` et manifeste jamais mis en cache, assets versionnés en cache long) et relaie
+  `/api/` vers le backend. C'est le seul conteneur exposé.
+- **backend** (`wowcompanion-backend`) : Spring Boot sur le réseau interne du compose, avec healthcheck
+  (`/actuator/health`). Variables optionnelles dans `.env` : `BLIZZARD_REGION`, `BLIZZARD_CLIENT_ID`,
+  `BLIZZARD_CLIENT_SECRET` (pas nécessaires pour l'armurerie).
+- Ports choisis pour ne pas croiser prono-core (3000, 8090, 5433, 5050).
+- Test local de la stack : `docker compose up --build` → http://localhost:3010
+- La CI `wow-companion – Docker images` construit les deux images et vérifie la stack (PWA, fallback des
+  routes, en-têtes du service worker, proxy `/api`) à chaque PR.
+
+**HTTPS** : une PWA ne s'installe sur Android qu'en HTTPS. En attendant un nom de domaine :
+- **Tailscale** (usage perso, rien d'exposé) : NAS et téléphone sur le même tailnet, puis
+  `tailscale serve --bg https / http://localhost:3010` → `https://<nas>.<tailnet>.ts.net` avec un
+  certificat valide.
+- ou le **reverse proxy du NAS** (Synology : Panneau de configuration → Portail de connexion → Proxy
+  inversé) vers `localhost:3010`, avec un certificat Let's Encrypt (DDNS `xxx.synology.me` ou futur domaine).
+
 ## Tests
 
 ```bash

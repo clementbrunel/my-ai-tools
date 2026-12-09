@@ -1,0 +1,30 @@
+# Production (NAS) : images tirées du registre privé, poussées par build-and-push.sh.
+#   docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+# Seul le frontend est exposé : nginx sert la PWA et relaie /api vers le backend.
+# Ports choisis pour ne pas croiser prono-core (3000, 8090, 5433, 5050).
+services:
+  backend:
+    image: ${REGISTRY:-localhost:5000}/wow-companion-backend:latest
+    container_name: wowcompanion-backend
+    environment:
+      BLIZZARD_REGION: ${BLIZZARD_REGION:-eu}
+      BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}
+      BLIZZARD_CLIENT_SECRET: ${BLIZZARD_CLIENT_SECRET:-}
+      TZ: Europe/Paris
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    image: ${REGISTRY:-localhost:5000}/wow-companion-frontend:latest
+    container_name: wowcompanion-frontend
+    ports:
+      - "3010:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

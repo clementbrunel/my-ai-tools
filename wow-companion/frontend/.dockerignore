@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-preview/
+.icon-cache/
+.map-cache/
+.perso-cache/
