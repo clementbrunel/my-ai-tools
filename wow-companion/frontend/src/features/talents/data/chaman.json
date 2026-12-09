@@ -1,7 +1,7 @@
 {
  "classId": "chaman",
  "source": "wowhead.com/forever/talent-calc",
- "importedAt": "2026-12-08",
+ "importedAt": "2026-12-09",
  "trees": [
   {
    "id": "261",
@@ -16,6 +16,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16039,
+     "definition": 134234,
      "ranks": [
       "Réduit de 2 % le coût en mana de vos sorts Horion, Éclair et Chaîne d’éclairs.",
       "Réduit de 4 % le coût en mana de vos sorts Horion, Éclair et Chaîne d’éclairs.",
@@ -32,6 +33,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16035,
+     "definition": 134233,
      "ranks": [
       "Augmente de 1 % les dégâts infligés par vos sorts Éclair, Chaîne d’éclairs et Horion de terre.",
       "Augmente de 2 % les dégâts infligés par vos sorts Éclair, Chaîne d’éclairs et Horion de terre.",
@@ -48,6 +50,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 30160,
+     "definition": 134230,
      "ranks": [
       "Les coups critiques infligés avec vos sorts de dégâts directs augmentent vos chances d’infliger un coup critique avec vos attaques en mêlée de 3 % pendant 10 sec.",
       "Les coups critiques infligés avec vos sorts de dégâts directs augmentent vos chances d’infliger un coup critique avec vos attaques en mêlée de 6 % pendant 10 sec.",
@@ -62,6 +65,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16040,
+     "definition": 134228,
      "ranks": [
       "Réduit le temps de recharge de vos sorts Horion de 0.2 s.",
       "Réduit le temps de recharge de vos sorts Horion de 0.4 s.",
@@ -78,6 +82,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 16578,
+     "definition": 134232,
      "ranks": [
       "Réduit de 0.17 s le temps d’incantation de vos sorts Éclair et Chaîne d’éclairs.",
       "Réduit de 0.33 s le temps d’incantation de vos sorts Éclair et Chaîne d’éclairs.",
@@ -92,6 +97,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 16038,
+     "definition": 134231,
      "ranks": [
       "Augmente de 5 % les dégâts infligés par vos totems de feu et vos sorts Horion de flammes et Nova de feu. Augmente également la durée de votre horion de flammes de 3 s.",
       "Augmente de 10 % les dégâts infligés par vos totems de feu et vos sorts Horion de flammes et Nova de feu. Augmente également la durée de votre horion de flammes de 6 s.",
@@ -106,6 +112,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 16164,
+     "definition": 134229,
      "ranks": [
       "Vous confère 10 % de chances d’entrer dans un état d’Idées claires après avoir lancé un sort infligeant des dégâts de feu, de givre ou de nature. L’état d’Idées claires réduit de 100 % le coût en mana de votre prochain sort de dégâts."
      ]
@@ -118,6 +125,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 28996,
+     "definition": 134226,
      "ranks": [
       "Réduit de 3 % les dégâts subis des effets de feu, de givre et de nature.",
       "Réduit de 7 % les dégâts subis des effets de feu, de givre et de nature.",
@@ -132,6 +140,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 16086,
+     "definition": 134225,
      "ranks": [
       "Augmente de 10 % les dégâts infligés par votre nova de feu et réduit son temps de recharge de 2 s. Augmente également la durée de votre totem de magma de 10 s.",
       "Augmente de 20 % les dégâts infligés par votre nova de feu et réduit son temps de recharge de 4 s. Augmente également la durée de votre totem de magma de 20 s."
@@ -145,6 +154,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 29062,
+     "definition": 134224,
      "ranks": [
       "Confère à vos sorts Éclair et Chaîne d’éclairs 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
       "Confère à vos sorts Éclair et Chaîne d’éclairs 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
@@ -159,6 +169,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 1222988,
+     "definition": 134223,
      "ranks": [
       "Votre totem de lien terrestre immobilise les cibles proches pendant 5 sec lorsqu’il est lancé."
      ]
@@ -171,6 +182,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 28999,
+     "definition": 134222,
      "ranks": [
       "Augmente de 3 m la portée de vos sorts Éclair, Chaîne d’éclairs et Nova de feu.",
       "Augmente de 6 m la portée de vos sorts Éclair, Chaîne d’éclairs et Nova de feu."
@@ -184,6 +196,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 16120,
+     "definition": 134221,
      "ranks": [
       "Augmente de 5 % les chances de coup critique de vos sorts Éclair et Chaîne d’éclairs."
      ]
@@ -196,6 +209,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 408438,
+     "definition": 134220,
      "ranks": [
       "Confère à vos sorts Éclair et Chaîne d’éclairs 10 % de chances de lancer un second sort similaire sur la même cible sans coût supplémentaire, infligeant la moitié des dégâts et ne générant aucun niveau de menace.",
       "Confère à vos sorts Éclair et Chaîne d’éclairs 20 % de chances de lancer un second sort similaire sur la même cible sans coût supplémentaire, infligeant la moitié des dégâts et ne générant aucun niveau de menace.",
@@ -211,6 +225,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16089,
+     "definition": 134227,
      "ranks": [
       "Augmente de 20 % le bonus de dégâts des coups critiques de votre totem incendiaire et de votre totem de magma, ainsi que les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de feu, de givre et de nature.",
       "Augmente de 40 % le bonus de dégâts des coups critiques de votre totem incendiaire et de votre totem de magma, ainsi que les points de dégâts supplémentaires infligés par les coups critiques de vos sorts de feu, de givre et de nature.",
@@ -228,6 +243,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 16166,
+     "definition": 134219,
      "ranks": [
       "Vous maîtrisez la foudre, ce qui réduit le temps d’incantation d’Éclair de 0.5 s et supprime le temps de recharge de Chaîne d’éclairs. Dure 15 sec."
      ],
@@ -248,6 +264,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 16043,
+     "definition": 134218,
      "ranks": [
       "Augmente de 25 % les points de vie de votre totem de griffes de pierre et de 10 % le rayon d’action de votre totem de lien terrestre.",
       "Augmente de 50 % les points de vie de votre totem de griffes de pierre et de 20 % le rayon d’action de votre totem de lien terrestre."
@@ -261,6 +278,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16255,
+     "definition": 134214,
      "ranks": [
       "Améliore vos chances de coup critique des sorts et attaques de 1 %.",
       "Améliore vos chances de coup critique des sorts et attaques de 2 %.",
@@ -277,6 +295,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 17485,
+     "definition": 134217,
      "ranks": [
       "Augmente votre intelligence de 2 %.",
       "Augmente votre intelligence de 4 %.",
@@ -293,6 +312,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 16258,
+     "definition": 134215,
      "ranks": [
       "Augmente de 10 % la quantité de dégâts réduits par votre totem de peau de pierre et votre totem Mur de vent. Réduit le temps de recharge de votre totem de glèbe de 1 s.",
       "Augmente de 20 % la quantité de dégâts réduits par votre totem de peau de pierre et votre totem Mur de vent. Réduit le temps de recharge de votre totem de glèbe de 2 s."
@@ -306,6 +326,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 415140,
+     "definition": 134216,
      "ranks": [
       "Augmente votre puissance d’attaque d’un montant égal à 33 % de votre intelligence.",
       "Augmente votre puissance d’attaque d’un montant égal à 66 % de votre intelligence.",
@@ -320,6 +341,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 16261,
+     "definition": 134212,
      "ranks": [
       "Augmente de 5 % les dégâts infligés par les orbes de votre bouclier de foudre.",
       "Augmente de 10 % les dégâts infligés par les orbes de votre bouclier de foudre.",
@@ -334,6 +356,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 16266,
+     "definition": 134211,
      "ranks": [
       "Augmente de 7 % le bonus à la puissance d’attaque en mêlée de votre arme Croque-roc, de 13 % l’effet de votre arme Furie-des-vents et de 5 % les dégâts infligés par votre arme Langue de feu et votre arme de givre.",
       "Augmente de 13 % le bonus à la puissance d’attaque en mêlée de votre arme Croque-roc, de 27 % l’effet de votre arme Furie-des-vents et de 10 % les dégâts infligés par votre arme Langue de feu et votre arme de givre.",
@@ -348,6 +371,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 1223030,
+     "definition": 134210,
      "ranks": [
       "Réduit le coût en mana de vos sorts Horion et Bouclier de foudre de 45 %."
      ]
@@ -360,6 +384,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 16254,
+     "definition": 134209,
      "ranks": [
       "Augmente vos chances d’esquiver de 2 % supplémentaires.",
       "Augmente vos chances d’esquiver de 4 % supplémentaires.",
@@ -374,6 +399,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 16252,
+     "definition": 134207,
      "ranks": [
       "Augmente votre endurance de 2 %.",
       "Augmente votre endurance de 4 %.",
@@ -390,6 +416,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16256,
+     "definition": 134208,
      "ranks": [
       "Augmente votre vitesse d’attaque de 6 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
       "Augmente votre vitesse d’attaque de 12 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
@@ -407,6 +434,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 17364,
+     "definition": 134204,
      "ranks": [
       "Inflige instantanément 100 % des dégâts de l’arme et augmente de 20 % les dégâts que vous infligez à la cible avec votre prochain sort Éclair, Chaîne d’éclairs ou Horion de terre pendant 12 sec."
      ]
@@ -419,6 +447,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 16262,
+     "definition": 134213,
      "ranks": [
       "Réduit le temps d’incantation de votre sort Loup fantôme de 1.0 s. De plus, Loup fantôme peut être utilisé en intérieur.",
       "Réduit le temps d’incantation de votre sort Loup fantôme de 3.0 s. De plus, Loup fantôme peut être utilisé en intérieur."
@@ -432,6 +461,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 16268,
+     "definition": 134206,
      "ranks": [
       "Donne une chance de parer les attaques en mêlée des adversaires, réduit la menace générée par vos attaques de 30 % tant que l’arme Croque-roc est inactive, et augmente le niveau de menace généré de 30 % quand Arme Croque-roc est active."
      ]
@@ -444,6 +474,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 30812,
+     "definition": 134205,
      "ranks": [
       "Augmente les dégâts et les soins de vos sorts d’un montant pouvant atteindre 15 % de votre intelligence.",
       "Augmente les dégâts et les soins de vos sorts d’un montant pouvant atteindre 30 % de votre intelligence."
@@ -457,6 +488,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1223031,
+     "definition": 134203,
      "ranks": [
       "Lorsque vous utilisez Frappe-tempête, vous avez 50 % de chances d’augmenter votre régénération de mana de 50 % pendant 15 sec lorsque vous lancez des sorts, et le temps de recharge de Frappe-tempête a 50 % de chances d’être réinitialisé chaque fois que vous esquivez ou parez.",
       "Lorsque vous utilisez Frappe-tempête, vous avez 100 % de chances d’augmenter votre régénération de mana de 50 % pendant 15 sec lorsque vous lancez des sorts, et le temps de recharge de Frappe-tempête a 100 % de chances d’être réinitialisé chaque fois que vous esquivez ou parez."
@@ -471,6 +503,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 408498,
+     "definition": 134202,
      "ranks": [
       "Quand vous infligez des dégâts avec une attaque en mêlée, vous avez (([Mainhand weapon min base speed] * 6 / 60) * 100) % de chances (selon la vitesse de l’arme) de réduire de 20 % le temps d’incantation et le coût en mana de votre prochain sort Éclair. Cumulable jusqu’à 5 fois. Dure 30 sec.",
       "Quand vous infligez des dégâts avec une attaque en mêlée, vous avez (([Mainhand weapon min base speed] * 7 / 60) * 100) % de chances (selon la vitesse de l’arme) de réduire de 20 % le temps d’incantation et le coût en mana de votre prochain sort Éclair. Cumulable jusqu’à 5 fois. Dure 30 sec.",
@@ -487,6 +520,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 425336,
+     "definition": 134201,
      "ranks": [
       "Augmente votre vitesse d’attaque de 30 % pendant 25 sec."
      ],
@@ -507,6 +541,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16182,
+     "definition": 134200,
      "ranks": [
       "Réduit le temps d’incantation de votre sort Vague de soins de 0.1 s.",
       "Réduit le temps d’incantation de votre sort Vague de soins de 0.2 s.",
@@ -523,6 +558,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16179,
+     "definition": 134190,
      "ranks": [
       "Réduit de 1 % le coût en mana de vos sorts de soins et améliore de 1 % vos chances de toucher.",
       "Réduit de 2 % le coût en mana de vos sorts de soins et améliore de 2 % vos chances de toucher.",
@@ -539,6 +575,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 1223033,
+     "definition": 134195,
      "ranks": [
       "Vous confère 17 % de votre vitesse normale de récupération du mana pendant l’incantation.",
       "Vous confère 33 % de votre vitesse normale de récupération du mana pendant l’incantation.",
@@ -553,6 +590,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 29187,
+     "definition": 134197,
      "ranks": [
       "Diminue le niveau de menace généré par vos sorts de 5 %.",
       "Diminue le niveau de menace généré par vos sorts de 10 %.",
@@ -567,6 +605,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16173,
+     "definition": 134196,
      "ranks": [
       "Réduit de 5 % le coût en mana de vos totems et des sorts qui permettent de les invoquer ou de les déplacer.",
       "Réduit de 10 % le coût en mana de vos totems et des sorts qui permettent de les invoquer ou de les déplacer.",
@@ -583,6 +622,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 16184,
+     "definition": 134198,
      "ranks": [
       "Réduit le temps de recharge de votre sort Réincarnation de 10 min, augmente de 2 % votre maximum de points de vie et augmente les points de vie et de mana dont vous disposez quand vous vous réincarnez de 10 %supplémentaires.",
       "Réduit le temps de recharge de votre sort Réincarnation de 20 min, augmente de 4 % votre maximum de points de vie et augmente les points de vie et de mana dont vous disposez quand vous vous réincarnez de 20 %supplémentaires."
@@ -596,6 +636,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 16176,
+     "definition": 134192,
      "ranks": [
       "Augmente de 8 % la valeur d’armure de votre cible pendant 15 sec après qu’elle a subi un effet critique de l’un de vos sorts de soins.",
       "Augmente de 17 % la valeur d’armure de votre cible pendant 15 sec après qu’elle a subi un effet critique de l’un de vos sorts de soins.",
@@ -610,6 +651,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 16181,
+     "definition": 134194,
      "ranks": [
       "Confère à vos sorts de soins 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
       "Confère à vos sorts de soins 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
@@ -624,6 +666,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 408510,
+     "definition": 134193,
      "ranks": [
       "Le lanceur ou la lanceuse s’entoure de 3 globes d’eau. Si une attaque en mêlée, une attaque à distance ou un sort l’endommage, ou si l’un de ses sorts obtient un effet critique, un globe d’eau est dépensé pour restaurer 2 % de son maximum de mana. Un seul globe peut s’activer toutes les quelques secondes. Dure 10 min.\n\nUn seul bouclier élémentaire peut être actif à la fois."
      ]
@@ -636,6 +679,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 16194,
+     "definition": 134199,
      "ranks": [
       "Augmente de 1 % les chances d’effet critique de vos sorts de soins.",
       "Augmente de 2 % les chances d’effet critique de vos sorts de soins.",
@@ -652,6 +696,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16187,
+     "definition": 134191,
      "ranks": [
       "Augmente de 5 % les effets de votre totem Fontaine de mana et de 10 % celui de votre totem guérisseur.",
       "Augmente de 10 % les effets de votre totem Fontaine de mana et de 20 % celui de votre totem guérisseur.",
@@ -668,6 +713,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 16190,
+     "definition": 134189,
      "ranks": [
       "Invoque un Totem de Vague de mana aux pieds du lanceur de sorts ; le Totem dispose de 5 points de vie. Agit pendant 12 s. Il rend 88 points de mana toutes les 3 secondes, à tous les membres du groupe qui se trouvent dans une zone de 30 mètres."
      ]
@@ -680,6 +726,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 29206,
+     "definition": 134188,
      "ranks": [
       "Augmente le montant de points de vie rendus par votre Vague de soins de 8 %.",
       "Augmente le montant de points de vie rendus par votre Vague de soins de 17 %.",
@@ -694,6 +741,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 16188,
+     "definition": 134187,
      "ranks": [
       "Activé, votre prochain sort de Nature dont le temps d'incantation est inférieur à 10 secondes devient un sort instantané."
      ]
@@ -706,6 +754,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16178,
+     "definition": 134186,
      "ranks": [
       "Augmente de 2 % l’efficacité de vos sorts de soins.",
       "Augmente de 4 % l’efficacité de vos sorts de soins.",
@@ -722,6 +771,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 408521,
+     "definition": 134185,
      "ranks": [
       "Rend 445 points de vie à une cible alliée en 15 sec, et augmente l’efficacité de votre sort Salve de guérison de 25 % lorsqu’il est lancé directement sur cette cible."
      ],

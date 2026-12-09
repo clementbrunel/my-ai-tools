@@ -1,7 +1,7 @@
 {
  "classId": "chasseur",
  "source": "wowhead.com/forever/talent-calc",
- "importedAt": "2026-12-08",
+ "importedAt": "2026-12-09",
  "trees": [
   {
    "id": "361",
@@ -16,6 +16,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 19552,
+     "definition": 134422,
      "ranks": [
       "Lorsqu’Aspect du faucon est actif, les tirs automatiques ont 2 % de chances d’augmenter la vitesse d’attaque à distance de 30 % pendant 12 sec. Lorsqu’Aspect de la bête est actif, toutes les attaques automatiques en mêlée ont 2 % de chances d’augmenter la vitesse d’attaque en mêlée de 30 % pendant 12 sec.",
       "Lorsqu’Aspect du faucon est actif, les tirs automatiques ont 4 % de chances d’augmenter la vitesse d’attaque à distance de 30 % pendant 12 sec. Lorsqu’Aspect de la bête est actif, toutes les attaques automatiques en mêlée ont 4 % de chances d’augmenter la vitesse d’attaque en mêlée de 30 % pendant 12 sec.",
@@ -32,6 +33,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19583,
+     "definition": 134438,
      "ranks": [
       "Augmente de 3 % les points de vie et l’armure de vos familiers.",
       "Augmente de 6 % les points de vie et l’armure de vos familiers.",
@@ -48,6 +50,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1223755,
+     "definition": 134437,
      "ranks": [
       "Augmente de 1 % tous les dégâts que vous et votre familier infligez tant que ce dernier est actif.",
       "Augmente de 2 % tous les dégâts que vous et votre familier infligez tant que ce dernier est actif."
@@ -61,6 +64,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 19549,
+     "definition": 134436,
      "ranks": [
       "Augmente de 2 % le bonus d’Esquive conféré par votre Aspect du singe. De plus, votre familier obtient 50 % de l’effet de votre technique Aspect du singe.",
       "Augmente de 4 % le bonus d’Esquive conféré par votre Aspect du singe. De plus, votre familier obtient 50 % de l’effet de votre technique Aspect du singe.",
@@ -75,6 +79,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 24443,
+     "definition": 134434,
      "ranks": [
       "Le temps d'incantation du sort Ressusciter le familier est réduit de 3 sec., son coût en mana est diminué de 20% et le familier revient avec 15% points de vie supplémentaires.",
       "Le temps d'incantation du sort Ressusciter le familier est réduit de 6 sec., son coût en mana est diminué de 40% et le familier revient avec 30% points de vie supplémentaires."
@@ -88,6 +93,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 19559,
+     "definition": 134435,
      "ranks": [
       "Augmente le bonus d'accélération de vos Aspects de la meute et du guépard de 3%.",
       "Augmente le bonus d'accélération de vos Aspects de la meute et du guépard de 6%."
@@ -101,6 +107,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 19596,
+     "definition": 134432,
      "ranks": [
       "Augmente de 30 % la vitesse de déplacement de vos familiers."
      ]
@@ -113,6 +120,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19616,
+     "definition": 134431,
      "ranks": [
       "Augmente de 3 % les dégâts infligés par vos faucons et familiers.",
       "Augmente de 6 % les dégâts infligés par vos faucons et familiers.",
@@ -129,6 +137,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 19572,
+     "definition": 134430,
      "ranks": [
       "Confère à votre sort Guérison du familier 15 % de chances de dissiper 1 effet de malédiction, de maladie, de magie ou de poison affectant votre familier à chaque fois qu’il le soigne, et réduit le coût en mana de 10 %.",
       "Confère à votre sort Guérison du familier 50 % de chances de dissiper 1 effet de malédiction, de maladie, de magie ou de poison affectant votre familier à chaque fois qu’il le soigne, et réduit le coût en mana de 20 %."
@@ -142,6 +151,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19598,
+     "definition": 134429,
      "ranks": [
       "Augmente de 2 % les chances de coup critique de vos faucons et familiers.",
       "Augmente de 4 % les chances de coup critique de vos faucons et familiers.",
@@ -158,6 +168,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 1293241,
+     "definition": 134428,
      "ranks": [
       "Ordonne à un faucon de réaliser un bombardement en piqué sur l’adversaire que vous ciblez. Il lui inflige [32 / Ferocité: 48 / Fureur libérée: 52 + (Puissance d'attaque à distance * (0.05))] points de dégâts physiques et continue son assaut pendant 18 sec. Seuls 2 faucons peuvent être actifs à la fois. Invoquer un faucon partage son temps de recharge avec Tir des arcanes."
      ]
@@ -170,6 +181,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 19578,
+     "definition": 134427,
      "ranks": [
       "Tant que votre familier est actif, vous et votre familier récupérez 1 % du total de vos points de vie toutes les 10 s.",
       "Tant que votre familier est actif, vous et votre familier récupérez 1 % du total de vos points de vie toutes les 5 s."
@@ -183,6 +195,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 19577,
+     "definition": 134426,
      "ranks": [
       "Vous ordonnez à votre familier d’étourdir la cible pendant 3 sec lors de sa prochaine attaque réussie, qui bénéficie également de chances de coup critique augmentées de 100 %. Génère un niveau élevé de menace."
      ],
@@ -196,6 +209,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 19590,
+     "definition": 134425,
      "ranks": [
       "Augmente de 10 % la régénération de focalisation de vos familiers et permet à 25 % de votre régénération de mana de se poursuivre pendant les incantations.",
       "Augmente de 20 % la régénération de focalisation de vos familiers et permet à 50 % de votre régénération de mana de se poursuivre pendant les incantations."
@@ -209,6 +223,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19621,
+     "definition": 134424,
      "ranks": [
       "Confère à votre familier 20% de chances de bénéficier d'un bonus de 30% à la vitesse d'attaque pendant 8 sec après qu'il a infligé un coup critique.",
       "Confère à votre familier 40% de chances de bénéficier d'un bonus de 30% à la vitesse d'attaque pendant 8 sec après qu'il a infligé un coup critique.",
@@ -226,6 +241,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 19574,
+     "definition": 134423,
      "ranks": [
       "Votre familier, fou de rage, inflige 50% de points de dégâts supplémentaires pendant 18 sec. Lorsqu’il est dans cet état, il n’éprouve ni pitié, ni remords, ni peur et ne peut plus être arrêté à moins d’être tué."
      ],
@@ -246,6 +262,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 19498,
+     "definition": 134478,
      "ranks": [
       "Augmente la portée de vos armes à distance de 2 mètres.",
       "Augmente la portée de vos armes à distance de 4 mètres.",
@@ -260,6 +277,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 19407,
+     "definition": 134477,
      "ranks": [
       "Confère à votre technique Trait de choc 4% de chances d'étourdir la cible pendant 3 sec.",
       "Confère à votre technique Trait de choc 8% de chances d'étourdir la cible pendant 3 sec.",
@@ -276,6 +294,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19426,
+     "definition": 134476,
      "ranks": [
       "Augmente de 1 % vos chances d’infliger un coup critique avec toutes vos attaques.",
       "Augmente de 2 % vos chances d’infliger un coup critique avec toutes vos attaques.",
@@ -292,6 +311,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 1310661,
+     "definition": 142622,
      "ranks": [
       "Augmente les dégâts de votre Morsure de serpent de 6 %, réduit le temps de recharge de votre Morsure de vipère de 2 s et prolonge la durée de votre Piqûre de scorpide de 15 s.",
       "Augmente les dégâts de votre Morsure de serpent de 13 %, réduit le temps de recharge de votre Morsure de vipère de 4 s et prolonge la durée de votre Piqûre de scorpide de 30 s.",
@@ -306,6 +326,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 19416,
+     "definition": 134474,
      "ranks": [
       "Réduit le coût en mana de vos Tirs, Piqûres et techniques de mêlée de 3 %.",
       "Réduit le coût en mana de vos Tirs, Piqûres et techniques de mêlée de 6 %.",
@@ -322,6 +343,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 1223984,
+     "definition": 134473,
      "ranks": [
       "Augmente votre puissance d’attaque d’un montant égal à 20 % de votre Intelligence.",
       "Augmente votre puissance d’attaque d’un montant égal à 40 % de votre Intelligence.",
@@ -338,6 +360,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 415405,
+     "definition": 134470,
      "ranks": [
       "Réduit de 1 min le temps de recharge de votre technique Tir rapide. De plus, lorsque vous éliminez un adversaire non négligeable ou qu’il meurt alors qu’il subit Morsure de serpent, vous obtenez l’effet Tueur rapide, qui augmente de 10 % les dégâts de votre prochaine technique de tir lancée dans les 20 sec.",
       "Réduit de 2 min le temps de recharge de votre technique Tir rapide. De plus, lorsque vous éliminez un adversaire non négligeable ou qu’il meurt alors qu’il subit Morsure de serpent, vous obtenez l’effet Tueur rapide, qui augmente de 20 % les dégâts de votre prochaine technique de tir lancée dans les 20 sec."
@@ -351,6 +374,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 19454,
+     "definition": 134471,
      "ranks": [
       "Réduit le temps de recharge de votre Tir des arcanes de 0.3 s. N’affecte pas le temps de recharge des techniques qui partagent un temps de recharge avec Tir des arcanes.",
       "Réduit le temps de recharge de votre Tir des arcanes de 0.6 s. N’affecte pas le temps de recharge des techniques qui partagent un temps de recharge avec Tir des arcanes.",
@@ -367,6 +391,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 415370,
+     "definition": 134472,
      "ranks": [
       "Vous infligez 20 % de dégâts supplémentaires avec toutes vos attaques tant que vous n’avez pas de familier actif."
      ]
@@ -379,6 +404,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1299346,
+     "definition": 134469,
      "ranks": [
       "Augmente de 20 la puissance d’attaque à distance des membres du groupe ou du raid à moins de 45 m."
      ]
@@ -391,6 +417,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19485,
+     "definition": 134467,
      "ranks": [
       "Augmente de 6 % le bonus de dégâts des coups critiques de toutes vos techniques à distance.",
       "Augmente de 12 % le bonus de dégâts des coups critiques de toutes vos techniques à distance.",
@@ -408,6 +435,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1223987,
+     "definition": 134464,
      "ranks": [
       "Quand vous infligez Morsure de serpent à une cible, vous bénéficiez de 25 % de votre régénération de mana normale lors des incantations pendant 15 sec. Ce taux passe à 50 % quand Tueur rapide est consommé.",
       "Quand vous infligez Morsure de serpent à une cible, vous bénéficiez de 50 % de votre régénération de mana normale lors des incantations pendant 15 sec. Ce taux passe à 100 % quand Tueur rapide est consommé."
@@ -422,6 +450,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 19461,
+     "definition": 134466,
      "ranks": [
       "Augmente de 5 % les dégâts infligés par vos techniques Flèches multiples, Visée et Salve.",
       "Augmente de 10 % les dégâts infligés par vos techniques Flèches multiples, Visée et Salve.",
@@ -436,6 +465,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 19503,
+     "definition": 134465,
      "ranks": [
       "Un tir à courte distance qui inflige 50% des points de dégâts de l'arme et désoriente la cible pendant 4 sec. Si la cible subit des dégâts, l'effet est annulé. Interrompt l'attaque lors de son utilisation."
      ]
@@ -448,6 +478,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19507,
+     "definition": 134463,
      "ranks": [
       "Augmente les points de dégâts que vous infligez avec les armes à distance de 1%.",
       "Augmente les points de dégâts que vous infligez avec les armes à distance de 2%.",
@@ -464,6 +495,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1310687,
+     "definition": 134462,
      "ranks": [
       "Un tir à longue portée qui inflige les dégâts de l’arme à distance plus 320 et augmente de 10 m la portée de vos 3 prochains tirs pendant 10 sec."
      ],
@@ -484,6 +516,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 24293,
+     "definition": 134461,
      "ranks": [
       "Lorsque vous remontez la piste de bêtes, de démons, de draconiens, d’élémentaires, de géants, d’humanoïdes ou de morts-vivants, tous les dégâts que vous infligez au type de créature pisté augmentent de 1 %.",
       "Lorsque vous remontez la piste de bêtes, de démons, de draconiens, d’élémentaires, de géants, d’humanoïdes ou de morts-vivants, tous les dégâts que vous infligez au type de créature pisté augmentent de 2 %.",
@@ -500,6 +533,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19295,
+     "definition": 134460,
      "ranks": [
       "Augmente vos chances de Parer de 1%.",
       "Augmente vos chances de Parer de 2%.",
@@ -516,6 +550,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 19184,
+     "definition": 134459,
      "ranks": [
       "Lorsque vos pièges se déclenchent, toutes les cibles affectées subissent Pris au piège et ne peuvent plus se déplacer pendant 1 s.",
       "Lorsque vos pièges se déclenchent, toutes les cibles affectées subissent Pris au piège et ne peuvent plus se déplacer pendant 2 s.",
@@ -532,6 +567,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 19159,
+     "definition": 134458,
      "ranks": [
       "Augmente de 2 % les chances de coup critique de toutes vos techniques de mêlée.",
       "Augmente de 4 % les chances de coup critique de toutes vos techniques de mêlée."
@@ -545,6 +581,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19255,
+     "definition": 134457,
      "ranks": [
       "Augmente votre total de points de vie de 2 %.",
       "Augmente votre total de points de vie de 4 %.",
@@ -561,6 +598,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 19228,
+     "definition": 134455,
      "ranks": [
       "Confère à votre technique Coupure d’ailes 7 % de chances d’immobiliser la cible pendant 5 sec.",
       "Confère à votre technique Coupure d’ailes 13 % de chances d’immobiliser la cible pendant 5 sec.",
@@ -575,6 +613,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 19239,
+     "definition": 134456,
      "ranks": [
       "Augmente la durée des effets de Piège givrant et Piège de givre de 15% et les dégâts infligés par les effets de Piège d'Immolation et Piège explosif de 15%.",
       "Augmente la durée des effets de Piège givrant et Piège de givre de 30% et les dégâts infligés par les effets de Piège d'Immolation et Piège explosif de 30%."
@@ -588,6 +627,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 19290,
+     "definition": 134452,
      "ranks": [
       "Augmente vos chances de toucher de 1 % et réduit la durée des effets ralentissant vos déplacements de 10 %.",
       "Augmente vos chances de toucher de 2 % et réduit la durée des effets ralentissant vos déplacements de 20 %.",
@@ -602,6 +642,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 19263,
+     "definition": 134451,
      "ranks": [
       "Une fois activé, augmente vos chances d'Esquiver et de Parer de 25% pendant 10 sec."
      ]
@@ -614,6 +655,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 19376,
+     "definition": 134453,
      "ranks": [
       "Augmente de 5 % vos chances de toucher avec vos techniques Piège et Feindre la mort.",
       "Augmente de 10 % vos chances de toucher avec vos techniques Piège et Feindre la mort."
@@ -627,6 +669,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 1310627,
+     "definition": 142607,
      "ranks": [
       "Augmente de 6 % les dégâts des coups critiques de vos techniques de mêlée et de 10 % les dégâts de votre arme en main gauche.",
       "Augmente de 12 % les dégâts des coups critiques de vos techniques de mêlée et de 20 % les dégâts de votre arme en main gauche.",
@@ -643,6 +686,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 19306,
+     "definition": 134454,
      "ranks": [
       "Disponible après avoir paré une attaque de l’adversaire, cette technique inflige 50 % des dégâts de l’arme plus 26, et immobilise la cible pendant 5 sec. La contre-attaque ne peut être bloquée, esquivée ou parée."
      ],
@@ -656,6 +700,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 440529,
+     "definition": 134448,
      "ranks": [
       "Réduit de 30 % le coût en mana de vos pièges et techniques en mêlée. De plus, vos coups critiques avec vos techniques à distance et en mêlée ont 50 % de chances de permettre à 50 % de votre régénération de mana de se poursuivre lors des incantations pendant 30 sec.",
       "Réduit de 60 % le coût en mana de vos pièges et techniques en mêlée. De plus, vos coups critiques avec vos techniques à distance et en mêlée ont 100 % de chances de permettre à 50 % de votre régénération de mana de se poursuivre lors des incantations pendant 30 sec."
@@ -669,6 +714,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 1310532,
+     "definition": 134450,
      "ranks": [
       "Vos attaques en mêlée et à distance contre des adversaires affectés par Marque du chasseur ont 5 % de chances de permettre l’activation de Morsure de mangouste. Dure 10 sec.",
       "Vos attaques en mêlée et à distance contre des adversaires affectés par Marque du chasseur ont 10 % de chances de permettre l’activation de Morsure de mangouste. Dure 10 sec."
@@ -682,6 +728,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1310496,
+     "definition": 142606,
      "ranks": [
       "Réduit de 20 % le temps de recharge de vos techniques Piège et Dissuasion.",
       "Réduit de 40 % le temps de recharge de vos techniques Piège et Dissuasion."
@@ -695,6 +742,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 1317257,
+     "definition": 134446,
      "ranks": [
       "Un coup puissant qui inflige 100 % des dégâts de l’arme de mêlée et augmente la vitesse de déplacement de 30 % pendant 3 sec."
      ]
@@ -707,6 +755,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 19168,
+     "definition": 142605,
      "ranks": [
       "Augmente votre Agilité de 3%.",
       "Augmente votre Agilité de 6%.",
@@ -723,6 +772,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1310533,
+     "definition": 134449,
      "ranks": [
       "Votre Morsure de mangouste fait également saigner la cible, ce qui lui inflige 40 % des dégâts de la morsure en 21 sec."
      ],

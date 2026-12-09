@@ -1,7 +1,7 @@
 {
  "classId": "pretre",
  "source": "wowhead.com/forever/talent-calc",
- "importedAt": "2026-12-08",
+ "importedAt": "2026-12-09",
  "trees": [
   {
    "id": "201",
@@ -16,6 +16,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 1309969,
+     "definition": 142599,
      "ranks": [
       "Vos sorts Châtiment et Pénitence infligent 2 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
       "Vos sorts Châtiment et Pénitence infligent 4 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
@@ -32,6 +33,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 14524,
+     "definition": 135380,
      "ranks": [
       "Augmente les dégâts que vous infligez avec les baguettes de 13%.",
       "Augmente les dégâts que vous infligez avec les baguettes de 25%."
@@ -45,6 +47,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 1225132,
+     "definition": 135379,
      "ranks": [
       "Augmente de 1 % les dégâts et les soins de vos sorts instantanés.",
       "Augmente de 2 % les dégâts et les soins de vos sorts instantanés.",
@@ -61,6 +64,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 14523,
+     "definition": 135378,
      "ranks": [
       "Réduit le niveau de menace généré par vos sorts de 10 % et réduit la durée des effets d’étourdissement, de peur et de silence qui vous sont infligés de 5 %.",
       "Réduit le niveau de menace généré par vos sorts de 20 % et réduit la durée des effets d’étourdissement, de peur et de silence qui vous sont infligés de 10 %.",
@@ -75,6 +79,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 1309957,
+     "definition": 142598,
      "ranks": [
       "Améliore de 6 % vos chances de toucher avec les sorts du sacré.",
       "Améliore de 12 % vos chances de toucher avec les sorts du sacré.",
@@ -89,6 +94,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 18551,
+     "definition": 135367,
      "ranks": [
       "Augmente votre total d’intelligence de 2 %.",
       "Augmente votre total d’intelligence de 4 %.",
@@ -105,6 +111,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 14531,
+     "definition": 135375,
      "ranks": [
       "Vous confère 50 % de chances de bénéficier d’Incantation focalisée pendant 6 sec après avoir été victime d’un coup critique en mêlée ou à distance. Cet effet vous évite, lors de l’incantation d’un sort, de vous faire interrompre lorsque vous subissez des dégâts. Il augmente aussi votre résistance aux effets d’interruption de 20 %.",
       "Vous confère 100 % de chances de bénéficier d’Incantation focalisée pendant 6 sec après avoir été victime d’un coup critique en mêlée ou à distance. Cet effet vous évite, lors de l’incantation d’un sort, de vous faire interrompre lorsque vous subissez des dégâts. Il augmente aussi votre résistance aux effets d’interruption de 20 %."
@@ -118,6 +125,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 14520,
+     "definition": 135372,
      "ranks": [
       "Réduit de 3 % le coût en mana de Châtiment, Flammes sacrées et des sorts instantanés.",
       "Réduit de 7 % le coût en mana de Châtiment, Flammes sacrées et des sorts instantanés.",
@@ -132,6 +140,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 14751,
+     "definition": 135374,
      "ranks": [
       "Lorsqu’elle est activée, cette technique réduit de 100 % le coût en mana de votre prochain sort et augmente ses chances d’infliger un effet critique de 25 % s’il s’agit d’un sort non périodique pouvant produire un effet critique."
      ]
@@ -144,6 +153,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 14748,
+     "definition": 135376,
      "ranks": [
       "Augmente les dégâts absorbés par votre Mot de pouvoir : Bouclier de 7%.",
       "Augmente les dégâts absorbés par votre Mot de pouvoir : Bouclier de 14%.",
@@ -158,6 +168,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 14521,
+     "definition": 135373,
      "ranks": [
       "Vous confère 17% de votre vitesse de récupération du mana normale pendant l'incantation.",
       "Vous confère 33% de votre vitesse de récupération du mana normale pendant l'incantation.",
@@ -172,6 +183,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 14747,
+     "definition": 135371,
      "ranks": [
       "Augmente le bonus d’armure que confère votre sort Feu intérieur de 15 %, et son nombre de charges de 4.",
       "Augmente le bonus d’armure que confère votre sort Feu intérieur de 30 %, et son nombre de charges de 8.",
@@ -186,6 +198,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 14750,
+     "definition": 135368,
      "ranks": [
       "Réduit le temps d’incantation de votre sort Brûlure de mana de 0.5 s.",
       "Réduit le temps d’incantation de votre sort Brûlure de mana de 1.0 s."
@@ -199,6 +212,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 402000,
+     "definition": 135369,
      "ranks": [
       "Réduit le temps de recharge de votre sort Mot de pouvoir : Bouclier de 4 s et réduit son coût en mana de 15 %."
      ],
@@ -212,6 +226,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 402174,
+     "definition": 135364,
      "ranks": [
       "Lance une salve de lumière sacrée sur la cible et inflige 45 points de dégâts du sacré à un personnage adverse ou rend 134 points de vie à un personnage allié instantanément et toutes les 1 s pendant 2 sec."
      ]
@@ -224,6 +239,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 425280,
+     "definition": 135365,
      "ranks": [
       "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 2 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 1 s.",
       "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 4 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 2 s.",
@@ -241,6 +257,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 431622,
+     "definition": 135370,
      "ranks": [
       "Vos soins critiques non périodiques créent un bouclier protecteur sur la cible qui absorbe un montant de dégâts égal à 5 % des points de vie rendus. Le bouclier absorbe jusqu’à (20 * 60) points de dégâts et dure 12 sec.",
       "Vos soins critiques non périodiques créent un bouclier protecteur sur la cible qui absorbe un montant de dégâts égal à 10 % des points de vie rendus. Le bouclier absorbe jusqu’à (20 * 60) points de dégâts et dure 12 sec.",
@@ -255,6 +272,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 10060,
+     "definition": 135366,
      "ranks": [
       "Imprègne la cible de puissance, ce qui augmente de 20 % les dégâts et les soins qu’elle produit avec des sorts pendant 15 sec."
      ],
@@ -275,6 +293,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 14913,
+     "definition": 135397,
      "ranks": [
       "Confère à vos sorts 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
       "Confère à vos sorts 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
@@ -289,6 +308,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 14908,
+     "definition": 135396,
      "ranks": [
       "Augmente de 5% le nombre de points de vie soignés par votre sort Rénovation.",
       "Augmente de 10% le nombre de points de vie soignés par votre sort Rénovation.",
@@ -303,6 +323,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 14889,
+     "definition": 142601,
      "ranks": [
       "Augmente de 1 % les chances d’effet critique de vos sorts du sacré.",
       "Augmente de 2 % les chances d’effet critique de vos sorts du sacré.",
@@ -319,6 +340,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 27900,
+     "definition": 135394,
      "ranks": [
       "Réduit tous les dégâts des sorts subis de 2%.",
       "Réduit tous les dégâts des sorts subis de 4%.",
@@ -335,6 +357,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 18530,
+     "definition": 135393,
      "ranks": [
       "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.1 s.",
       "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.2 s.",
@@ -351,6 +374,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 15237,
+     "definition": 135392,
      "ranks": [
       "Provoque une explosion de lumière sacrée autour du lanceur ou de la lanceuse. Elle inflige 26 à 30 points de dégâts du sacré à toutes les cibles ennemies dans une zone de 10 m et rend 50 à 57 points de vie aux membres du groupe dans une zone de 10 m. Ces effets ne modifient pas le niveau de menace."
      ]
@@ -363,6 +387,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 27811,
+     "definition": 135391,
      "ranks": [
       "Lorsque vous subissez un coup critique en mêlée ou à distance, ou qu’une seule attaque vous fait perdre 30 % de votre maximum de points de vie, vous récupérez 8 % des points de dégâts subis en 6 sec. Lorsque cet effet est renouvelé, les soins restants sont conservés.",
       "Lorsque vous subissez un coup critique en mêlée ou à distance, ou qu’une seule attaque vous fait perdre 30 % de votre maximum de points de vie, vous récupérez 17 % des points de dégâts subis en 6 sec. Lorsque cet effet est renouvelé, les soins restants sont conservés.",
@@ -377,6 +402,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 14892,
+     "definition": 135390,
      "ranks": [
       "Vos soins critiques non périodiques augmentent l’armure de votre cible de 8 % pendant 15 sec.",
       "Vos soins critiques non périodiques augmentent l’armure de votre cible de 17 % pendant 15 sec.",
@@ -391,6 +417,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 27789,
+     "definition": 135389,
      "ranks": [
       "Augmente de 10% la portée de vos sorts Châtiment et Flammes sacrées et le rayon d'effet de vos sorts Prière de soins et Nova sacrée.",
       "Augmente de 20% la portée de vos sorts Châtiment et Flammes sacrées et le rayon d'effet de vos sorts Prière de soins et Nova sacrée."
@@ -404,6 +431,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 14912,
+     "definition": 135388,
      "ranks": [
       "Réduit de 5 % le coût en mana de vos sorts Soins inférieurs, Soins, Soins supérieurs, Pénitence et Prière de guérison.",
       "Réduit de 10 % le coût en mana de vos sorts Soins inférieurs, Soins, Soins supérieurs, Pénitence et Prière de guérison.",
@@ -418,6 +446,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 14909,
+     "definition": 135387,
      "ranks": [
       "Augmente les dégâts du sacré que vous infligez de 2 %, et chaque fois que votre sort Flammes sacrées inflige des dégâts périodiques, vous avez 5 % de chances que votre prochaine utilisation de Nova sacrée ne coûte pas de mana.",
       "Augmente les dégâts du sacré que vous infligez de 5 %, et chaque fois que votre sort Flammes sacrées inflige des dégâts périodiques, vous avez 10 % de chances que votre prochaine utilisation de Nova sacrée ne coûte pas de mana."
@@ -432,6 +461,7 @@
      "col": 3,
      "maxRank": 1,
      "spell": 1328569,
+     "definition": 135386,
      "ranks": [
       "Chaque fois que vous soignez une cible autre que vous-même à l’aide de Soins rapides, vous récupérez un montant de points de vie égal à 50 % des soins octroyés. Ces soins ne génèrent pas de menace."
      ]
@@ -444,6 +474,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1317006,
+     "definition": 135385,
      "ranks": [
       "Lorsque vous lancez un sort de soins, vous récupérez un montant de mana égal à 5 % du coût de base du sort si vos soins précédents proviennent d’un sort différent.",
       "Lorsque vous lancez un sort de soins, vous récupérez un montant de mana égal à 10 % du coût de base du sort si vos soins précédents proviennent d’un sort différent."
@@ -457,6 +488,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 20711,
+     "definition": 135384,
      "ranks": [
       "Au moment de sa mort, le prêtre devient l'Esprit de rédemption pendant 15 sec. L'Esprit de rédemption ne peut pas se déplacer ou attaquer, ni être attaqué ou ciblé par aucun sort ou effet. Tant qu'il est sous cette forme, le prêtre peut lancer tout sort de soins sans le moindre coût. A la fin de l'effet, le prêtre meurt."
      ]
@@ -469,6 +501,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 14901,
+     "definition": 135383,
      "ranks": [
       "Augmente les soins de vos sorts d’un montant au maximum égal à 5 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 1 % de votre total d’Esprit.",
       "Augmente les soins de vos sorts d’un montant au maximum égal à 10 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 3 % de votre total d’Esprit.",
@@ -485,6 +518,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 14898,
+     "definition": 135382,
      "ranks": [
       "Augmente de 3 % le montant de points de vie rendus par vos sorts.",
       "Augmente de 7 % le montant de points de vie rendus par vos sorts.",
@@ -499,6 +533,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 401859,
+     "definition": 135381,
      "ranks": [
       "Place sur la cible un sort qui lui rend [(172 + (Soins * 0.42899999)) * (1 * 1)] points de vie la prochaine fois qu’elle subit des dégâts ou reçoit des soins non périodiques. Chaque fois que les soins sont déclenchés, Prière de guérison passe à un autre membre du groupe ou raid à moins de 20 m. Change de cible 5 fois au maximum et dure 30 sec après chaque changement. Ce sort ne peut être placé que sur une cible à la fois."
      ],
@@ -519,6 +554,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 15260,
+     "definition": 142597,
      "ranks": [
       "Améliore de 1 % vos chances de toucher avec les sorts d’ombre.",
       "Améliore de 2 % vos chances de toucher avec les sorts d’ombre.",
@@ -535,6 +571,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 15326,
+     "definition": 135362,
      "ranks": [
       "Vos sorts de dégâts d’ombre ont 2 % de chances d’étourdir la cible pendant 3 sec.",
       "Vos sorts de dégâts d’ombre ont 4 % de chances d’étourdir la cible pendant 3 sec.",
@@ -551,6 +588,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 15270,
+     "definition": 135363,
      "ranks": [
       "Vous confère 20 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
       "Vous confère 40 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
@@ -567,6 +605,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 15273,
+     "definition": 135361,
      "ranks": [
       "Réduit le temps de recharge du sort Attaque mentale de 0.5 secondes.",
       "Réduit le temps de recharge du sort Attaque mentale de 1 secondes.",
@@ -583,6 +622,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 15275,
+     "definition": 135360,
      "ranks": [
       "Augmente la durée de votre sort Mot de l’ombre : Douleur de 3 s.",
       "Augmente la durée de votre sort Mot de l’ombre : Douleur de 6 s."
@@ -596,6 +636,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 17322,
+     "definition": 135359,
      "ranks": [
       "Augmente de 10% la portée de vos sorts offensifs d'Ombre.",
       "Augmente de 20% la portée de vos sorts offensifs d'Ombre."
@@ -609,6 +650,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 15392,
+     "definition": 135358,
      "ranks": [
       "Réduit le temps de recharge de votre sort Cri psychique de 2 sec.",
       "Réduit le temps de recharge de votre sort Cri psychique de 4 sec."
@@ -623,6 +665,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 15407,
+     "definition": 135356,
      "ranks": [
       "Attaque l’esprit de la cible avec l’énergie de l’ombre, ce qui lui inflige 63 points de dégâts d’ombre en 3 sec et réduit sa vitesse de déplacement de 50 %."
      ]
@@ -635,6 +678,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 1225139,
+     "definition": 135355,
      "ranks": [
       "Chaque fois que Fouet mental inflige des dégâts, ceux-ci sont augmentés de 10 % par rapport à la fois précédente.",
       "Chaque fois que Fouet mental inflige des dégâts, ceux-ci sont augmentés de 20 % par rapport à la fois précédente."
@@ -649,6 +693,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 1326159,
+     "definition": 135353,
      "ranks": [
       "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 3 % pendant 10 sec.",
       "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 6 % pendant 10 sec.",
@@ -665,6 +710,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 15286,
+     "definition": 135350,
      "ranks": [
       "Libère sur votre cible de l’énergie de l’ombre, grâce à laquelle tous les membres de votre groupe reçoivent un montant de points de vie égal à 10 % des dégâts d’ombre que vous infligez avec des sorts d’ombre pendant 30 sec. Les soins que vous recevez grâce à cet effet sont augmentés de 100 %."
      ]
@@ -677,6 +723,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 15257,
+     "definition": 135351,
      "ranks": [
       "Vos sorts d’ombre infligeant des dégâts ont 33 % de chances d’augmenter les dégâts d’ombre que vous infligez à la cible de 2 % pendant 15 sec. Cumulable jusqu’à 5 fois.",
       "Vos sorts d’ombre infligeant des dégâts ont 67 % de chances d’augmenter les dégâts d’ombre que vous infligez à la cible de 2 % pendant 15 sec. Cumulable jusqu’à 5 fois.",
@@ -691,6 +738,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 15487,
+     "definition": 135354,
      "ranks": [
       "Rend la cible silencieuse, ce qui l’empêche de lancer des sorts pendant 5 sec et interrompt ses incantations pendant 3 sec."
      ]
@@ -703,6 +751,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1309950,
+     "definition": 135349,
      "ranks": [
       "Réduit le coût en mana de votre Peste dévorante de 25 %.\n\nLes cibles qui meurent tant que Peste dévorante est active la transmettent à 2 adversaires à moins de 5 m pour la durée restante.",
       "Réduit le coût en mana de votre Peste dévorante de 50 %.\n\nLes cibles qui meurent tant que Peste dévorante est active la transmettent à 2 adversaires à moins de 10 m pour la durée restante."
@@ -716,6 +765,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1310076,
+     "definition": 142600,
      "ranks": [
       "Augmente de 15 % vos chances de coup critique avec Mot de l’ombre : Mort contre les cibles disposant de 20 % ou moins de leurs points de vie.",
       "Augmente de 30 % vos chances de coup critique avec Mot de l’ombre : Mort contre les cibles disposant de 20 % ou moins de leurs points de vie."
@@ -729,6 +779,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 15259,
+     "definition": 135348,
      "ranks": [
       "Augmente vos dégâts d’ombre de 2 %.",
       "Augmente vos dégâts d’ombre de 4 %.",
@@ -745,6 +796,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 15473,
+     "definition": 135347,
      "ranks": [
       "Permet d’adopter une forme d’ombre qui augmente de 10 % les dégâts d’ombre infligés, réduit le coût en mana des sorts d’ombre de 50 %, augmente le bonus aux dégâts des coups critiques de vos sorts d’ombre de 100 % et réduit les dégâts physiques que vous subissez de 15 %. Vous ne pouvez pas lancer de sorts de soins sous cette forme."
      ],

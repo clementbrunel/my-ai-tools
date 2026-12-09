@@ -1,7 +1,7 @@
 {
  "classId": "paladin",
  "source": "wowhead.com/forever/talent-calc",
- "importedAt": "2026-12-08",
+ "importedAt": "2026-12-09",
  "trees": [
   {
    "id": "382",
@@ -16,6 +16,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 20205,
+     "definition": 134830,
      "ranks": [
       "Confère à vos sorts Éclair lumineux, Lumière sacrée et Vigile de lumière 14 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
       "Confère à vos sorts Éclair lumineux, Lumière sacrée et Vigile de lumière 28 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
@@ -32,6 +33,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20262,
+     "definition": 145961,
      "ranks": [
       "Augmente votre Force de 2%.",
       "Augmente votre Force de 4%.",
@@ -48,6 +50,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 20237,
+     "definition": 134828,
      "ranks": [
       "Augmente de 4 % le nombre de points de vie rendus par vos sorts Lumière sacrée, Éclair lumineux et Horion sacré.",
       "Augmente de 8 % le nombre de points de vie rendus par vos sorts Lumière sacrée, Éclair lumineux et Horion sacré.",
@@ -62,6 +65,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 1310899,
+     "definition": 142623,
      "ranks": [
       "Vous confère 15 % de votre vitesse normale de récupération du mana pendant l’incantation.",
       "Vous confère 30 % de votre vitesse normale de récupération du mana pendant l’incantation."
@@ -75,6 +79,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20224,
+     "definition": 134829,
      "ranks": [
       "Augmente de 3 % les dégâts infligés par vos sceaux et jugements.",
       "Augmente de 6 % les dégâts infligés par vos sceaux et jugements.",
@@ -91,6 +96,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 429144,
+     "definition": 134822,
      "ranks": [
       "Réduit de 10 % le coût en mana de vos sorts Épuration et Purification, et de 17 % le temps de recharge de vos sorts Exorcisme et Colère divine.",
       "Réduit de 20 % le coût en mana de vos sorts Épuration et Purification, et de 33 % le temps de recharge de vos sorts Exorcisme et Colère divine."
@@ -104,6 +110,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 20216,
+     "definition": 134820,
      "ranks": [
       "Une fois activé, confère 100% de chances à votre prochain sort Eclair lumineux, Lumière sacrée ou Horion sacré d'avoir un effet critique."
      ]
@@ -116,6 +123,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 20210,
+     "definition": 134824,
      "ranks": [
       "Lorsque vous obtenez un effet critique avec Éclair lumineux, Lumière sacrée, Vigile de Lumière ou le sort de soins Horion sacré, vous avez 20 % de chances de recevoir un montant de mana égal à 50 % du coût de base du sort.",
       "Lorsque vous obtenez un effet critique avec Éclair lumineux, Lumière sacrée, Vigile de Lumière ou le sort de soins Horion sacré, vous avez 40 % de chances de recevoir un montant de mana égal à 50 % du coût de base du sort.",
@@ -133,6 +141,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1237268,
+     "definition": 135234,
      "ranks": [
       "Réduit de 20 % le coût en mana de vos sorts Consécration, Colère divine, Exorcisme et Marteau de courroux.",
       "Réduit de 40 % le coût en mana de vos sorts Consécration, Colère divine, Exorcisme et Marteau de courroux."
@@ -146,6 +155,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1310904,
+     "definition": 134819,
      "ranks": [
       "Améliore de 4 % vos chances de toucher avec les sorts du sacré et réduit de 10 % la durée des effets de silence qui vous sont infligés.",
       "Améliore de 8 % vos chances de toucher avec les sorts du sacré et réduit de 20 % la durée des effets de silence qui vous sont infligés."
@@ -159,6 +169,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 426065,
+     "definition": 142625,
      "ranks": [
       "Les coups critiques de Horion sacré et Éclair lumineux réduisent de 0.5 s le temps d’incantation de votre prochain sort Lumière sacrée lancé dans les 15 sec.",
       "Les coups critiques de Horion sacré et Éclair lumineux réduisent de 1.0 s le temps d’incantation de votre prochain sort Lumière sacrée lancé dans les 15 sec."
@@ -172,6 +183,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 1328548,
+     "definition": 134825,
      "ranks": [
       "Vous jurez de protéger une cible alliée pendant 5 min, ce qui augmente les soins qui lui sont procurés par votre sort Lumière sacrée de 0 points maximum, par votre sort Éclair lumineux de 0 points maximum et par votre sort Horion sacré de 0 points maximum. Un seul serment de lumière peut être prononcé par le paladin ou la paladine à la fois."
      ]
@@ -184,6 +196,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1310905,
+     "definition": 142624,
      "ranks": [
       "Augmente les dégâts de vos sorts du sacré de 5 % contre les 4 premiers adversaires qui entrent dans la zone d’effet de votre Consécration.",
       "Augmente les dégâts de vos sorts du sacré de 10 % contre les 4 premiers adversaires qui entrent dans la zone d’effet de votre Consécration."
@@ -197,6 +210,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1311606,
+     "definition": 134818,
      "ranks": [
       "L’énergie sacrée frappe la cible et inflige 129 à 139 points de dégâts du sacré à un adversaire, ou rend 110 à 118 points de vie à un personnage allié."
      ]
@@ -209,6 +223,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1328550,
+     "definition": 145962,
      "ranks": [
       "Augmente de 15 % les chances de coup critique de votre sort Horion sacré lorsqu’il est lancé sur des cibles alliées qui ne bénéficient pas de votre Serment de lumière.",
       "Augmente de 30 % les chances de coup critique de votre sort Horion sacré lorsqu’il est lancé sur des cibles alliées qui ne bénéficient pas de votre Serment de lumière."
@@ -223,6 +238,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 5923,
+     "definition": 134816,
      "ranks": [
       "Augmente de 10 % le bonus des soins critiques de vos sorts du sacré.",
       "Augmente de 20 % le bonus des soins critiques de vos sorts du sacré.",
@@ -239,6 +255,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1310911,
+     "definition": 134815,
      "ranks": [
       "Applique Vigile de Lumière à une cible alliée pendant 30 sec. Le prochain Horion sacré du lanceur ou de la lanceuse sur la cible ne déclenche pas de temps de recharge et soigne la cible et son groupe à hauteur de 326 à 344 points de vie. Une seule occurrence de Vigile de Lumière peut être active par paladin ou paladine et par groupe."
      ],
@@ -259,6 +276,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 20257,
+     "definition": 134827,
      "ranks": [
       "Augmente votre total d'Intelligence de 2%.",
       "Augmente votre total d'Intelligence de 4%.",
@@ -275,6 +293,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20127,
+     "definition": 135151,
      "ranks": [
       "Les attaques en mêlée qui vous infligent des dégâts ont 10 % de chances d’augmenter vos chances de blocage de 6 %. Dure 10 sec ou bloque 5 attaques.",
       "Les attaques en mêlée qui vous infligent des dégâts ont 10 % de chances d’augmenter vos chances de blocage de 12 %. Dure 10 sec ou bloque 5 attaques.",
@@ -291,6 +310,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 20189,
+     "definition": 135163,
      "ranks": [
       "Améliore vos chances de toucher de 1 %.",
       "Améliore vos chances de toucher de 2 %.",
@@ -305,6 +325,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 20174,
+     "definition": 135162,
      "ranks": [
       "Réduit de 1 min le temps de recharge de votre sort Bénédiction de protection et augmente la durée de votre sort Bénédiction de liberté de 3 s.",
       "Réduit de 2 min le temps de recharge de votre sort Bénédiction de protection et augmente la durée de votre sort Bénédiction de liberté de 6 s."
@@ -318,6 +339,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 1224697,
+     "definition": 135157,
      "ranks": [
       "Réduit le temps de recharge de vos techniques Bouclier divin, Protection divine et Rempart de templier de 30 s et réduit la durée de Longanimité de 5 s.",
       "Réduit le temps de recharge de vos techniques Bouclier divin, Protection divine et Rempart de templier de 60 s et réduit la durée de Longanimité de 10 s."
@@ -331,6 +353,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 1311015,
+     "definition": 135150,
      "ranks": [
       "Lorsqu’elle est active, cette technique vous confère un bouclier qui absorbe des dégâts équivalant à 100 % de votre maximum de points de vie pendant 8 sec. Applique Longanimité pendant 1 min. Elle ne peut pas être lancée tant que Longanimité est active."
      ]
@@ -343,6 +366,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 20487,
+     "definition": 135158,
      "ranks": [
       "Diminue le temps de recharge de votre sort Marteau de la justice de 5 sec.",
       "Diminue le temps de recharge de votre sort Marteau de la justice de 10 sec.",
@@ -357,6 +381,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 20150,
+     "definition": 142626,
      "ranks": [
       "Augmente le nombre de points de dégâts absorbés par votre bouclier de 15 %. De plus, vos blocages ont 50 % de chances de restaurer 4 % de votre maximum de mana. Ne peut se produire plus d’une fois toutes les 3 s.",
       "Augmente le nombre de points de dégâts absorbés par votre bouclier de 30 %. De plus, vos blocages ont 100 % de chances de restaurer 4 % de votre maximum de mana. Ne peut se produire plus d’une fois toutes les 3 s."
@@ -371,6 +396,7 @@
      "col": 3,
      "maxRank": 5,
      "spell": 20143,
+     "definition": 135155,
      "ranks": [
       "Augmente le score d'armure des objets de 2%.",
       "Augmente le score d'armure des objets de 4%.",
@@ -387,6 +413,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 1310994,
+     "definition": 142630,
      "ranks": [
       "Libère l’énergie d’un sort de sceau sur un personnage adverse. Ne consomme pas le sceau. Reportez-vous au sort de sceau concerné pour connaître l’effet du jugement. Ne partage pas de temps de recharge avec votre technique Jugement."
      ],
@@ -400,6 +427,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 20468,
+     "definition": 135159,
      "ranks": [
       "Tant que Fureur vertueuse est active, tous les dégâts subis sont réduits de 3 %.",
       "Tant que Fureur vertueuse est active, tous les dégâts subis sont réduits de 6 %.",
@@ -414,6 +442,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20096,
+     "definition": 135161,
      "ranks": [
       "Augmente votre défense de 4.",
       "Augmente votre défense de 8.",
@@ -430,6 +459,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1328546,
+     "definition": 135164,
      "ranks": [
       "Réduit de 10 % la durée des effets d’étourdissement et de charme qui vous sont infligés.",
       "Réduit de 20 % la durée des effets d’étourdissement et de charme qui vous sont infligés."
@@ -443,6 +473,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 20925,
+     "definition": 135153,
      "ranks": [
       "Augmente les chances de bloquer de 30 % pendant 10 sec et inflige 75 points de dégâts du sacré pour chaque attaque bloquée pendant que l’effet est actif. Les dégâts infligés par Bouclier sacré augmentent le niveau de menace de 20 %. Chaque blocage consomme une charge. 4 charges."
      ]
@@ -455,6 +486,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20177,
+     "definition": 135152,
      "ranks": [
       "Vous confère 8 % de chances après un blocage et 20 % de chance lorsque vous êtes victime d’un coup critique non périodique de bénéficier d’une attaque supplémentaire. Vous pouvez engranger jusqu’à 4 attaques supplémentaires de cette manière. Le bonus donnant suite à un blocage ne peut pas être conféré plus d’une fois toutes les 1.5 s.",
       "Vous confère 16 % de chances après un blocage et 40 % de chance lorsque vous êtes victime d’un coup critique non périodique de bénéficier d’une attaque supplémentaire. Vous pouvez engranger jusqu’à 4 attaques supplémentaires de cette manière. Le bonus donnant suite à un blocage ne peut pas être conféré plus d’une fois toutes les 1.5 s.",
@@ -471,6 +503,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 1311034,
+     "definition": 142631,
      "ranks": [
       "Augmente le niveau de menace généré par votre technique Frappe sacrée de 10 %. Tant que Fureur vertueuse est active, Frappe sacrée réduit également les dégâts que vous subissez de 2 % pendant 6 sec.",
       "Augmente le niveau de menace généré par votre technique Frappe sacrée de 20 %. Tant que Fureur vertueuse est active, Frappe sacrée réduit également les dégâts que vous subissez de 4 % pendant 6 sec.",
@@ -485,6 +518,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1328544,
+     "definition": 142627,
      "ranks": [
       "Réduit de 4 s le temps de recharge de votre technique Frappe sacrée. Frappe sacrée touche désormais avec votre bouclier, ce qui vous permet de bloquer les sorts pendant 6 sec et de déclencher vos talents Bouclier sacré et Spécialisation Bouclier actifs sans consommer leurs charges ni déclencher leurs temps de recharge."
      ],
@@ -505,6 +539,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 20060,
+     "definition": 135237,
      "ranks": [
       "Augmente vos chances de Parer de 1%.",
       "Augmente vos chances de Parer de 2%.",
@@ -521,6 +556,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 20101,
+     "definition": 135236,
      "ranks": [
       "Réduit le coût en mana de tous les sorts et techniques instantanés de 2 %.",
       "Réduit le coût en mana de tous les sorts et techniques instantanés de 4 %.",
@@ -537,6 +573,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 25956,
+     "definition": 135235,
      "ranks": [
       "Réduit le temps de recharge de votre technique Jugement de 1 s.",
       "Réduit le temps de recharge de votre technique Jugement de 2 s."
@@ -550,6 +587,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 20117,
+     "definition": 135233,
      "ranks": [
       "Améliore vos chances de coup critique des sorts et attaques de 2 %.",
       "Améliore vos chances de coup critique des sorts et attaques de 4 %.",
@@ -564,6 +602,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 1311074,
+     "definition": 135231,
      "ranks": [
       "Confère à votre technique Jugement 33 % de chances de récupérer 20 % du coût en mana du sceau jugé.",
       "Confère à votre technique Jugement 66 % de chances de récupérer 40 % du coût en mana du sceau jugé.",
@@ -578,6 +617,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 9452,
+     "definition": 135232,
      "ranks": [
       "Confère à vos attaques en mêlée qui infligent des dégâts une chance de réduire la puissance d’attaque de la cible de (1 /- 3 * 6) pendant 30 sec.",
       "Confère à vos attaques en mêlée qui infligent des dégâts une chance de réduire la puissance d’attaque de la cible de (2 /- 3 * 6) pendant 30 sec.",
@@ -592,6 +632,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 9453,
+     "definition": 134826,
      "ranks": [
       "Réduit de 15 % la durée de tous les effets de peur et de désorientation.",
       "Réduit de 30 % la durée de tous les effets de peur et de désorientation."
@@ -605,6 +646,7 @@
      "col": 2,
      "maxRank": 1,
      "spell": 20375,
+     "definition": 135226,
      "ranks": [
       "Confère au personnage paladin une chance d’infliger des dégâts du sacré supplémentaires d’un montant égal à 70 % des dégâts normaux de l’arme. Le personnage paladin ne peut avoir qu’un seul sceau actif à la fois. Dure 30 sec.\n\nLibérez l’énergie de ce sceau pour juger un personnage adverse, lui infligeant instantanément 69 à 73 points de dégâts du sacré ou 138 à 146 points de dégâts du sacré si la cible est étourdie ou stupéfiée."
      ]
@@ -617,6 +659,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 26022,
+     "definition": 135229,
      "ranks": [
       "Augmente votre vitesse de déplacement et la vitesse de déplacement de votre monture de 8 %. Ne se cumule pas avec les autres effets qui augmentent la vitesse de déplacement.",
       "Augmente votre vitesse de déplacement et la vitesse de déplacement de votre monture de 15 %. Ne se cumule pas avec les autres effets qui augmentent la vitesse de déplacement."
@@ -630,6 +673,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 9799,
+     "definition": 135228,
      "ranks": [
       "Tous les coups critiques contre vous infligent également 5 % des dégâts que vous subissez au personnage attaquant. Les points de dégâts causés par Œil pour oeil ne peuvent excéder 50 % du total des points de vie du personnage paladin.",
       "Tous les coups critiques contre vous infligent également 10 % des dégâts que vous subissez au personnage attaquant. Les points de dégâts causés par Œil pour oeil ne peuvent excéder 50 % du total des points de vie du personnage paladin."
@@ -643,6 +687,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1311087,
+     "definition": 135230,
      "ranks": [
       "Augmente les dégâts infligés par votre technique Frappe sacrée de 20 % et réinitialise tous les effets de Jugement qui affectent la cible."
      ]
@@ -655,6 +700,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 20111,
+     "definition": 135227,
      "ranks": [
       "Augmente vos dégâts physiques et du sacré de 2 % et réduit le niveau de menace que vous générez de 7 % quand une arme de mêlée à deux mains est équipée.",
       "Augmente vos dégâts physiques et du sacré de 4 % et réduit le niveau de menace que vous générez de 14 % quand une arme de mêlée à deux mains est équipée.",
@@ -669,6 +715,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1328370,
+     "definition": 145960,
      "ranks": [
       "Réduit le temps d’incantation de votre sort Renvoi des morts-vivants de 0.5 s et son temps de recharge de 5 s tout en lui permettant d’affecter les démons.",
       "Réduit le temps d’incantation de votre sort Renvoi des morts-vivants de 1.0 s et son temps de recharge de 10 s tout en lui permettant d’affecter les démons."
@@ -682,6 +729,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 20066,
+     "definition": 135224,
      "ranks": [
       "Plonge la cible adverse dans une transe méditative qui la stupéfie pendant 6 sec au maximum. Si la cible subit des dégâts, elle se réveille. Ne fonctionne que sur les humanoïdes."
      ]
@@ -694,6 +742,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 20049,
+     "definition": 135223,
      "ranks": [
       "Augmente les dégâts physiques et du sacré que vous infligez de 1 % pendant 30 sec lorsque vous infligez un coup critique non périodique. Cumulable jusqu’à 5 fois.",
       "Augmente les dégâts physiques et du sacré que vous infligez de 2 % pendant 30 sec lorsque vous infligez un coup critique non périodique. Cumulable jusqu’à 5 fois.",
@@ -709,6 +758,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 1311084,
+     "definition": 142634,
      "ranks": [
       "Augmente les dégâts de vos sorts d’un montant pouvant atteindre 12 % de votre Intelligence et réduit le temps d’incantation de Marteau de courroux de 0.2 s.",
       "Augmente les dégâts de vos sorts d’un montant pouvant atteindre 24 % de votre Intelligence et réduit le temps d’incantation de Marteau de courroux de 0.4 s.",
@@ -725,6 +775,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1310735,
+     "definition": 135222,
      "ranks": [
       "Vos attaques en mêlée enregistrent une copie de votre sceau actif pendant 15 sec, cumulable jusqu’à 3 fois. Quand vous infligez une attaque avec un sceau différent, tous les cumuls sont consommés et chacun d’entre eux accorde au sceau enregistré ses chances normales d’activation."
      ],

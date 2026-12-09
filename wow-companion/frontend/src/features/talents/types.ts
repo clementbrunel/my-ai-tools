@@ -15,6 +15,8 @@ export interface Talent {
   requires?: string
   /** Id du sort de rang 1 (lien wowhead). */
   spell?: number
+  /** Id du talent dans l'armurerie Blizzard (pour importer le build d'un personnage). */
+  definition?: number
 }
 
 export interface TalentTree {

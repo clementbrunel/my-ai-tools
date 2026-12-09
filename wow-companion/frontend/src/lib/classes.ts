@@ -20,3 +20,10 @@ export const CLASSES: Record<ClassId, WowClass> = {
   chaman: { id: 'chaman', name: 'Chaman', color: '#3d8eff', icon: 'classicon_shaman' },
   paladin: { id: 'paladin', name: 'Paladin', color: '#F48CBA', icon: 'classicon_paladin' },
 }
+
+// slug de classe Blizzard (armurerie) → classe de l'app (couleurs, talents)
+export const CLASS_BY_SLUG: Record<string, ClassId> = {
+  warrior: 'guerrier', mage: 'mage', hunter: 'chasseur', warlock: 'demoniste', rogue: 'voleur',
+  priest: 'pretre', druid: 'druide', shaman: 'chaman', paladin: 'paladin',
+}
+export const classColor = (slug: string) => CLASSES[CLASS_BY_SLUG[slug]]?.color ?? 'var(--ink)'
