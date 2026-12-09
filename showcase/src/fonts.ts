@@ -10,3 +10,4 @@ import '@fontsource/jetbrains-mono/latin-700.css'
 import '@fontsource/bebas-neue/latin-400.css' // prono-core headline
 import '@fontsource/caveat/latin-600.css' // handwritten registry on the BienvenueBébé card
 import '@fontsource/caveat/latin-700.css'
+import '@fontsource/cinzel/latin-700.css' // Forever Companion headline and map

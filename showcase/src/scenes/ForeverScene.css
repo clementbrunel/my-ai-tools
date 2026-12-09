@@ -1,0 +1,7 @@
+/* Forever Companion headline tweaks: engraved title */
+[id=forever-companion] .appname { letter-spacing:.04em; text-transform:uppercase }
+[id=forever-companion] h2 { font-weight:700; line-height:1.15 }
+
+@media (max-width:820px) and (max-height:700px) {
+  [id=forever-companion] .lede { display:none }
+}
