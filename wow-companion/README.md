@@ -10,7 +10,7 @@ backend Spring Boot pour tout ce qui touche à Blizzard.
 |---|---|---|
 | — | **Tier list donjons** (DPS / tanks / soigneurs, fiche détaillée par spé) | ✅ reprise de l'artefact « Tier list donjons » |
 | 1 | **Calculateur de talents** des 9 classes, arbres WoW Forever en français, build partageable par lien | ✅ |
-| 2 | **Carte du monde** : zones colorées par niveau, clic + zoom sur les donjons | ⏳ |
+| 2 | **Carte du monde** : vraies cartes du jeu, pastilles de zones colorées par niveau, zoom zone → carte de la zone → carte du donjon, filtre « Mon niveau » | ✅ |
 | 3 | **Mes personnages** : stuff, talents, stats via le backend | ⏳ |
 | 4 | Recommandations d'objets et de quêtes | ⏳ |
 
@@ -43,7 +43,8 @@ https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf (slug `6322093b-66bf-4201-9d08
 Il est republié à chaque étape à partir de `npm run build:preview` (routage par hash, sans service
 worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : le build
 d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/icons/*.json`
-(`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`).
+(`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`) et copie les cartes dans
+`dist-preview/maps/` (`scripts/fetch-preview-maps.sh`, cache `.map-cache/`).
 
 ## Données
 
@@ -59,6 +60,12 @@ d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/ic
   ```
   Relancer après un patch qui touche aux talents : les builds partagés restent valides tant que la
   disposition des arbres ne change pas (un chiffre par talent, dans l'ordre ligne/colonne).
+- **Zones et instances** : `frontend/src/features/map/zones.json`, généré par
+  `NODE_USE_ENV_PROXY=1 node scripts/import-zones.mjs` (tooltips wowhead Forever en français : nom,
+  niveaux, territoire, zone parente ; corrections manuelles commentées dans le script).
+- **Cartes** : images du CDN wowhead (`wow.zamimg.com/images/wow/classicplus/maps/frfr/original/<id>.jpg`),
+  mises en cache hors-ligne. Kalimdor n'existe pas en version Forever : carte TBC Classic (même géographie).
+  Pastilles de zones placées à la main dans `features/map/layout.ts`. Images © Blizzard.
 - **Personnages** : l'armurerie officielle Forever existe
   (`worldofwarcraft.blizzard.com/…/forever/…/armory/character/prénom-nom`) et alimente les armureries
   tierces ; le backend l'interrogera côté serveur. OAuth Battle.net servira à lister ses propres persos.
