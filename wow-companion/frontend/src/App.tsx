@@ -36,12 +36,12 @@ export default function App() {
           </nav>
         )}
         <Routes>
-          <Route path="/" element={<Navigate to="/tierlist" replace />} />
+          <Route path="/" element={<Navigate to="/persos" replace />} />
           <Route path="/tierlist/*" element={<TierListPage />} />
           <Route path="/talents/*" element={<TalentsPage />} />
           <Route path="/carte" element={<MapPage />} />
           <Route path="/persos" element={<CharactersPage />} />
-          <Route path="*" element={<Navigate to="/tierlist" replace />} />
+          <Route path="*" element={<Navigate to="/persos" replace />} />
         </Routes>
       </main>
       <nav className="bottom-nav" aria-label="Sections">
