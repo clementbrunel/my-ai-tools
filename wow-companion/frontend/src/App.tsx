@@ -39,7 +39,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/persos" replace />} />
           <Route path="/tierlist/*" element={<TierListPage />} />
           <Route path="/talents/*" element={<TalentsPage />} />
-          <Route path="/carte" element={<MapPage />} />
+          <Route path="/carte/*" element={<MapPage />} />
           <Route path="/persos" element={<CharactersPage />} />
           <Route path="*" element={<Navigate to="/persos" replace />} />
         </Routes>

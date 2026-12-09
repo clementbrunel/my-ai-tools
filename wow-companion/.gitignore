@@ -1,3 +1,4 @@
 frontend/dist-preview/
 frontend/.icon-cache/
+frontend/.map-cache/
 backend/target/
