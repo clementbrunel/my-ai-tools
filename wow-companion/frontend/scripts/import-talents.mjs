@@ -47,6 +47,7 @@ for (const [classId, trees] of Object.entries(CLASSES)) {
           col: t.col,
           maxRank: t.ranks.length,
           spell: t.ranks[0],
+          definition: t.definition, // id du talent côté armurerie Blizzard
           ranks: Object.keys(t.descriptions).sort((a, b) => a - b).map((k) => clean(t.descriptions[k])),
           ...(t.requires.length ? { requires: String(t.requires[0].id) } : {}),
         })),

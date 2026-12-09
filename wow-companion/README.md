@@ -11,7 +11,7 @@ backend Spring Boot pour tout ce qui touche à Blizzard.
 | — | **Tier list donjons** (DPS / tanks / soigneurs, fiche détaillée par spé) | ✅ reprise de l'artefact « Tier list donjons » |
 | 1 | **Calculateur de talents** des 9 classes, arbres WoW Forever en français, build partageable par lien | ✅ |
 | 2 | **Carte du monde** : vraies cartes du jeu, pastilles de zones colorées par niveau, zoom zone → carte de la zone → carte du donjon, filtre « Mon niveau » | ✅ |
-| 3 | **Mes personnages** : stuff, talents, stats via le backend | ⏳ |
+| 3 | **Mes personnages** : recherche dans l'armurerie officielle, liste perso, fiche (équipement, talents → calculateur, caractéristiques, métiers) | 🟡 première version |
 | 4 | Recommandations d'objets et de quêtes | ⏳ |
 
 ## Structure
@@ -20,7 +20,7 @@ backend Spring Boot pour tout ce qui touche à Blizzard.
 wow-companion/
 ├── frontend/   React + Vite + TypeScript, PWA (vite-plugin-pwa)
 │   └── src/features/{tierlist,talents,map,characters}
-└── backend/    Spring Boot 3.5 / Java 21 — /api/status, config Battle.net
+└── backend/    Spring Boot 3.5 / Java 21 — /api/status, /api/characters (armurerie Forever)
 ```
 
 ## Lancer en local
@@ -44,7 +44,8 @@ Il est republié à chaque étape à partir de `npm run build:preview` (routage 
 worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : le build
 d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/icons/*.json`
 (`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`) et copie les cartes dans
-`dist-preview/maps/` (`scripts/fetch-preview-maps.sh`, cache `.map-cache/`).
+`dist-preview/maps/` (`scripts/fetch-preview-maps.sh`, cache `.map-cache/`). L'aperçu n'a pas de backend : l'onglet Persos y
+sert une fiche figée (`features/characters/preview-fixture.json`, images via `scripts/fetch-preview-persos.sh`).
 
 ## Données
 
@@ -66,8 +67,16 @@ d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/ic
 - **Cartes** : images du CDN wowhead (`wow.zamimg.com/images/wow/classicplus/maps/frfr/original/<id>.jpg`),
   mises en cache hors-ligne. Kalimdor n'existe pas en version Forever : carte TBC Classic (même géographie).
   Pastilles de zones placées à la main dans `features/map/layout.ts`. Images © Blizzard.
-- **Personnages** : l'armurerie officielle Forever existe
-  (`worldofwarcraft.blizzard.com/…/forever/…/armory/character/prénom-nom`) et alimente les armureries
-  tierces ; le backend l'interrogera côté serveur. OAuth Battle.net servira à lister ses propres persos.
+- **Personnages** : le backend lit l'armurerie officielle Forever
+  (`worldofwarcraft.blizzard.com/fr-fr/forever/eu/armory`) : la recherche (`?q=`) et chaque fiche
+  (`/character/prénom-nom`) embarquent leurs données en JSON dans la page, sans clé API.
+  - `GET /api/characters/search?q=hasto[&region=eu]` → liste de personnages
+  - `GET /api/characters/eu/hasto-forever` → fiche normalisée (équipement, talents, stats, métiers)
+  - cache mémoire de 10 min ; un personnage n'apparaît qu'à partir du niveau 10, après une déconnexion.
+
+  **Pourquoi un backend** : l'armurerie n'envoie pas d'en-têtes CORS, le navigateur ne peut donc pas la
+  lire directement. Tout le reste de l'app (talents, tier list, carte) fonctionne sans serveur.
+  Les talents renvoyés par l'armurerie ont pour id le champ `definition` des données wowhead, ce qui
+  permet d'ouvrir le build d'un personnage dans le calculateur.
 
 Noms et icônes : propriété de Blizzard Entertainment. Projet de fan, non affilié.
