@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -55,6 +56,10 @@ export default defineConfig({
       },
     }),
   ],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['src/setupTests.ts'],
+  },
   server: {
     // Le backend Spring Boot tourne sur 8080 en dev.
     proxy: { '/api': 'http://localhost:8080' },

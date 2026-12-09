@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { load, save } from '../../lib/storage'
 import data from './zones.json'
 import { CONTINENTS, LEVEL_BANDS, MAP_H, MAP_W, NO_MAP, levelColor, mapUrl, type ContinentId } from './layout'
+import { fits, levels, sortByLevel } from './levels'
 import './map.css'
 
 interface Zone { id: number; name: string; min: number | null; max: number | null; type?: string; territory?: string; continent: string }
@@ -13,12 +14,7 @@ const ZONES = data.zones as Zone[]
 const CITIES = data.cities as City[]
 const INSTANCES = data.instances as Instance[]
 
-type Range = { min: number | null; max: number | null }
-const levels = (o: Range) => (o.min == null ? '—' : o.min === o.max ? `${o.min}` : `${o.min}-${o.max}`)
-const fits = (o: Range, lvl: number | null) =>
-  lvl == null || o.min == null || (lvl >= o.min && lvl <= (o.max ?? o.min))
 const wowhead = (id: number) => `https://www.wowhead.com/forever/zone=${id}`
-const sortByLevel = (a: Range, b: Range) => (a.min ?? 0) - (b.min ?? 0) || (a.max ?? 0) - (b.max ?? 0)
 
 function LevelInput({ level, setLevel }: { level: number | null; setLevel: (v: number | null) => void }) {
   return (

@@ -44,13 +44,22 @@ public class ArmoryClient {
     /** Résultats de la recherche (nœud {@code model}). */
     public JsonNode search(String region, String query) {
         String url = "%s/fr-fr/forever/%s/armory?q=%s".formatted(BASE, region, URLEncoder.encode(query, StandardCharsets.UTF_8));
-        return extract(fetch(url), SEARCH_MODEL);
+        return parseSearch(fetch(url));
     }
 
     /** Fiche complète (nœud {@code characterProfileInitialState}), ou null si le personnage n'existe pas. */
     public JsonNode character(String region, String slug) {
         String url = "%s/fr-fr/forever/%s/armory/character/%s".formatted(BASE, region, slug);
-        String html = fetch(url);
+        return parseCharacter(fetch(url));
+    }
+
+    /** Extrait le JSON de la page de recherche. */
+    JsonNode parseSearch(String html) {
+        return extract(html, SEARCH_MODEL);
+    }
+
+    /** Extrait le JSON d'une fiche ; null si la page est absente. */
+    JsonNode parseCharacter(String html) {
         return html == null ? null : extract(html, PROFILE_STATE);
     }
 

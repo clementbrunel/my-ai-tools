@@ -10,7 +10,7 @@ let fixture: Promise<Fixture> | null = null
 const loadFixture = () => (fixture ??= import('./preview-fixture.json').then((m) => localizeUrls(m.default as unknown as Fixture)))
 
 /** Dans l'aperçu, les images Blizzard sont copiées dans ./persos/ (scripts/fetch-preview-persos.sh). */
-function localizeUrls<T>(data: T): T {
+export function localizeUrls<T>(data: T): T {
   return JSON.parse(JSON.stringify(data), (_k, v) =>
     typeof v === 'string' && v.startsWith('https://render.worldofwarcraft.com/')
       ? './persos/' + v.slice('https://render.worldofwarcraft.com/'.length).replaceAll('/', '_')

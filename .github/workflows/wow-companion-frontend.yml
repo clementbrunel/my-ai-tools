@@ -27,5 +27,6 @@ jobs:
           cache-dependency-path: wow-companion/frontend/package-lock.json
 
       - run: npm ci
-      # tsc (types) + vite build (PWA). Pas de lint ni de tests pour l'instant.
+      - run: npm test
+      # tsc (types) + vite build (PWA). Pas de lint pour l'instant.
       - run: npm run build
