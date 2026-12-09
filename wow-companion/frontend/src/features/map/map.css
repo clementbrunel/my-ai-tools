@@ -2,8 +2,8 @@
 .map-controls .tabs{margin:0;flex:1 1 auto}
 .map-controls .tab{background:none;border-left:0;border-right:0;border-top:0;cursor:pointer}
 .map-level{display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:500}
-.map-level input{width:72px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--stone);color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}
-.map-level input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.map-level select{min-width:84px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--stone);color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}
+.map-level select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .map-frame{position:relative;border:1px solid var(--line);border-radius:12px;background:radial-gradient(600px 400px at 50% 30%,#1f3340 0,#13202a 70%);overflow:hidden;box-shadow:0 20px 50px #0008}
 .map{display:block;width:100%;height:auto;touch-action:manipulation;background:#3a3226}
 .map-frame{aspect-ratio:auto}
@@ -45,3 +45,17 @@
 .map-none{padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 .zone-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:20px 0 10px}
 .zone-row h2{margin:0}
+/* Bureau : carte à hauteur d'écran + liste à côté */
+.zone-info p:first-child{margin-top:12px}
+@media(min-width:900px){
+  .map-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+  .map-col{position:sticky;top:16px;width:min-content}
+  .map-frame{width:fit-content}
+  .map{width:auto;height:calc(100vh - 320px);min-height:440px}
+  .list-col h2{margin-top:0}
+  .list-col .dungeon-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .zone-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:24px;align-items:start}
+  .zone-layout .map-img{position:sticky;top:16px}
+  .zone-info .zone-row{margin-top:0}
+  .zone-info .dungeon-list{grid-template-columns:1fr}
+}

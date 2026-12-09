@@ -24,9 +24,10 @@ function LevelInput({ level, setLevel }: { level: number | null; setLevel: (v: n
   return (
     <label className="map-level">
       Mon niveau
-      <input type="number" inputMode="numeric" min={1} max={60} value={level ?? ''} placeholder="—"
-        onChange={(e) => setLevel(e.target.value === '' ? null : Math.max(1, Math.min(60, Number(e.target.value))))} />
-      {level != null && <button className="chip" onClick={() => setLevel(null)} aria-label="Effacer le niveau">×</button>}
+      <select value={level ?? ''} onChange={(e) => setLevel(e.target.value === '' ? null : Number(e.target.value))}>
+        <option value="">Tous</option>
+        {Array.from({ length: 60 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
     </label>
   )
 }
@@ -106,6 +107,8 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
         <LevelInput level={level} setLevel={setLevel} />
       </div>
 
+      <div className="map-layout">
+      <div className="map-col">
       <div className="map-frame">
         <svg className="map" viewBox={view.join(' ')} role="img" aria-label={`Carte : ${cont.name}`}>
           <image href={cont.image} x={0} y={0} width={MAP_W} height={MAP_H} />
@@ -141,7 +144,9 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
         <span><i className="lg-pin dungeon" />Donjon</span>
         <span><i className="lg-pin raid" />Raid</span>
       </div>
+      </div>
 
+      <div className="list-col">
       <h2>Donjons et raids · {cont.name}</h2>
       <ul className="dungeon-list">
         {dungeons.map((i) => (
@@ -156,6 +161,8 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
       <p className="sub map-source">
         Cartes et niveaux WoW Forever : <a href="https://www.wowhead.com/forever" target="_blank" rel="noreferrer">wowhead</a> (import du {data.importedAt}). Cartes © Blizzard Entertainment.
       </p>
+      </div>
+      </div>
     </>
   )
 }
@@ -172,7 +179,9 @@ function ZoneView({ zone, level, setLevel }: { zone: Zone; level: number | null;
         <span className="dl-lv big" style={{ background: levelColor(zone.min) }}>{levels(zone)}</span>
         <div><h1>{zone.name}</h1><p className="sub">{zone.territory}{!fits(zone, level) && level != null ? ` · hors de ton niveau (${level})` : ''}</p></div>
       </div>
+      <div className="zone-layout">
       <GameMap id={zone.id} alt={`Carte : ${zone.name}`} />
+      <div className="zone-info">
       {cities.map((c) => <p key={c.id}>♜ Capitale : <b>{c.name}</b> ({c.territory})</p>)}
       <div className="zone-row">
         <h2>Donjons et raids</h2>
@@ -191,6 +200,8 @@ function ZoneView({ zone, level, setLevel }: { zone: Zone; level: number | null;
         </ul>
       ) : <p className="mute">Pas de donjon ni de raid dans cette zone.</p>}
       <p className="map-source"><a href={wowhead(zone.id)} target="_blank" rel="noreferrer">{zone.name} sur wowhead</a> (quêtes, PNJ, ressources)</p>
+      </div>
+      </div>
     </>
   )
 }
