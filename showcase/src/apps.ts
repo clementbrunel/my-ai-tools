@@ -116,7 +116,7 @@ export const apps: AppEntry[] = [
     tags: ['TypeScript', 'Node', 'CLI'],
     // code will be published in a dedicated public repo (issue #352): no link to the monorepo until then
     links: [],
-    progress: { label: { fr: 'Publication du code en cours', en: 'Publishing the source code' }, value: 0.6 },
+    progress: { label: { fr: 'Projet retardé', en: 'Project delayed' }, value: 0.6 },
   },
 ]
 
