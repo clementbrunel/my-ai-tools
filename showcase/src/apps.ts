@@ -80,6 +80,25 @@ export const apps: AppEntry[] = [
     links: [{ label: { fr: 'Télécharger pour Windows', en: 'Download for Windows' }, url: 'https://github.com/clementbrunel/my-ai-tools/releases?q=cbl-log&expanded=true' }],
   },
   {
+    id: 'forever-companion',
+    name: 'Forever Companion',
+    stage: 'forever',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 35%, #3b2a1a 0%, #1c140d 55%, #0b0806 100%)',
+      ink: '#f3e6c8', punch: '#e2b857', punchInk: '#1b1610', dark: true,
+      font: 'Cinzel,"Trajan Pro",Georgia,serif',
+    },
+    kind: { fr: 'PWA · compagnon de jeu', en: 'PWA · game companion' },
+    headline: { fr: ['Ton carnet d’aventurier,', 'toujours dans ta poche.'], en: ['Your adventurer’s journal,', 'always in your pocket.'] },
+    description: {
+      fr: 'Le compagnon de WoW Forever : tier list des spés en donjon, calculateur de talents, carte des zones et des donjons selon ton niveau, et la fiche de tes personnages tirée de l’armurerie officielle.',
+      en: 'The WoW Forever companion: dungeon tier list, talent calculator, zone and dungeon map for your level, and your characters’ sheets straight from the official armory.',
+    },
+    tags: ['React', 'PWA', 'Spring Boot'],
+    links: [],
+    progress: { label: { fr: 'Mise en ligne en préparation', en: 'Going live soon' }, value: 0.8 },
+  },
+  {
     id: 'ai-env-manager',
     name: 'ai-env-manager',
     stage: 'cli',
@@ -98,25 +117,6 @@ export const apps: AppEntry[] = [
     // code will be published in a dedicated public repo (issue #352): no link to the monorepo until then
     links: [],
     progress: { label: { fr: 'Publication du code en cours', en: 'Publishing the source code' }, value: 0.6 },
-  },
-  {
-    id: 'forever-companion',
-    name: 'Forever Companion',
-    stage: 'forever',
-    theme: {
-      bg: 'radial-gradient(ellipse at 70% 35%, #3b2a1a 0%, #1c140d 55%, #0b0806 100%)',
-      ink: '#f3e6c8', punch: '#e2b857', punchInk: '#1b1610', dark: true,
-      font: 'Cinzel,"Trajan Pro",Georgia,serif',
-    },
-    kind: { fr: 'PWA · compagnon de jeu', en: 'PWA · game companion' },
-    headline: { fr: ['Ton carnet d’aventurier,', 'toujours dans ta poche.'], en: ['Your adventurer’s journal,', 'always in your pocket.'] },
-    description: {
-      fr: 'Le compagnon de WoW Forever : tier list des spés en donjon, calculateur de talents, carte des zones et des donjons selon ton niveau, et la fiche de tes personnages tirée de l’armurerie officielle.',
-      en: 'The WoW Forever companion: dungeon tier list, talent calculator, zone and dungeon map for your level, and your characters’ sheets straight from the official armory.',
-    },
-    tags: ['React', 'PWA', 'Spring Boot'],
-    links: [],
-    progress: { label: { fr: 'Mise en ligne en préparation', en: 'Going live soon' }, value: 0.8 },
   },
 ]
 

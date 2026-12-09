@@ -5,7 +5,11 @@ Inspirée de polymorph.club. Servie par GitHub Pages sur https://clementbrunel.g
 
 ## Ajouter / modifier une app
 
-Éditer le tableau `apps` dans [`src/apps.ts`](./src/apps.ts) (textes FR/EN, tags, liens, barre de progression « en cours »). Chaque app a un thème de scène et, pour BienvenueBébé et prono-core,
+Éditer le tableau `apps` dans [`src/apps.ts`](./src/apps.ts) (textes FR/EN, tags, liens, barre de progression « en cours »).
+L'ordre du tableau est celui des scènes, des icônes de l'accueil et du dock. Le titre de la dernière page (« Cinq projets.
+Un développeur. ») suit automatiquement le nombre d'apps (`aboutTitle` dans `src/lib/ui.ts`).
+Sur l'accueil, chaque icône a un emplacement de largeur fixe : un nom long passe sur deux lignes (aux espaces, aux tirets,
+ou entre deux mots collés en camelCase grâce à une césure invisible, ex. « Bienvenue-Bébé » sur mobile). Chaque app a un thème de scène et, pour BienvenueBébé et prono-core,
 une affiche générée par IA (`scene`) ; cbl-log (fenêtre de log en direct), ai-env-manager (terminal) et Forever Companion (carte de niveau en parchemin) gardent une illustration dessinée.
 Pour changer une affiche : déposer l'image dans `public/scenes/`, renseigner `scene` (et `sceneRatio` si du texte est posé dessus) dans `src/apps.ts`.
 
