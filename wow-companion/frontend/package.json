@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "build:preview": "tsc && VITE_PREVIEW=1 vite build && scripts/fetch-preview-icons.sh && scripts/fetch-preview-maps.sh"
+    "build:preview": "tsc && VITE_PREVIEW=1 vite build && scripts/fetch-preview-icons.sh && scripts/fetch-preview-maps.sh && scripts/fetch-preview-persos.sh"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",

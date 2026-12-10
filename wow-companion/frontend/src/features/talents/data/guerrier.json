@@ -1,7 +1,7 @@
 {
  "classId": "guerrier",
  "source": "wowhead.com/forever/talent-calc",
- "importedAt": "2026-12-08",
+ "importedAt": "2026-12-09",
  "trees": [
   {
    "id": "161",
@@ -16,6 +16,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 12282,
+     "definition": 135489,
      "ranks": [
       "Réduit le coût de votre technique Frappe héroïque de 1 point de rage.",
       "Réduit le coût de votre technique Frappe héroïque de 2 points de rage.",
@@ -30,6 +31,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 16462,
+     "definition": 135488,
      "ranks": [
       "Augmente de 1% vos chances de Parer.",
       "Augmente de 2% vos chances de Parer.",
@@ -46,6 +48,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12286,
+     "definition": 135487,
      "ranks": [
       "Augmente de 12 % les dégâts de saignement infligés par votre technique Pourfendre.",
       "Augmente de 23 % les dégâts de saignement infligés par votre technique Pourfendre.",
@@ -60,6 +63,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 12285,
+     "definition": 135486,
      "ranks": [
       "Augmente de 3 points la rage générée par votre technique Charge.",
       "Augmente de 6 points la rage générée par votre technique Charge."
@@ -73,6 +77,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 12295,
+     "definition": 135485,
      "ranks": [
       "Votre Maîtrise tactique vous permet de conserver jusqu’à 5 points de rage supplémentaires lorsque vous changez de posture.",
       "Votre Maîtrise tactique vous permet de conserver jusqu’à 10 points de rage supplémentaires lorsque vous changez de posture.",
@@ -87,6 +92,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 12290,
+     "definition": 135483,
      "ranks": [
       "Augmente de 25% vos chances d'infliger un coup critique avec la technique Fulgurance.",
       "Augmente de 50% vos chances d'infliger un coup critique avec la technique Fulgurance."
@@ -100,6 +106,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12296,
+     "definition": 135482,
      "ranks": [
       "Génère 1 point de rage toutes les 3 s au combat et réduit la perte de rage en dehors des combats de 30 %."
      ],
@@ -113,6 +120,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12834,
+     "definition": 135481,
      "ranks": [
       "Vos coups critiques font saigner votre adversaire, lui infligeant 20 % des dégâts moyens de votre arme de mêlée pendant 12 sec.",
       "Vos coups critiques font saigner votre adversaire, lui infligeant 40 % des dégâts moyens de votre arme de mêlée pendant 12 sec.",
@@ -128,6 +136,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 1310222,
+     "definition": 135480,
      "ranks": [
       "Une attaque brutale qui inflige 75 % des dégâts de l’arme. Inflige 75 % des dégâts de l’arme supplémentaires contre les géants, les draconiens et les cibles sur une monture. Les cibles sur une monture sont désarçonnées."
      ]
@@ -140,6 +149,7 @@
      "col": 1,
      "maxRank": 3,
      "spell": 12163,
+     "definition": 135479,
      "ranks": [
       "Augmente de 2% les points de dégâts que vous infligez avec les armes à deux mains.",
       "Augmente de 4% les points de dégâts que vous infligez avec les armes à deux mains.",
@@ -154,6 +164,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 16493,
+     "definition": 135478,
      "ranks": [
       "Augmente de 10% le bonus aux dégâts des coups critiques réussis avec vos techniques.",
       "Augmente de 20% le bonus aux dégâts des coups critiques réussis avec vos techniques."
@@ -168,6 +179,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1289682,
+     "definition": 141974,
      "ranks": [
       "Vos attaques en mêlée avec la main droite contre des adversaires affectés par Pourfendre ont 10 % de chances de permettre l’activation de Fulgurance.",
       "Vos attaques en mêlée avec la main droite contre des adversaires affectés par Pourfendre ont 20 % de chances de permettre l’activation de Fulgurance."
@@ -181,6 +193,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12292,
+     "definition": 135476,
      "ranks": [
       "Vos 5 prochaines attaques de mêlée touchent un adversaire proche supplémentaire."
      ]
@@ -193,6 +206,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 1290261,
+     "definition": 135475,
      "ranks": [
       "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 1 %.\n\n    Masse/bâton : vos attaques\n    ignorent 3 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 1 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
       "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 2 %.\n\n    Masse/bâton : vos attaques\n    ignorent 6 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 2 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
@@ -209,6 +223,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 12862,
+     "definition": 142604,
      "ranks": [
       "Réduit le temps de recharge de votre technique Heurtoir de 2.5 s ainsi que son temps d’incantation et son temps de recharge global de 0.25 s. De plus, Heurtoir n’interrompt plus ni ne retarde votre attaque de mêlée.",
       "Réduit le temps de recharge de votre technique Heurtoir de 5.0 s ainsi que son temps d’incantation et son temps de recharge global de 0.50 s. De plus, Heurtoir n’interrompt plus ni ne retarde votre attaque de mêlée."
@@ -222,6 +237,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12289,
+     "definition": 135473,
      "ranks": [
       "Confère à votre technique Brise-genou 5 % de chances d’immobiliser la cible pendant 5 sec.",
       "Confère à votre technique Brise-genou 10 % de chances d’immobiliser la cible pendant 5 sec.",
@@ -236,6 +252,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12294,
+     "definition": 135472,
      "ranks": [
       "Une attaque vicieuse qui inflige les dégâts de l’arme plus 85 et blesse la cible. L’efficacité des sorts de soins dont elle est la cible est réduite de 50 % pendant 10 sec."
      ],
@@ -256,6 +273,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 12321,
+     "definition": 135469,
      "ranks": [
       "Augmente de 10 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 5 %.",
       "Augmente de 20 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 10 %.",
@@ -272,6 +290,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 12320,
+     "definition": 135470,
      "ranks": [
       "Augmente de 1 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
       "Augmente de 2 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
@@ -288,6 +307,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 1323964,
+     "definition": 142603,
      "ranks": [
       "Augmente de 2 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
       "Augmente de 4 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
@@ -304,6 +324,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 12322,
+     "definition": 135468,
      "ranks": [
       "Vous confère 12 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
       "Vous confère 24 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
@@ -320,6 +341,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 1323963,
+     "definition": 135484,
      "ranks": [
       "Augmente de 4 % vos chances de toucher avec les attaques portées avec votre arme en main gauche.",
       "Augmente de 7 % vos chances de toucher avec les attaques portées avec votre arme en main gauche.",
@@ -334,6 +356,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12323,
+     "definition": 135466,
      "ranks": [
       "Les adversaires à moins de 10 m subissent un hébétement, réduisant leur vitesse de déplacement de 50 % pendant 6 sec."
      ]
@@ -346,6 +369,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 16487,
+     "definition": 135465,
      "ranks": [
       "Régénère 1 % de votre total de points de vie en 6 sec après avoir reçu un coup critique ou avoir subi une attaque vous faisant perdre plus de 20 % de votre maximum de points de vie.",
       "Régénère 2 % de votre total de points de vie en 6 sec après avoir reçu un coup critique ou avoir subi une attaque vous faisant perdre plus de 20 % de votre maximum de points de vie.",
@@ -360,6 +384,7 @@
      "col": 3,
      "maxRank": 5,
      "spell": 12317,
+     "definition": 135462,
      "ranks": [
       "Vous confère 30 % de chances d’infliger 2 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
       "Vous confère 30 % de chances d’infliger 4 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
@@ -376,6 +401,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 23584,
+     "definition": 135464,
      "ranks": [
       "Augmente les dégâts infligés par votre arme tenue en main gauche de 5 % et la rage générée par les attaques portées avec votre arme en main gauche de 10 %.",
       "Augmente les dégâts infligés par votre arme tenue en main gauche de 10 % et la rage générée par les attaques portées avec votre arme en main gauche de 20 %.",
@@ -392,6 +418,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1329555,
+     "definition": 145966,
      "ranks": [
       "Vous générez 5 point de rage supplémentaires pendant 4 attaques de mêlée. Dure 8 sec."
      ]
@@ -404,6 +431,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 20502,
+     "definition": 135463,
      "ranks": [
       "Réduit le coût en rage de votre technique Exécution de 3.",
       "Réduit le coût en rage de votre technique Exécution de 5."
@@ -417,6 +445,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 20500,
+     "definition": 135509,
      "ranks": [
       "Votre technique Rage de berserker génère désormais instantanément 5 points de rage et a 50 % de chances d’annuler tous les effets affectant le déplacement quand elle est active.",
       "Votre technique Rage de berserker génère désormais instantanément 10 points de rage et a 100 % de chances d’annuler tous les effets affectant le déplacement quand elle est active."
@@ -430,6 +459,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12328,
+     "definition": 135458,
      "ranks": [
       "À l’activation, augmente de 20 % les dégâts physiques que vous infligez et vous rend insensible aux effets de peur, mais augmente de 5 % les dégâts que vous subissez. Dure 30 sec."
      ]
@@ -442,6 +472,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 1323967,
+     "definition": 145863,
      "ranks": [
       "Vos techniques Enrager, Rage de berserker, Rage de sang, Pulsion de mort, Frappes téméraires et Sanguinaire permettent à vos 3 prochaines attaques en mêlée de vous rendre 0.5 % de votre maximum de points de vie.",
       "Vos techniques Enrager, Rage de berserker, Rage de sang, Pulsion de mort, Frappes téméraires et Sanguinaire permettent à vos 3 prochaines attaques en mêlée de vous rendre 1.0 % de votre maximum de points de vie."
@@ -456,6 +487,7 @@
      "col": 3,
      "maxRank": 2,
      "spell": 20504,
+     "definition": 135457,
      "ranks": [
       "Réduit le temps de recharge de votre technique Interception de 5 sec.",
       "Réduit le temps de recharge de votre technique Interception de 10 sec."
@@ -469,6 +501,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 1310315,
+     "definition": 135508,
      "ranks": [
       "Réduit le temps de recharge de votre technique Tourbillon de 1 s et augmente les dégâts qu’elle inflige à l’adversaire le plus proche de 15 %.",
       "Réduit le temps de recharge de votre technique Tourbillon de 2 s et augmente les dégâts qu’elle inflige à l’adversaire le plus proche de 30 %."
@@ -482,6 +515,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12319,
+     "definition": 135459,
      "ranks": [
       "Augmente votre vitesse d’attaque en mêlée de 10 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
       "Augmente votre vitesse d’attaque en mêlée de 20 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
@@ -496,6 +530,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 23881,
+     "definition": 135461,
      "ranks": [
       "Attaque instantanément la cible, lui infligeant des dégâts d’un montant égal à 45 % de votre puissance d’attaque plus 30, et augmente votre vitesse de déplacement de 10 % pendant 10 sec."
      ],
@@ -516,6 +551,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 12301,
+     "definition": 135505,
      "ranks": [
       "Augmente de 25 % la rage générée par votre technique Rage de sang.",
       "Augmente de 50 % la rage générée par votre technique Rage de sang."
@@ -529,6 +565,7 @@
      "col": 1,
      "maxRank": 5,
      "spell": 12298,
+     "definition": 135507,
      "ranks": [
       "Augmente de 1 % vos chances de bloquer les attaques avec votre bouclier et vous confère 20 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
       "Augmente de 2 % vos chances de bloquer les attaques avec votre bouclier et vous confère 40 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
@@ -545,6 +582,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 12962,
+     "definition": 145864,
      "ranks": [
       "Réduit de 3 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
       "Réduit de 6 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
@@ -561,6 +599,7 @@
      "col": 0,
      "maxRank": 5,
      "spell": 12297,
+     "definition": 135506,
      "ranks": [
       "Augmente votre défense de 4.",
       "Augmente votre défense de 8.",
@@ -577,6 +616,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12797,
+     "definition": 135500,
      "ranks": [
       "Augmente les dégâts infligés par votre technique Revanche de 20 %.",
       "Augmente les dégâts infligés par votre technique Revanche de 40 %.",
@@ -591,6 +631,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 12287,
+     "definition": 135503,
      "ranks": [
       "Réduit de 2 points le coût en rage de votre technique Coup de tonnerre.",
       "Réduit de 4 points le coût en rage de votre technique Coup de tonnerre.",
@@ -605,6 +646,7 @@
      "col": 0,
      "maxRank": 1,
      "spell": 12975,
+     "definition": 135501,
      "ranks": [
       "À l’activation, cette technique vous confère temporairement 30 % de vos points de vie maximum pendant 20 sec. Lorsque l’effet expire, les points de vie sont perdus."
      ]
@@ -617,6 +659,7 @@
      "col": 1,
      "maxRank": 2,
      "spell": 1310316,
+     "definition": 135502,
      "ranks": [
       "Vous confère 50 % de chances de générer 5 points de rage lorsque vous esquivez ou parez avec un bouclier équipé.",
       "Vous confère 100 % de chances de générer 5 points de rage lorsque vous esquivez ou parez avec un bouclier équipé."
@@ -631,6 +674,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 12313,
+     "definition": 135498,
      "ranks": [
       "Réduit le temps de recharge de votre technique Désarmement de 7 s.",
       "Réduit le temps de recharge de votre technique Désarmement de 13 s.",
@@ -645,6 +689,7 @@
      "col": 3,
      "maxRank": 3,
      "spell": 12792,
+     "definition": 142602,
      "ranks": [
       "Augmente la génération de menace globale en posture défensive de 7 % supplémentaires si le personnage est équipé d’un bouclier.",
       "Augmente la génération de menace globale en posture défensive de 13 % supplémentaires si le personnage est équipé d’un bouclier.",
@@ -659,6 +704,7 @@
      "col": 0,
      "maxRank": 3,
      "spell": 12308,
+     "definition": 135499,
      "ranks": [
       "Réduit de 1 point le coût en rage de votre technique Fracasser armure.",
       "Réduit de 2 points le coût en rage de votre technique Fracasser armure.",
@@ -673,6 +719,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 1310317,
+     "definition": 135497,
      "ranks": [
       "Votre technique Charge est désormais utilisable en posture défensive."
      ]
@@ -685,6 +732,7 @@
      "col": 2,
      "maxRank": 2,
      "spell": 12311,
+     "definition": 135494,
      "ranks": [
       "Confère à votre technique Coup de bouclier 50 % de chances de réduire la cible au silence pendant 3 sec.",
       "Confère à votre technique Coup de bouclier 100 % de chances de réduire la cible au silence pendant 3 sec."
@@ -698,6 +746,7 @@
      "col": 0,
      "maxRank": 2,
      "spell": 12312,
+     "definition": 135495,
      "ranks": [
       "Réduit le temps de recharge de votre technique Mur protecteur de 5.5 min.",
       "Réduit le temps de recharge de votre technique Mur protecteur de 11.0 min."
@@ -711,6 +760,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 12809,
+     "definition": 135496,
      "ranks": [
       "Étourdit la cible pendant 5 sec."
      ]
@@ -723,6 +773,7 @@
      "col": 2,
      "maxRank": 3,
      "spell": 29787,
+     "definition": 135492,
      "ranks": [
       "Réduit le coût en rage de vos techniques offensives de 1.",
       "Réduit le coût en rage de vos techniques offensives de 2.",
@@ -737,6 +788,7 @@
      "col": 2,
      "maxRank": 5,
      "spell": 16538,
+     "definition": 135493,
      "ranks": [
       "Augmente tous les dégâts que vous infligez de 2 % quand un bouclier est équipé.",
       "Augmente tous les dégâts que vous infligez de 4 % quand un bouclier est équipé.",
@@ -753,6 +805,7 @@
      "col": 1,
      "maxRank": 1,
      "spell": 23922,
+     "definition": 135490,
      "ranks": [
       "Frappe la cible avec votre bouclier, infligeant 421 à 439 points de dégâts. Les dégâts sont augmentés par votre valeur de blocage, avec 50 % de chances de dissiper 1 effet de magie affectant la cible. Génère un niveau de menace très élevé."
      ],
