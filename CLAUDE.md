@@ -21,6 +21,14 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
 (text added via HTML, never in the image). Generated/personal content goes in `perso/projets/`, which is git-ignored.
 
+## Language
+
+Code, comments, identifiers, commit messages and PRs are in English in every sub-project, even when the UI is in French. Talk to the user in French.
+
+## Per-tool context
+
+Each tool has its own `CLAUDE.md` (commands, pitfalls) that points to its README; stay in the tool's directory unless asked otherwise. Dev ports 3001/8091 are shared by `my-money-hub` and `spec-merger`.
+
 ## Adding a new tool
 
 1. Create a new directory: `mkdir my-new-tool && cd my-new-tool`
@@ -59,4 +67,4 @@ npm run dev       # build + run
 npm start         # run dist/index.js
 ```
 
-No tests, no linter.
+Tests exist in some tools (`npm test` in ai-env-manager and cbl-log, Maven/Vitest in prono-core); check each tool's own `CLAUDE.md`/README.
