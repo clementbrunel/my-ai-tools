@@ -1,0 +1,756 @@
+{
+ "classId": "pretre",
+ "source": "wowhead.com/forever/talent-calc",
+ "importedAt": "2026-12-08",
+ "trees": [
+  {
+   "id": "201",
+   "name": "Discipline",
+   "icon": "spell_holy_powerinfusion",
+   "talents": [
+    {
+     "id": "110853",
+     "name": "Puissance de la Lumière",
+     "icon": "spell_holy_searinglight",
+     "row": 0,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 1309969,
+     "ranks": [
+      "Vos sorts Châtiment et Pénitence infligent 2 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
+      "Vos sorts Châtiment et Pénitence infligent 4 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
+      "Vos sorts Châtiment et Pénitence infligent 6 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
+      "Vos sorts Châtiment et Pénitence infligent 8 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur.",
+      "Vos sorts Châtiment et Pénitence infligent 10 % de dégâts supplémentaires aux cibles affectées par vos sorts Flammes sacrées et Mot de l’ombre : Douleur."
+     ]
+    },
+    {
+     "id": "105850",
+     "name": "Spécialisation Baguette",
+     "icon": "inv_wand_01",
+     "row": 0,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 14524,
+     "ranks": [
+      "Augmente les dégâts que vous infligez avec les baguettes de 13%.",
+      "Augmente les dégâts que vous infligez avec les baguettes de 25%."
+     ]
+    },
+    {
+     "id": "105849",
+     "name": "Disciplines jumelles",
+     "icon": "spell_holy_sealofvengeance",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 1225132,
+     "ranks": [
+      "Augmente de 1 % les dégâts et les soins de vos sorts instantanés.",
+      "Augmente de 2 % les dégâts et les soins de vos sorts instantanés.",
+      "Augmente de 3 % les dégâts et les soins de vos sorts instantanés.",
+      "Augmente de 4 % les dégâts et les soins de vos sorts instantanés.",
+      "Augmente de 5 % les dégâts et les soins de vos sorts instantanés."
+     ]
+    },
+    {
+     "id": "105848",
+     "name": "Résolution silencieuse",
+     "icon": "spell_nature_manaregentotem",
+     "row": 1,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 14523,
+     "ranks": [
+      "Réduit le niveau de menace généré par vos sorts de 10 % et réduit la durée des effets d’étourdissement, de peur et de silence qui vous sont infligés de 5 %.",
+      "Réduit le niveau de menace généré par vos sorts de 20 % et réduit la durée des effets d’étourdissement, de peur et de silence qui vous sont infligés de 10 %.",
+      "Réduit le niveau de menace généré par vos sorts de 30 % et réduit la durée des effets d’étourdissement, de peur et de silence qui vous sont infligés de 15 %."
+     ]
+    },
+    {
+     "id": "110852",
+     "name": "Précision sacrée",
+     "icon": "spell_holy_divineillumination",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 1309957,
+     "ranks": [
+      "Améliore de 6 % vos chances de toucher avec les sorts du sacré.",
+      "Améliore de 12 % vos chances de toucher avec les sorts du sacré.",
+      "Améliore de 18 % vos chances de toucher avec les sorts du sacré."
+     ]
+    },
+    {
+     "id": "105837",
+     "name": "Force mentale",
+     "icon": "spell_nature_enchantarmor",
+     "row": 1,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 18551,
+     "ranks": [
+      "Augmente votre total d’intelligence de 2 %.",
+      "Augmente votre total d’intelligence de 4 %.",
+      "Augmente votre total d’intelligence de 6 %.",
+      "Augmente votre total d’intelligence de 8 %.",
+      "Augmente votre total d’intelligence de 10 %."
+     ]
+    },
+    {
+     "id": "105845",
+     "name": "Martyre",
+     "icon": "spell_nature_tranquility",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 14531,
+     "ranks": [
+      "Vous confère 50 % de chances de bénéficier d’Incantation focalisée pendant 6 sec après avoir été victime d’un coup critique en mêlée ou à distance. Cet effet vous évite, lors de l’incantation d’un sort, de vous faire interrompre lorsque vous subissez des dégâts. Il augmente aussi votre résistance aux effets d’interruption de 20 %.",
+      "Vous confère 100 % de chances de bénéficier d’Incantation focalisée pendant 6 sec après avoir été victime d’un coup critique en mêlée ou à distance. Cet effet vous évite, lors de l’incantation d’un sort, de vous faire interrompre lorsque vous subissez des dégâts. Il augmente aussi votre résistance aux effets d’interruption de 20 %."
+     ]
+    },
+    {
+     "id": "105842",
+     "name": "Sagacité",
+     "icon": "ability_hibernation",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 14520,
+     "ranks": [
+      "Réduit de 3 % le coût en mana de Châtiment, Flammes sacrées et des sorts instantanés.",
+      "Réduit de 7 % le coût en mana de Châtiment, Flammes sacrées et des sorts instantanés.",
+      "Réduit de 10 % le coût en mana de Châtiment, Flammes sacrées et des sorts instantanés."
+     ]
+    },
+    {
+     "id": "105844",
+     "name": "Focalisation améliorée",
+     "icon": "spell_frost_windwalkon",
+     "row": 2,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 14751,
+     "ranks": [
+      "Lorsqu’elle est activée, cette technique réduit de 100 % le coût en mana de votre prochain sort et augmente ses chances d’infliger un effet critique de 25 % s’il s’agit d’un sort non périodique pouvant produire un effet critique."
+     ]
+    },
+    {
+     "id": "105846",
+     "name": "Mot de pouvoir : Bouclier amélioré",
+     "icon": "spell_holy_powerwordshield",
+     "row": 2,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 14748,
+     "ranks": [
+      "Augmente les dégâts absorbés par votre Mot de pouvoir : Bouclier de 7%.",
+      "Augmente les dégâts absorbés par votre Mot de pouvoir : Bouclier de 14%.",
+      "Augmente les dégâts absorbés par votre Mot de pouvoir : Bouclier de 20%."
+     ]
+    },
+    {
+     "id": "105843",
+     "name": "Méditation",
+     "icon": "spell_nature_sleep",
+     "row": 2,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 14521,
+     "ranks": [
+      "Vous confère 17% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 33% de votre vitesse de récupération du mana normale pendant l'incantation.",
+      "Vous confère 50% de votre vitesse de récupération du mana normale pendant l'incantation."
+     ]
+    },
+    {
+     "id": "105841",
+     "name": "Feu intérieur amélioré",
+     "icon": "spell_holy_innerfire",
+     "row": 3,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 14747,
+     "ranks": [
+      "Augmente le bonus d’armure que confère votre sort Feu intérieur de 15 %, et son nombre de charges de 4.",
+      "Augmente le bonus d’armure que confère votre sort Feu intérieur de 30 %, et son nombre de charges de 8.",
+      "Augmente le bonus d’armure que confère votre sort Feu intérieur de 45 %, et son nombre de charges de 12."
+     ]
+    },
+    {
+     "id": "105838",
+     "name": "Brûlure de mana améliorée",
+     "icon": "spell_shadow_manaburn",
+     "row": 3,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 14750,
+     "ranks": [
+      "Réduit le temps d’incantation de votre sort Brûlure de mana de 0.5 s.",
+      "Réduit le temps d’incantation de votre sort Brûlure de mana de 1.0 s."
+     ]
+    },
+    {
+     "id": "105839",
+     "name": "Protection de l’âme",
+     "icon": "spell_holy_pureofheart",
+     "row": 3,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 402000,
+     "ranks": [
+      "Réduit le temps de recharge de votre sort Mot de pouvoir : Bouclier de 4 s et réduit son coût en mana de 15 %."
+     ],
+     "requires": "105846"
+    },
+    {
+     "id": "105834",
+     "name": "Pénitence",
+     "icon": "spell_holy_penance",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 402174,
+     "ranks": [
+      "Lance une salve de lumière sacrée sur la cible et inflige 45 points de dégâts du sacré à un personnage adverse ou rend 134 points de vie à un personnage allié instantanément et toutes les 1 s pendant 2 sec."
+     ]
+    },
+    {
+     "id": "105835",
+     "name": "Regain d’espoir",
+     "icon": "spell_holy_holyprotection",
+     "row": 4,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 425280,
+     "ranks": [
+      "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 2 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 1 s.",
+      "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 4 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 2 s.",
+      "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 6 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 3 s.",
+      "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 8 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 4 s.",
+      "Vos soins avec Soins rapides, Soins inférieurs, Soins, Soins supérieurs et Pénitence voient leurs chances de coup critique augmenter de 10 % sur une cible avec Âme affaiblie. De plus, la durée restante d’Âme affaiblie est réduite de 5 s."
+     ],
+     "requires": "105839"
+    },
+    {
+     "id": "105840",
+     "name": "Égide divine",
+     "icon": "spell_holy_devineaegis",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 431622,
+     "ranks": [
+      "Vos soins critiques non périodiques créent un bouclier protecteur sur la cible qui absorbe un montant de dégâts égal à 5 % des points de vie rendus. Le bouclier absorbe jusqu’à (20 * 60) points de dégâts et dure 12 sec.",
+      "Vos soins critiques non périodiques créent un bouclier protecteur sur la cible qui absorbe un montant de dégâts égal à 10 % des points de vie rendus. Le bouclier absorbe jusqu’à (20 * 60) points de dégâts et dure 12 sec.",
+      "Vos soins critiques non périodiques créent un bouclier protecteur sur la cible qui absorbe un montant de dégâts égal à 15 % des points de vie rendus. Le bouclier absorbe jusqu’à (20 * 60) points de dégâts et dure 12 sec."
+     ]
+    },
+    {
+     "id": "105836",
+     "name": "Infusion de puissance",
+     "icon": "spell_holy_powerinfusion",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 10060,
+     "ranks": [
+      "Imprègne la cible de puissance, ce qui augmente de 20 % les dégâts et les soins qu’elle produit avec des sorts pendant 15 sec."
+     ],
+     "requires": "105834"
+    }
+   ]
+  },
+  {
+   "id": "202",
+   "name": "Sacré",
+   "icon": "spell_holy_prayerofmendingtga",
+   "talents": [
+    {
+     "id": "105867",
+     "name": "Concentration crépusculaire",
+     "icon": "spell_holy_healingfocus",
+     "row": 0,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 14913,
+     "ranks": [
+      "Confère à vos sorts 23 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts 47 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts.",
+      "Confère à vos sorts 70 % de chances de ne pas voir leur incantation interrompue lorsque vous subissez des dégâts."
+     ]
+    },
+    {
+     "id": "105866",
+     "name": "Rénovation améliorée",
+     "icon": "spell_holy_renew",
+     "row": 0,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 14908,
+     "ranks": [
+      "Augmente de 5% le nombre de points de vie soignés par votre sort Rénovation.",
+      "Augmente de 10% le nombre de points de vie soignés par votre sort Rénovation.",
+      "Augmente de 15% le nombre de points de vie soignés par votre sort Rénovation."
+     ]
+    },
+    {
+     "id": "110855",
+     "name": "Spécialisation (Sacré)",
+     "icon": "spell_holy_sealofsalvation",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 14889,
+     "ranks": [
+      "Augmente de 1 % les chances d’effet critique de vos sorts du sacré.",
+      "Augmente de 2 % les chances d’effet critique de vos sorts du sacré.",
+      "Augmente de 3 % les chances d’effet critique de vos sorts du sacré.",
+      "Augmente de 4 % les chances d’effet critique de vos sorts du sacré.",
+      "Augmente de 5 % les chances d’effet critique de vos sorts du sacré."
+     ]
+    },
+    {
+     "id": "105864",
+     "name": "Protection contre les sorts",
+     "icon": "spell_holy_spellwarding",
+     "row": 1,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 27900,
+     "ranks": [
+      "Réduit tous les dégâts des sorts subis de 2%.",
+      "Réduit tous les dégâts des sorts subis de 4%.",
+      "Réduit tous les dégâts des sorts subis de 6%.",
+      "Réduit tous les dégâts des sorts subis de 8%.",
+      "Réduit tous les dégâts des sorts subis de 10%."
+     ]
+    },
+    {
+     "id": "105863",
+     "name": "Fureur divine",
+     "icon": "spell_holy_sealofwrath",
+     "row": 1,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 18530,
+     "ranks": [
+      "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.1 s.",
+      "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.2 s.",
+      "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.3 s.",
+      "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.4 s.",
+      "Réduit le temps d’incantation de vos sorts Châtiment, Flammes sacrées, Soins et Soins supérieurs de 0.5 s."
+     ]
+    },
+    {
+     "id": "105862",
+     "name": "Nova sacrée",
+     "icon": "spell_holy_holynova",
+     "row": 2,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 15237,
+     "ranks": [
+      "Provoque une explosion de lumière sacrée autour du lanceur ou de la lanceuse. Elle inflige 26 à 30 points de dégâts du sacré à toutes les cibles ennemies dans une zone de 10 m et rend 50 à 57 points de vie aux membres du groupe dans une zone de 10 m. Ces effets ne modifient pas le niveau de menace."
+     ]
+    },
+    {
+     "id": "105861",
+     "name": "Rétablissement béni",
+     "icon": "spell_holy_blessedrecovery",
+     "row": 2,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 27811,
+     "ranks": [
+      "Lorsque vous subissez un coup critique en mêlée ou à distance, ou qu’une seule attaque vous fait perdre 30 % de votre maximum de points de vie, vous récupérez 8 % des points de dégâts subis en 6 sec. Lorsque cet effet est renouvelé, les soins restants sont conservés.",
+      "Lorsque vous subissez un coup critique en mêlée ou à distance, ou qu’une seule attaque vous fait perdre 30 % de votre maximum de points de vie, vous récupérez 17 % des points de dégâts subis en 6 sec. Lorsque cet effet est renouvelé, les soins restants sont conservés.",
+      "Lorsque vous subissez un coup critique en mêlée ou à distance, ou qu’une seule attaque vous fait perdre 30 % de votre maximum de points de vie, vous récupérez 25 % des points de dégâts subis en 6 sec. Lorsque cet effet est renouvelé, les soins restants sont conservés."
+     ]
+    },
+    {
+     "id": "105860",
+     "name": "Inspiration",
+     "icon": "spell_holy_layonhands",
+     "row": 2,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 14892,
+     "ranks": [
+      "Vos soins critiques non périodiques augmentent l’armure de votre cible de 8 % pendant 15 sec.",
+      "Vos soins critiques non périodiques augmentent l’armure de votre cible de 17 % pendant 15 sec.",
+      "Vos soins critiques non périodiques augmentent l’armure de votre cible de 25 % pendant 15 sec."
+     ]
+    },
+    {
+     "id": "105859",
+     "name": "Allonge du Sacré",
+     "icon": "spell_holy_purify",
+     "row": 3,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 27789,
+     "ranks": [
+      "Augmente de 10% la portée de vos sorts Châtiment et Flammes sacrées et le rayon d'effet de vos sorts Prière de soins et Nova sacrée.",
+      "Augmente de 20% la portée de vos sorts Châtiment et Flammes sacrées et le rayon d'effet de vos sorts Prière de soins et Nova sacrée."
+     ]
+    },
+    {
+     "id": "105858",
+     "name": "Soin amélioré",
+     "icon": "spell_holy_heal02",
+     "row": 3,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 14912,
+     "ranks": [
+      "Réduit de 5 % le coût en mana de vos sorts Soins inférieurs, Soins, Soins supérieurs, Pénitence et Prière de guérison.",
+      "Réduit de 10 % le coût en mana de vos sorts Soins inférieurs, Soins, Soins supérieurs, Pénitence et Prière de guérison.",
+      "Réduit de 15 % le coût en mana de vos sorts Soins inférieurs, Soins, Soins supérieurs, Pénitence et Prière de guérison."
+     ]
+    },
+    {
+     "id": "105857",
+     "name": "Lumière incendiaire",
+     "icon": "spell_holy_searinglightpriest",
+     "row": 3,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 14909,
+     "ranks": [
+      "Augmente les dégâts du sacré que vous infligez de 2 %, et chaque fois que votre sort Flammes sacrées inflige des dégâts périodiques, vous avez 5 % de chances que votre prochaine utilisation de Nova sacrée ne coûte pas de mana.",
+      "Augmente les dégâts du sacré que vous infligez de 5 %, et chaque fois que votre sort Flammes sacrées inflige des dégâts périodiques, vous avez 10 % de chances que votre prochaine utilisation de Nova sacrée ne coûte pas de mana."
+     ],
+     "requires": "105863"
+    },
+    {
+     "id": "105856",
+     "name": "Lien sacré",
+     "icon": "spell_holy_blindingheal",
+     "row": 3,
+     "col": 3,
+     "maxRank": 1,
+     "spell": 1328569,
+     "ranks": [
+      "Chaque fois que vous soignez une cible autre que vous-même à l’aide de Soins rapides, vous récupérez un montant de points de vie égal à 50 % des soins octroyés. Ces soins ne génèrent pas de menace."
+     ]
+    },
+    {
+     "id": "105855",
+     "name": "Litanie de Lumière",
+     "icon": "inv_scroll_07",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 1317006,
+     "ranks": [
+      "Lorsque vous lancez un sort de soins, vous récupérez un montant de mana égal à 5 % du coût de base du sort si vos soins précédents proviennent d’un sort différent.",
+      "Lorsque vous lancez un sort de soins, vous récupérez un montant de mana égal à 10 % du coût de base du sort si vos soins précédents proviennent d’un sort différent."
+     ]
+    },
+    {
+     "id": "105854",
+     "name": "Esprit de rédemption",
+     "icon": "inv_enchant_essenceeternallarge",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 20711,
+     "ranks": [
+      "Au moment de sa mort, le prêtre devient l'Esprit de rédemption pendant 15 sec. L'Esprit de rédemption ne peut pas se déplacer ou attaquer, ni être attaqué ou ciblé par aucun sort ou effet. Tant qu'il est sous cette forme, le prêtre peut lancer tout sort de soins sans le moindre coût. A la fin de l'effet, le prêtre meurt."
+     ]
+    },
+    {
+     "id": "105853",
+     "name": "Direction spirituelle",
+     "icon": "spell_holy_spiritualguidence",
+     "row": 4,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 14901,
+     "ranks": [
+      "Augmente les soins de vos sorts d’un montant au maximum égal à 5 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 1 % de votre total d’Esprit.",
+      "Augmente les soins de vos sorts d’un montant au maximum égal à 10 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 3 % de votre total d’Esprit.",
+      "Augmente les soins de vos sorts d’un montant au maximum égal à 15 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 5 % de votre total d’Esprit.",
+      "Augmente les soins de vos sorts d’un montant au maximum égal à 20 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 6 % de votre total d’Esprit.",
+      "Augmente les soins de vos sorts d’un montant au maximum égal à 25 % de votre total d’Esprit et les dégâts de vos sorts d’un montant au maximum égal à 8 % de votre total d’Esprit."
+     ]
+    },
+    {
+     "id": "105852",
+     "name": "Soins spirituels",
+     "icon": "spell_nature_moonglow",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 14898,
+     "ranks": [
+      "Augmente de 3 % le montant de points de vie rendus par vos sorts.",
+      "Augmente de 7 % le montant de points de vie rendus par vos sorts.",
+      "Augmente de 10 % le montant de points de vie rendus par vos sorts."
+     ]
+    },
+    {
+     "id": "105851",
+     "name": "Prière de guérison",
+     "icon": "spell_holy_prayerofmendingtga",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 401859,
+     "ranks": [
+      "Place sur la cible un sort qui lui rend [(172 + (Soins * 0.42899999)) * (1 * 1)] points de vie la prochaine fois qu’elle subit des dégâts ou reçoit des soins non périodiques. Chaque fois que les soins sont déclenchés, Prière de guérison passe à un autre membre du groupe ou raid à moins de 20 m. Change de cible 5 fois au maximum et dure 30 sec après chaque changement. Ce sort ne peut être placé que sur une cible à la fois."
+     ],
+     "requires": "105854"
+    }
+   ]
+  },
+  {
+   "id": "203",
+   "name": "Ombre",
+   "icon": "spell_shadow_shadowform",
+   "talents": [
+    {
+     "id": "110851",
+     "name": "Focalisation de l'ombre",
+     "icon": "spell_shadow_burningspirit",
+     "row": 0,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 15260,
+     "ranks": [
+      "Améliore de 1 % vos chances de toucher avec les sorts d’ombre.",
+      "Améliore de 2 % vos chances de toucher avec les sorts d’ombre.",
+      "Améliore de 3 % vos chances de toucher avec les sorts d’ombre.",
+      "Améliore de 4 % vos chances de toucher avec les sorts d’ombre.",
+      "Améliore de 5 % vos chances de toucher avec les sorts d’ombre."
+     ]
+    },
+    {
+     "id": "105832",
+     "name": "Aveuglement",
+     "icon": "spell_shadow_gathershadows",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 15326,
+     "ranks": [
+      "Vos sorts de dégâts d’ombre ont 2 % de chances d’étourdir la cible pendant 3 sec.",
+      "Vos sorts de dégâts d’ombre ont 4 % de chances d’étourdir la cible pendant 3 sec.",
+      "Vos sorts de dégâts d’ombre ont 6 % de chances d’étourdir la cible pendant 3 sec.",
+      "Vos sorts de dégâts d’ombre ont 8 % de chances d’étourdir la cible pendant 3 sec.",
+      "Vos sorts de dégâts d’ombre ont 10 % de chances d’étourdir la cible pendant 3 sec."
+     ]
+    },
+    {
+     "id": "105833",
+     "name": "Connexion spirituelle",
+     "icon": "spell_shadow_requiem",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 15270,
+     "ranks": [
+      "Vous confère 20 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
+      "Vous confère 40 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
+      "Vous confère 60 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
+      "Vous confère 80 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts.",
+      "Vous confère 100 % de chances d’augmenter votre score d’Esprit de 100 % pendant 15 sec après avoir tué une cible non négligeable ou lorsqu’une cible adverse affligée par votre Étreinte vampirique meurt. Tant que l’effet est actif, 50 % de votre régénération de mana continue pendant l’incantation de sorts."
+     ]
+    },
+    {
+     "id": "105831",
+     "name": "Attaque mentale améliorée",
+     "icon": "spell_shadow_unholyfrenzy",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 15273,
+     "ranks": [
+      "Réduit le temps de recharge du sort Attaque mentale de 0.5 secondes.",
+      "Réduit le temps de recharge du sort Attaque mentale de 1 secondes.",
+      "Réduit le temps de recharge du sort Attaque mentale de 1.5 secondes.",
+      "Réduit le temps de recharge du sort Attaque mentale de 2 secondes.",
+      "Réduit le temps de recharge du sort Attaque mentale de 2.5 secondes."
+     ]
+    },
+    {
+     "id": "105830",
+     "name": "Mot de l'ombre : Douleur amélioré",
+     "icon": "spell_shadow_shadowwordpain",
+     "row": 1,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 15275,
+     "ranks": [
+      "Augmente la durée de votre sort Mot de l’ombre : Douleur de 3 s.",
+      "Augmente la durée de votre sort Mot de l’ombre : Douleur de 6 s."
+     ]
+    },
+    {
+     "id": "105829",
+     "name": "Allonge de l'Ombre",
+     "icon": "spell_shadow_chilltouch",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 17322,
+     "ranks": [
+      "Augmente de 10% la portée de vos sorts offensifs d'Ombre.",
+      "Augmente de 20% la portée de vos sorts offensifs d'Ombre."
+     ]
+    },
+    {
+     "id": "105828",
+     "name": "Cri psychique amélioré",
+     "icon": "spell_shadow_psychicscream",
+     "row": 2,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 15392,
+     "ranks": [
+      "Réduit le temps de recharge de votre sort Cri psychique de 2 sec.",
+      "Réduit le temps de recharge de votre sort Cri psychique de 4 sec."
+     ],
+     "requires": "105832"
+    },
+    {
+     "id": "105826",
+     "name": "Fouet mental",
+     "icon": "spell_shadow_siphonmana",
+     "row": 2,
+     "col": 2,
+     "maxRank": 1,
+     "spell": 15407,
+     "ranks": [
+      "Attaque l’esprit de la cible avec l’énergie de l’ombre, ce qui lui inflige 63 points de dégâts d’ombre en 3 sec et réduit sa vitesse de déplacement de 50 %."
+     ]
+    },
+    {
+     "id": "105825",
+     "name": "Fouet mental amélioré",
+     "icon": "spell_shadow_soulleech_2",
+     "row": 2,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 1225139,
+     "ranks": [
+      "Chaque fois que Fouet mental inflige des dégâts, ceux-ci sont augmentés de 10 % par rapport à la fois précédente.",
+      "Chaque fois que Fouet mental inflige des dégâts, ceux-ci sont augmentés de 20 % par rapport à la fois précédente."
+     ],
+     "requires": "105826"
+    },
+    {
+     "id": "105823",
+     "name": "Sombre inspiration",
+     "icon": "spell_warlock_demonsoul",
+     "row": 3,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 1326159,
+     "ranks": [
+      "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 3 % pendant 10 sec.",
+      "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 6 % pendant 10 sec.",
+      "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 9 % pendant 10 sec.",
+      "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 12 % pendant 10 sec.",
+      "Votre Attaque mentale et votre Fouet mental entièrement canalisé provoquent une sombre inspiration qui augmente votre Esprit et celui de votre groupe de 15 % pendant 10 sec."
+     ]
+    },
+    {
+     "id": "105820",
+     "name": "Etreinte vampirique",
+     "icon": "spell_shadow_unsummonbuilding",
+     "row": 3,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 15286,
+     "ranks": [
+      "Libère sur votre cible de l’énergie de l’ombre, grâce à laquelle tous les membres de votre groupe reçoivent un montant de points de vie égal à 10 % des dégâts d’ombre que vous infligez avec des sorts d’ombre pendant 30 sec. Les soins que vous recevez grâce à cet effet sont augmentés de 100 %."
+     ]
+    },
+    {
+     "id": "105821",
+     "name": "Tissage de l'ombre",
+     "icon": "spell_shadow_blackplague",
+     "row": 3,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 15257,
+     "ranks": [
+      "Vos sorts d’ombre infligeant des dégâts ont 33 % de chances d’augmenter les dégâts d’ombre que vous infligez à la cible de 2 % pendant 15 sec. Cumulable jusqu’à 5 fois.",
+      "Vos sorts d’ombre infligeant des dégâts ont 67 % de chances d’augmenter les dégâts d’ombre que vous infligez à la cible de 2 % pendant 15 sec. Cumulable jusqu’à 5 fois.",
+      "Vos sorts d’ombre infligeant des dégâts ont 100 % de chances d’augmenter les dégâts d’ombre que vous infligez à la cible de 2 % pendant 15 sec. Cumulable jusqu’à 5 fois."
+     ]
+    },
+    {
+     "id": "105824",
+     "name": "Silence",
+     "icon": "spell_shadow_impphaseshift",
+     "row": 4,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 15487,
+     "ranks": [
+      "Rend la cible silencieuse, ce qui l’empêche de lancer des sorts pendant 5 sec et interrompt ses incantations pendant 3 sec."
+     ]
+    },
+    {
+     "id": "105819",
+     "name": "Contagion dévorante",
+     "icon": "spell_shadow_devouringplague",
+     "row": 4,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 1309950,
+     "ranks": [
+      "Réduit le coût en mana de votre Peste dévorante de 25 %.\n\nLes cibles qui meurent tant que Peste dévorante est active la transmettent à 2 adversaires à moins de 5 m pour la durée restante.",
+      "Réduit le coût en mana de votre Peste dévorante de 50 %.\n\nLes cibles qui meurent tant que Peste dévorante est active la transmettent à 2 adversaires à moins de 10 m pour la durée restante."
+     ]
+    },
+    {
+     "id": "110854",
+     "name": "Trépas prématuré",
+     "icon": "spell_shadow_demonicfortitude",
+     "row": 5,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 1310076,
+     "ranks": [
+      "Augmente de 15 % vos chances de coup critique avec Mot de l’ombre : Mort contre les cibles disposant de 20 % ou moins de leurs points de vie.",
+      "Augmente de 30 % vos chances de coup critique avec Mot de l’ombre : Mort contre les cibles disposant de 20 % ou moins de leurs points de vie."
+     ]
+    },
+    {
+     "id": "105818",
+     "name": "Ténèbres",
+     "icon": "spell_shadow_twilight",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 15259,
+     "ranks": [
+      "Augmente vos dégâts d’ombre de 2 %.",
+      "Augmente vos dégâts d’ombre de 4 %.",
+      "Augmente vos dégâts d’ombre de 6 %.",
+      "Augmente vos dégâts d’ombre de 8 %.",
+      "Augmente vos dégâts d’ombre de 10 %."
+     ]
+    },
+    {
+     "id": "105817",
+     "name": "Forme d'Ombre",
+     "icon": "spell_shadow_shadowform",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 15473,
+     "ranks": [
+      "Permet d’adopter une forme d’ombre qui augmente de 10 % les dégâts d’ombre infligés, réduit le coût en mana des sorts d’ombre de 50 %, augmente le bonus aux dégâts des coups critiques de vos sorts d’ombre de 100 % et réduit les dégâts physiques que vous subissez de 15 %. Vous ne pouvez pas lancer de sorts de soins sous cette forme."
+     ],
+     "requires": "105820"
+    }
+   ]
+  }
+ ]
+}

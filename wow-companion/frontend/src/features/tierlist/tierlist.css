@@ -1,0 +1,29 @@
+.board{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--stone);box-shadow:0 20px 50px #0008}
+.row{display:grid;grid-template-columns:clamp(56px,10vw,96px) minmax(0,1fr);border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.lab{display:grid;place-items:center;align-content:center;font:700 clamp(30px,5vw,44px)/1 Cinzel,serif;color:#1b1610}
+.lab small{display:block;font:500 12px/1.15 "Alegreya Sans",sans-serif;text-align:center;margin-top:4px;opacity:.75;padding:0 4px;overflow-wrap:anywhere}
+.cells{display:flex;flex-wrap:wrap;gap:10px;padding:12px;align-content:flex-start;min-height:96px;background:linear-gradient(180deg,#ffffff06,transparent)}
+.spec{position:relative;width:clamp(68px,13vw,88px);padding:0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:center;font:500 13px/1.2 "Alegreya Sans",sans-serif;transition:transform .15s}
+.spec:hover{transform:translateY(-3px)}
+.spec:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.spec.dim{opacity:.18;pointer-events:none}
+.spec b{display:block;font-weight:700;overflow-wrap:anywhere;hyphens:auto}
+.spec i{font-style:normal;color:var(--cc);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin:14px 0 0}
+.sources{color:var(--mute);font-size:14px;margin-top:24px}
+.card .head{display:flex;gap:16px;align-items:center;margin:8px 48px 16px 0}
+.card .head .ico{width:76px;margin:0;flex:none}
+.card .head h2{font:700 26px/1.1 Cinzel,serif;margin:0;color:var(--ink)}
+.card .head p{margin:4px 0 0;color:var(--cc);font-weight:700}
+.badge{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:8px;font:700 24px Cinzel,serif;color:#1b1610;margin-right:10px;vertical-align:middle}
+.verdict{display:flex;align-items:center;margin:0 0 14px;font-size:17px}
+.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.src div{background:var(--stone);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;color:var(--mute)}
+.src strong{display:block;font:700 20px Cinzel,serif;color:var(--ink)}
+.card h3{font:600 15px Cinzel,serif;color:var(--gold);margin:18px 0 6px}
+.card ul{margin:0;padding-left:20px}.card li{margin:4px 0}
+.card .why{margin:0}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+@media(max-width:600px){.cells{gap:8px;padding:10px}.spec{width:70px;font-size:12px}.lab small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.spec{transition:none}}
