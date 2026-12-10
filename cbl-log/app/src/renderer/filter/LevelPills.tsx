@@ -22,10 +22,9 @@ const UNAVAILABLE_TITLE: Partial<Record<LevelFilterStatus, string>> = {
 
 /** Tooltip of one usable pill: what it shows now and what a click does. */
 function pillTitle(label: string, on: boolean): string {
-  const state = on
+  return on
     ? t("Lignes {level} affichées : cliquez pour les masquer.", { level: label })
     : t("Lignes {level} masquées : cliquez pour les afficher.", { level: label });
-  return `${state}\n${t("Les lignes de suite (stack traces…) suivent le niveau de leur enregistrement.")}`;
 }
 
 /**
