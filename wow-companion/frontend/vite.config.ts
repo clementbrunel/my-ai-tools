@@ -33,6 +33,16 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
+            // cartes du jeu (wowhead) : zones, instances, continents
+            urlPattern: /^https:\/\/wow\.zamimg\.com\/images\/wow\/.*\/maps\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'game-maps',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /^https:\/\/render\.worldofwarcraft\.com\/.*/,
             handler: 'CacheFirst',
             options: {

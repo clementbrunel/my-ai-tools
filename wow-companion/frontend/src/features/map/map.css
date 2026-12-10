@@ -1,0 +1,61 @@
+.map-controls{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.map-controls .tabs{margin:0;flex:1 1 auto}
+.map-controls .tab{background:none;border-left:0;border-right:0;border-top:0;cursor:pointer}
+.map-level{display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:500}
+.map-level select{min-width:84px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--stone);color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}
+.map-level select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.map-frame{position:relative;border:1px solid var(--line);border-radius:12px;background:radial-gradient(600px 400px at 50% 30%,#1f3340 0,#13202a 70%);overflow:hidden;box-shadow:0 20px 50px #0008}
+.map{display:block;width:100%;height:auto;touch-action:manipulation;background:#3a3226}
+.map-frame{aspect-ratio:auto}
+.pin-zone{cursor:pointer}
+.pin-zone rect:first-of-type{stroke:#000;stroke-width:1.2}
+.pin-zone:hover rect:first-of-type,.pin-zone:focus-visible rect:first-of-type{stroke:var(--gold);stroke-width:2}
+.pin-zone:focus-visible{outline:none}
+.pin-zone.dim{opacity:.35}
+.pin-zone text{text-anchor:middle;font-family:"Alegreya Sans",sans-serif;pointer-events:none;paint-order:stroke}
+.pin-lv{font-size:10.5px;font-weight:700;fill:#fff;stroke:#0006;stroke-width:1.5px}
+.pin-name{font-size:8.5px;font-weight:700;fill:#fff;stroke:#000c;stroke-width:2.6px}
+.pin{stroke:#000;stroke-width:1}
+.pin.dungeon{fill:var(--gold)}
+.pin.raid{fill:#e08cff}
+.pin.off{opacity:.35}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:14px;margin:12px 0 0}
+.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.map-legend i{display:inline-block;width:14px;height:14px;border-radius:4px}
+.map-legend .lg-pin{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;border:1px solid #000}
+.lg-pin.dungeon{background:var(--gold)}.lg-pin.raid{background:#e08cff}
+.dungeon-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dungeon-list li.off{opacity:.4}
+.dungeon-list a{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--stone);color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.dungeon-list a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dl-lv{flex:none;display:inline-grid;place-items:center;min-width:58px;padding:4px 6px;border-radius:6px;font:700 14px "Alegreya Sans",sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000a}
+.dl-name{display:flex;flex-direction:column;font-weight:700;line-height:1.25}
+.dl-name small{font-weight:400;color:var(--mute)}
+.dungeon-list.compact{grid-template-columns:1fr;margin-top:10px}
+.map-source{font-size:14px;margin-top:16px}
+.mute{color:var(--mute)}
+.crumbs{margin:0 0 10px;color:var(--mute);font-size:15px}
+.crumbs a{text-decoration:none}
+.zone-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.zone-head h1{margin:0}
+.zone-head .sub{margin:4px 0 0}
+.dl-lv.big{min-width:76px;font-size:18px;padding:8px}
+.map-img{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 20px 50px #0008;background:#3a3226}
+.map-img img{display:block;width:100%;height:auto}
+.map-none{padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.zone-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:20px 0 10px}
+.zone-row h2{margin:0}
+/* Bureau : carte à hauteur d'écran + liste à côté */
+.zone-info p:first-child{margin-top:12px}
+@media(min-width:900px){
+  .map-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+  .map-col{position:sticky;top:16px;width:min-content}
+  .map-frame{width:fit-content}
+  .map{width:auto;height:calc(100vh - 320px);min-height:440px}
+  .list-col h2{margin-top:0}
+  .list-col .dungeon-list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .zone-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:24px;align-items:start}
+  .zone-layout .map-img{position:sticky;top:16px}
+  .zone-info .zone-row{margin-top:0}
+  .zone-info .dungeon-list{grid-template-columns:1fr}
+}
