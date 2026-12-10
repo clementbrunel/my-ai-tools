@@ -47,6 +47,8 @@ interface Props {
    * the view to the scan front, blank until the scan ends).
    */
   growing?: boolean | undefined;
+  /** The view is being rebuilt by a filter ("filter") or a search is running ("search"): a loader is shown over the rows. */
+  busy?: "filter" | "search" | undefined;
   /** Line number of the current search match (outlined). */
   currentMatchRow?: number | undefined;
   /**
@@ -91,7 +93,7 @@ interface Props {
 }
 
 /** Virtualized, fixed-height-row view of a tab's lines. Follow mode keeps the end in view. */
-export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, growing = false, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
+export function LogViewport({ cache, total: realTotal, base, marks, format, filtered = false, highlight, follow, reveal, growing = false, busy, currentMatchRow, matchDensity, anchorLine, onRowDoubleClick, rowActionLabel, onSearchText, onFilterText, onGotoLine, onGotoTime, sources, fileRows, viewRowRef, initialRow, onFollowChange, onLeave, fetchRows, onNotice, fontFamily, fontSize = DEFAULT_FONT_SIZE, showLineNumbers = true }: Props) {
   const rowHeight = rowHeightFor(fontSize);
   // Following a growing file: show only the rows the cache can already give. The new lines are being
   // fetched; rendering them now would paint blank rows at the bottom that fill in a moment later.
@@ -609,6 +611,11 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
 
   return (
     <div className="viewport-wrap">
+      {busy && (
+        <div className={`viewport-busy viewport-busy-${busy}`} role="status" aria-label={t("Chargement…")}>
+          <span className="viewport-busy-spinner" aria-hidden="true" />
+        </div>
+      )}
       <div
         ref={scrollerRef}
         className={showLineNumbers ? "viewport" : "viewport no-line-numbers"}

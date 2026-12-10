@@ -146,6 +146,9 @@ export function App() {
   const [dockerList, setDockerList] = useState<DockerListResult | undefined>();
   /** Docker tabs whose history is being extended. */
   const [loadingMore, setLoadingMore] = useState<ReadonlySet<TabId>>(new Set());
+  /** Tabs whose filter (levels, text, fold) has been sent to the engine and not yet answered: the view is about to change. */
+  const [filterPending, setFilterPending] = useState<ReadonlySet<TabId>>(new Set());
+  const filterPendingCount = useRef(new Map<TabId, number>());
   const [userFormats, setUserFormats] = useState<LogFormat[]>([]);
   const detecting = useRef(new Set<TabId>());
   const sessionReady = useRef(false);
@@ -419,6 +422,9 @@ export function App() {
       pendingShow.current = undefined;
       const keepLine = target?.line ?? topLine(tabId); // the view changes, the reader stays where they are
       const align = target?.align ?? "top";
+      const pending = filterPendingCount.current;
+      pending.set(tabId, (pending.get(tabId) ?? 0) + 1);
+      setFilterPending((s) => (s.has(tabId) ? s : new Set(s).add(tabId)));
       try {
         const engine = await withEngine();
         const { filterId } = await engine.request("setFilter", { tabId, filter, format: engineFormat });
@@ -447,6 +453,19 @@ export function App() {
       } catch (err) {
         appliedFilters.current.delete(tabId);
         setNotice({ text: t("Filtre : {error}", { error: errorText(err) }), isError: true });
+      } finally {
+        // a newer request on the same tab keeps the loader up until it is answered too
+        const left = (pending.get(tabId) ?? 1) - 1;
+        if (left > 0) pending.set(tabId, left);
+        else {
+          pending.delete(tabId);
+          setFilterPending((s) => {
+            if (!s.has(tabId)) return s;
+            const next = new Set(s);
+            next.delete(tabId);
+            return next;
+          });
+        }
       }
     },
     [withEngine, topLine, locate, showAt],
@@ -1108,6 +1127,13 @@ export function App() {
   const filterProgress = active ? filterStatus(active) : undefined;
   const filterCache = active?.filterId ? runtime?.filterCache : undefined;
   const filtered = isFilteredNow(active, runtime);
+  // Loader over the log while the view is being rebuilt (filter or levels changed, scan in progress) or a search runs.
+  const viewBusy: "filter" | "search" | undefined =
+    active && (filterPending.has(active.info.tabId) || (!!active.filterId && !filterProgress?.done && !filterProgress?.error))
+      ? "filter"
+      : active?.search?.id && !status?.done && !status?.error
+        ? "search"
+        : undefined;
   // Copy reads rows the way the viewport shows them: through the filter only while it is in force.
   const copyFilterId = filtered ? active?.filterId : undefined;
   const fetchRows = useCallback(
@@ -1541,6 +1567,7 @@ export function App() {
             filtered={filtered}
             reveal={reveal?.forKey === currentViewKey ? reveal : undefined}
             growing={filtered && !filterProgress?.done}
+            busy={viewBusy}
             currentMatchRow={active.search?.current?.row}
             matchDensity={matchDensity}
             anchorLine={anchor?.tabId === active.info.tabId && (!filtered || active.filterSuspended) ? anchor.line : undefined}
