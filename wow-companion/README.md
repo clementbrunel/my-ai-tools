@@ -36,6 +36,21 @@ depuis Chrome Android et « Installer l'application ».
 Variables du backend : `BLIZZARD_REGION` (défaut `eu`), `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET`
 (client créé sur https://develop.battle.net/access/clients). Le secret ne quitte jamais le serveur.
 
+## Tests
+
+```bash
+cd wow-companion/frontend && npm test   # Vitest + Testing Library (jsdom)
+cd wow-companion/backend && mvn verify  # JUnit 5, Mockito, MockMvc
+```
+
+- **Frontend** : moteur du calculateur (budget, lignes, flèches, retrait, lien de partage), cohérence des
+  données importées (talents des 9 classes, zones/instances/pastilles de la carte, tier list), filtres de
+  niveau, stockage local, réécriture des images de l'aperçu, rendu de la page tier list.
+- **Backend** : extraction du JSON des pages d'armurerie, normalisation d'une fiche (en-tête, ordre et détail
+  des objets, talents, stats, métiers), cache, validation et codes HTTP de `/api/characters`.
+  Pages d'armurerie réduites dans `backend/src/test/resources/armory/` (noms tiers anonymisés).
+- La CI GitHub (`wow-companion – Frontend CI` / `Backend CI`) lance ces tests à chaque push.
+
 ## Aperçu dans un artefact claude.ai
 
 Un artefact « WoW Forever Companion — aperçu » montre l'état courant de l'app :
