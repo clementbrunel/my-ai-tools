@@ -56,7 +56,7 @@ import { StatusBar } from "./tabs/StatusBar";
 import { TabBar } from "./tabs/TabBar";
 import { ConfirmClosePanel } from "./tabs/ConfirmClosePanel";
 import { findRowAtTime, parseGotoInput, resolveTarget, wallClockOf, type GotoTimeResult } from "./formats/goto-time";
-import { filterStatus, initialTabsState, searchStatus, tabLabel, tabsReducer, type TabState } from "./tabs/tabs-reducer";
+import { filterStatus, initialTabsState, searchStatus, tabLabel, tabsReducer, tabUri, type TabState } from "./tabs/tabs-reducer";
 import { SearchBar } from "./search/SearchBar";
 import { useMatchDensity } from "./search/useMatchDensity";
 import { LogViewport } from "./viewer/LogViewport";
@@ -276,14 +276,14 @@ export function App() {
    * The encoding is forced when `opts.encoding` (or the restored tab) says so, else detected by the engine.
    */
   const openFile = useCallback(
-    async (path: string, restore?: SessionTab, opts: { encoding?: Encoding; index?: number } = {}): Promise<{ ok: true } | { ok: false; message: string }> => {
+    async (path: string, restore?: SessionTab, opts: { encoding?: Encoding; index?: number } = {}): Promise<{ ok: true; tabId: TabId } | { ok: false; message: string }> => {
       const engine = await withEngine();
       const key = pathKey(path);
       const docker = parseDockerUri(path);
       const existing = [...runtimes.current.entries()].find(([, rt]) => rt.pathKey === key);
       if (existing) {
         dispatch({ type: "activated", tabId: existing[0] });
-        return { ok: true };
+        return { ok: true, tabId: existing[0] };
       }
       const openId = crypto.randomUUID();
       setOpening((o) => ({ ...o, [openId]: { name: docker?.name ?? baseName(path), progress: 0 } }));
@@ -333,7 +333,7 @@ export function App() {
           if (restore.ruleSetId) dispatch({ type: "ruleSetChosen", tabId: info.tabId, ruleSetId: restore.ruleSetId });
           if (restore.filter) dispatch({ type: "filterChanged", tabId: info.tabId, filter: restore.filter });
         }
-        return { ok: true };
+        return { ok: true, tabId: info.tabId };
       } catch (err) {
         return { ok: false, message: err instanceof Error ? err.message : String(err) };
       } finally {
@@ -471,15 +471,33 @@ export function App() {
     [withEngine, topLine, locate, showAt],
   );
 
+  /** Records an opened tab in the recent list and gives it back the name the user chose for it there, unless it has one. */
+  const addRecent = useCallback((uri: string, tabId: TabId) => {
+    void window.cblLog
+      .addRecentFile(uri)
+      .then((name) => {
+        const tab = stateRef.current.tabs.find((t) => t.info.tabId === tabId);
+        if (name && !tab?.customName) dispatch({ type: "renamed", tabId, name });
+      })
+      .catch(() => undefined);
+  }, []);
+
+  /** Tab renamed by the user: the name is kept in the recent list too (empty = back to the file name). */
+  const renameTab = useCallback((tabId: TabId, name: string) => {
+    dispatch({ type: "renamed", tabId, name });
+    const tab = stateRef.current.tabs.find((t) => t.info.tabId === tabId);
+    if (tab && !tab.merged) void window.cblLog.renameRecentFile(tabUri(tab), name).catch(() => undefined);
+  }, []);
+
   const openPaths = useCallback(
     async (paths: string[]) => {
       for (const path of paths) {
         const result = await openFile(path);
-        if (result.ok) void window.cblLog.addRecentFile(path).catch(() => undefined);
+        if (result.ok) addRecent(path, result.tabId);
         else setNotice({ text: `${baseName(path)} : ${result.message}`, isError: true });
       }
     },
-    [openFile],
+    [openFile, addRecent],
   );
 
   const restoreSession = useCallback(
@@ -529,11 +547,11 @@ export function App() {
       for (const name of names) {
         const uri = dockerUri({ context, name });
         const result = await openFile(uri);
-        if (result.ok) void window.cblLog.addRecentFile(uri).catch(() => undefined);
+        if (result.ok) addRecent(uri, result.tabId);
         else setNotice({ text: `${name} : ${result.message}`, isError: true });
       }
     },
-    [dockerList?.context, openFile],
+    [dockerList?.context, openFile, addRecent],
   );
 
   /** "Charger plus d'historique": the engine rebuilds the spool with 10x more lines; the view stays on its line. */
@@ -1509,7 +1527,7 @@ export function App() {
             onActivate={(tabId) => dispatch({ type: "activated", tabId })}
             onClose={closeTab}
             onCloseMany={closeMany}
-            onRename={(tabId, name) => dispatch({ type: "renamed", tabId, name })}
+            onRename={renameTab}
             onMove={(tabId, beforeId) => dispatch({ type: "moved", tabId, ...(beforeId ? { beforeId } : {}) })}
             onOpen={() => void window.cblLog.openFileDialog().then(openPaths)}
             docker={dockerEnabled ? { open: dockerOpen, onToggle: () => setDockerOpen((o) => !o) } : undefined}

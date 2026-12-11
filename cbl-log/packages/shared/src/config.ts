@@ -160,9 +160,18 @@ export function withRecentSearch(list: readonly SearchHistoryEntry[], entry: Sea
   return [entry, ...list.filter((e) => !same(e))].slice(0, max);
 }
 
+/** A file of the recent list: its path (or `docker://` URI) and the tab name the user gave it, if any. */
+export const recentFileSchema = z.object({
+  path: z.string().min(1),
+  /** Name given by the user to the tab, restored at reopening and shown in the menu; absent = file name. */
+  customName: z.string().min(1).optional(),
+});
+export type RecentFile = z.infer<typeof recentFileSchema>;
+
 export const recentSchema = z.object({
   schemaVersion: z.literal(1),
-  files: z.array(z.string().min(1)).default([]),
+  /** Most recent first; a bare string is an entry written before names were kept. */
+  files: z.array(z.union([z.string().min(1).transform((path): RecentFile => ({ path })), recentFileSchema])).default([]),
   /** Search bar history, most recent first (settings.searchHistorySize entries at most). */
   searches: z.array(searchHistoryEntrySchema).default([]),
 });
