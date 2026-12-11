@@ -10,6 +10,7 @@ import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { MatchMarkers } from "./MatchMarkers";
 import { comparePos, containsPos, formatRows, isCollapsed, isMultiline, MAX_COPY_ROWS, ordered, rowCount, rowSpan, selectionText, splitSegments, type TextPos, type TextSelection } from "./selection";
 import { columnAt, wordAt } from "./text-target";
+import { selectionStopsFollow, shouldPinToEnd } from "./follow";
 import { isAtBottom, isScaled, contentHeight, rowToScrollTop, scrollTopToRow, scrollTopToRowFloat, visibleRange } from "./viewport-math";
 import { DEFAULT_FONT_SIZE, fmtNumber, fontStack, rowHeightFor } from "@cbl-log/shared";
 import { t } from "@cbl-log/shared";
@@ -169,6 +170,13 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     [],
   );
 
+  // Selected text (drag, double / triple click, right-click on a word) holds the view: follow is
+  // switched off so that the button says so, and pressing it again goes back to the end.
+  useEffect(() => {
+    if (selectionStopsFollow(selection, latest.current.follow)) onFollowChange(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection]);
+
   // "Clear" moves the origin: the old selection no longer means anything.
   useEffect(() => {
     setAllSelected(false);
@@ -247,13 +255,10 @@ export function LogViewport({ cache, total: realTotal, base, marks, format, filt
     if (!el || viewportHeight === 0) return;
     const justEnabled = follow && !wasFollowing.current;
     wasFollowing.current = follow;
-    if (follow && (justEnabled || !userUnpinned.current)) {
+    if (shouldPinToEnd({ follow, justEnabled, userUnpinned: userUnpinned.current, dragging: !!drag.current })) {
       userUnpinned.current = false;
-      // text being selected (or aimed by the menu) must not be scrolled away by incoming lines
-      if (isCollapsed(selectionRef.current) && !drag.current) {
-        el.scrollTop = el.scrollHeight - el.clientHeight;
-        commitScroll(el.scrollTop);
-      }
+      el.scrollTop = el.scrollHeight - el.clientHeight;
+      commitScroll(el.scrollTop);
     } else if (!follow && !restored.current) {
       el.scrollTop = rowToScrollTop(latest.current.initialRow, viewportHeight, total, rowHeight);
       commitScroll(el.scrollTop);
