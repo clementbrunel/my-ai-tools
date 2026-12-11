@@ -2,9 +2,23 @@ import { useEffect, useState } from 'react'
 import type { Lang } from '../apps'
 
 export const ui = {
-  fr: { sub: 'Apps & outils', scroll: 'Défiler', swipe: 'Glisser', aboutT: 'Quatre projets. Un développeur.', aboutP: 'Je conçois et développe des applications web et des outils pour développeurs. Écris-moi, ou regarde le code.', legal: 'Mentions légales' },
-  en: { sub: 'Apps & tools', scroll: 'Scroll', swipe: 'Swipe', aboutT: 'Four projects. One developer.', aboutP: 'I design and build web apps and developer tools. Reach out, or read the code.', legal: 'Legal notice' },
+  fr: { sub: 'Apps & outils', scroll: 'Défiler', swipe: 'Glisser', aboutP: 'Je conçois et développe des applications web et des outils pour développeurs. Écris-moi, ou regarde le code.', legal: 'Mentions légales' },
+  en: { sub: 'Apps & tools', scroll: 'Scroll', swipe: 'Swipe', aboutP: 'I design and build web apps and developer tools. Reach out, or read the code.', legal: 'Legal notice' },
 } satisfies Record<Lang, Record<string, string>>
+
+/** Number of projects in words, for the about title (falls back to digits). */
+const NUMBERS: Record<Lang, string[]> = {
+  fr: ['Zéro', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'],
+  en: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'],
+}
+
+/** About title, e.g. « Cinq projets. Un développeur. » — follows the number of entries in apps.ts. */
+export const aboutTitle = (lang: Lang, n: number) => {
+  const count = NUMBERS[lang][n] ?? String(n)
+  return lang === 'fr'
+    ? `${count} projet${n > 1 ? 's' : ''}. Un développeur.`
+    : `${count} project${n > 1 ? 's' : ''}. One developer.`
+}
 
 export const initialLang = (): Lang => {
   try { const s = localStorage.getItem('lang'); if (s === 'fr' || s === 'en') return s } catch { /* storage unavailable */ }

@@ -14,12 +14,21 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 | `prono-core/`      | `prono-core`      | Full-stack World Cup 2026 betting app (Java/Spring + React)              | active |
 | `my-house/`        | `my-house`        | Home Assistant setup (NAS Docker or Pi 3B+ HAOS) + Somfy RTS/Zigbee      | wip |
 | `my-money-hub/`    | `my-money-hub`    | Personal multi-bank/insurance account aggregator (Java/Spring + React), self-hosted alternative to Linxo | wip |
-| `showcase/` | `showcase` | Static FR/EN catalogue page promoting my public apps (BienvenueBébé, prono-core, cbl-log, ai-env-manager) — Vite + React; cards driven by `src/apps.ts` | active |
+| `showcase/` | `showcase` | Static FR/EN catalogue page promoting my public apps (BienvenueBébé, prono-core, cbl-log, ai-env-manager, Forever Companion) — Vite + React; cards driven by `src/apps.ts` | active |
 | `cbl-log/` | `cbl-log` | Real-time Windows log viewer, modern customizable BareTail replacement with rolling-file support (Electron + TypeScript + React) — v2.0.0, see `cbl-log/docs/` | active |
+| `wow-companion/` | `wow-companion` | WoW Forever companion PWA (tier list, talent calculator, world map, characters via Blizzard armory) — React/Vite PWA + Java/Spring Boot backend | wip |
 | `spec-merger/` | `spec-merger` | Merges a project's Word spec with its JWAY JXML source into a single editable, version-tracked markdown (Java/Spring Boot + React + Postgres) | active |
 
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
 (text added via HTML, never in the image). Generated/personal content goes in `perso/projets/`, which is git-ignored.
+
+## Language
+
+Code, comments, identifiers, commit messages and PRs are in English in every sub-project, even when the UI is in French. Talk to the user in French.
+
+## Per-tool context
+
+Each tool has its own `CLAUDE.md` (commands, pitfalls) that points to its README; stay in the tool's directory unless asked otherwise. Dev ports 3001/8091 are shared by `my-money-hub` and `spec-merger`.
 
 ## Adding a new tool
 
@@ -30,7 +39,7 @@ Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds print
 ## GitHub issues & PRs
 
 Every issue/PR gets a label matching the sub-project directory it belongs to (`ai-env-manager`,
-`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`) so work stays filterable by tool in
+`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`, `wow-companion`) so work stays filterable by tool in
 this monorepo. See `.claude/skills/github-issue-pr/` for the convention and how to apply it.
 
 ## Weekly dependency routine
@@ -59,4 +68,4 @@ npm run dev       # build + run
 npm start         # run dist/index.js
 ```
 
-No tests, no linter.
+Tests exist in some tools (`npm test` in ai-env-manager and cbl-log, Maven/Vitest in prono-core); check each tool's own `CLAUDE.md`/README.

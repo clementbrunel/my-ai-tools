@@ -1,0 +1,749 @@
+{
+ "search": [
+  {
+   "region": "eu",
+   "slug": "hasto-forever",
+   "name": "Hasto",
+   "surname": "Forever",
+   "level": 37,
+   "characterClass": {
+    "id": 1,
+    "name": "Guerrier",
+    "slug": "warrior"
+   },
+   "race": {
+    "id": 1,
+    "name": "Humain",
+    "slug": "human"
+   },
+   "faction": "ALLIANCE",
+   "ruleset": "Normal",
+   "avatar": "https://render.worldofwarcraft.com/forever-eu/character/6947/246/6876406-avatar.jpg",
+   "lastUpdated": "2026-12-08T01:42:59Z"
+  }
+ ],
+ "profiles": {
+  "eu/hasto-forever": {
+   "summary": {
+    "region": "eu",
+    "slug": "hasto-forever",
+    "name": "Hasto",
+    "surname": "Forever",
+    "level": 37,
+    "characterClass": {
+     "id": 1,
+     "name": "Guerrier",
+     "slug": "warrior"
+    },
+    "race": {
+     "id": 1,
+     "name": "Humain",
+     "slug": "human"
+    },
+    "faction": "ALLIANCE",
+    "ruleset": "Normal",
+    "avatar": "https://render.worldofwarcraft.com/forever-eu/character/6947/246/6876406-avatar.jpg",
+    "lastUpdated": "2026-12-08T01:42:59Z"
+   },
+   "render": "https://render.worldofwarcraft.com/forever-eu/character/6947/246/6876406-main-raw.png",
+   "background": "https://render.worldofwarcraft.com/profile-backgrounds/v2/armory_bg_race_human.jpg",
+   "gear": [
+    {
+     "slot": "head",
+     "slotName": "Tête",
+     "itemId": 250528,
+     "name": "Heaume de vétéran en anneaux argentés",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133141.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Tête",
+     "binding": "Lié quand ramassé",
+     "armor": 163,
+     "stats": [
+      "+10 Force",
+      "+9 Endurance"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": "Niveau 20 requis",
+     "description": null
+    },
+    {
+     "slot": "shoulder",
+     "slotName": "Epaules",
+     "itemId": 3840,
+     "name": "Epaulières en fer émeraude",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135040.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Epaule",
+     "binding": "Lié quand équipé",
+     "armor": 153,
+     "stats": [
+      "+4 Force",
+      "+7 Endurance"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": "Niveau 27 requis",
+     "description": null
+    },
+    {
+     "slot": "back",
+     "slotName": "Dos",
+     "itemId": 281319,
+     "name": "Cape de guerre de golem",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133772.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Tissu",
+     "inventoryType": "Dos",
+     "binding": "Lié quand ramassé",
+     "armor": 24,
+     "stats": [
+      "+6 Force",
+      "+72 Armure bonus"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "chest",
+     "slotName": "Torse",
+     "itemId": 6972,
+     "name": "Haubert en acier trempé",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132629.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Torse",
+     "binding": "Lié quand ramassé",
+     "armor": 218,
+     "stats": [
+      "+5 Force",
+      "+14 Endurance"
+     ],
+     "effects": [
+      "Utiliser : Augmente la rage de 30. (1 h de recharge.)"
+     ],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "shirt",
+     "slotName": "Chemise",
+     "itemId": 3342,
+     "name": "Chemise du capitaine Sander",
+     "quality": "COMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135018.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Divers",
+     "inventoryType": "Chemise",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "wrist",
+     "slotName": "Poignets",
+     "itemId": 14770,
+     "name": "Garde-bras de ravageur",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132601.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Poignets",
+     "binding": "Lié quand équipé",
+     "armor": 101,
+     "stats": [
+      "+4 Agilité",
+      "+7 Force"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": "Niveau 35 requis",
+     "description": null
+    },
+    {
+     "slot": "hand",
+     "slotName": "Mains",
+     "itemId": 3485,
+     "name": "Gantelets en fer émeraude",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132939.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Mains",
+     "binding": "Lié quand équipé",
+     "armor": 124,
+     "stats": [
+      "+5 Force",
+      "+6 Endurance"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": "Niveau 25 requis",
+     "description": null
+    },
+    {
+     "slot": "waist",
+     "slotName": "Taille",
+     "itemId": 10329,
+     "name": "Ceinture écarlate",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132495.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Taille",
+     "binding": "Lié quand équipé",
+     "armor": 136,
+     "stats": [
+      "+12 Force",
+      "+10 Endurance"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": "Cotte de mailles de la croisade écarlate",
+     "requirements": "Niveau 32 requis",
+     "description": null
+    },
+    {
+     "slot": "leg",
+     "slotName": "Jambes",
+     "itemId": 9624,
+     "name": "Chausses du coureur",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/134588.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Cuir",
+     "inventoryType": "Jambes",
+     "binding": "Lié quand ramassé",
+     "armor": 101,
+     "stats": [
+      "+18 Agilité",
+      "+3 Force",
+      "+6 Endurance"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "foot",
+     "slotName": "Pieds",
+     "itemId": 277234,
+     "name": "Bottines empressées",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132535.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Mailles",
+     "inventoryType": "Pieds",
+     "binding": "Lié quand ramassé",
+     "armor": 132,
+     "stats": [
+      "+5 Agilité",
+      "+5 Force"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "leftFinger",
+     "slotName": "1er anneau",
+     "itemId": 2933,
+     "name": "Sceau de Wrynn",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133347.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Divers",
+     "inventoryType": "Doigt",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [
+      "+4 Intelligence",
+      "+3 Agilité",
+      "+3 Force",
+      "+4 Endurance",
+      "+3 Esprit"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "rightFinger",
+     "slotName": "2e anneau",
+     "itemId": 270053,
+     "name": "Anneau de la ruine",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133350.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Divers",
+     "inventoryType": "Doigt",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [
+      "+6 Agilité",
+      "+4 Force"
+     ],
+     "effects": [],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "leftTrinket",
+     "slotName": "1er bijou",
+     "itemId": 273298,
+     "name": "Longue-vue de Mirette",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/134440.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Divers",
+     "inventoryType": "Bijou",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [
+      "+1 Esprit"
+     ],
+     "effects": [
+      "Utiliser : Vous permet de voir au loin."
+     ],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": "Niveau 18 requis",
+     "description": "Mmmrrgglumg Cookie grgl mrg mllgrgrm. – Mirette, ancienne vigie navale"
+    },
+    {
+     "slot": "rightTrinket",
+     "slotName": "2e bijou",
+     "itemId": 280766,
+     "name": "Sacoche de potions",
+     "quality": "UNCOMMON",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133633.jpg",
+     "itemClass": "Armure",
+     "itemSubclass": "Divers",
+     "inventoryType": "Bijou",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [],
+     "effects": [
+      "Utiliser : Plongez la main dedans et espérez avoir de la chance. (10 min de recharge.)"
+     ],
+     "weaponDamage": null,
+     "weaponSpeed": null,
+     "weaponDps": null,
+     "set": null,
+     "requirements": null,
+     "description": "Toutes les potions ne sont pas propres à la consommation."
+    },
+    {
+     "slot": "weapon",
+     "slotName": "Main droite",
+     "itemId": 271766,
+     "name": "Marteau de soulèvement",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133046.jpg",
+     "itemClass": "Arme",
+     "itemSubclass": "Masse",
+     "inventoryType": "Deux mains",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [
+      "+32 Puissance d’attaque",
+      "+60 Armure bonus"
+     ],
+     "effects": [],
+     "weaponDamage": "Dégâts : 73 - 110",
+     "weaponSpeed": "Vitesse 3,30",
+     "weaponDps": "(27,7 dégâts par seconde)",
+     "set": null,
+     "requirements": null,
+     "description": null
+    },
+    {
+     "slot": "ranged",
+     "slotName": "À distance",
+     "itemId": 274160,
+     "name": "Hache de jet de rage hurane",
+     "quality": "RARE",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135421.jpg",
+     "itemClass": "Arme",
+     "itemSubclass": "Armes de jet",
+     "inventoryType": "Armes de jet",
+     "binding": "Lié quand ramassé",
+     "armor": null,
+     "stats": [
+      "+4 Force",
+      "+40 Armure bonus"
+     ],
+     "effects": [],
+     "weaponDamage": "Dégâts : 27 - 51",
+     "weaponSpeed": "Vitesse 1,80",
+     "weaponDps": "(21,7 dégâts par seconde)",
+     "set": null,
+     "requirements": "Niveau 31 requis",
+     "description": null
+    }
+   ],
+   "specs": [
+    {
+     "id": "arms",
+     "name": "Armes",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132292.jpg",
+     "spentPoints": 28,
+     "active": true,
+     "talents": [
+      {
+       "id": 135488,
+       "name": "Déviation",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132269.jpg",
+       "rank": 2,
+       "description": "Augmente de 2% vos chances de Parer."
+      },
+      {
+       "id": 135487,
+       "name": "Pourfendre amélioré",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132155.jpg",
+       "rank": 3,
+       "description": "Augmente de 35 % les dégâts de saignement infligés par votre technique Pourfendre."
+      },
+      {
+       "id": 135486,
+       "name": "Charge améliorée",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132337.jpg",
+       "rank": 1,
+       "description": "Augmente de 3 points la rage générée par votre technique Charge."
+      },
+      {
+       "id": 135485,
+       "name": "Maîtrise tactique améliorée",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/136031.jpg",
+       "rank": 3,
+       "description": "Votre Maîtrise tactique vous permet de conserver jusqu’à 15 points de rage supplémentaires lorsque vous changez de posture."
+      },
+      {
+       "id": 135483,
+       "name": "Fulgurance améliorée",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135275.jpg",
+       "rank": 2,
+       "description": "Augmente de 50% vos chances d'infliger un coup critique avec la technique Fulgurance."
+      },
+      {
+       "id": 135482,
+       "name": "Maîtrise de la Rage",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135881.jpg",
+       "rank": 1,
+       "description": "Génère 1 point de rage toutes les 3 s au combat et réduit la perte de rage en dehors des combats de 30 %."
+      },
+      {
+       "id": 135481,
+       "name": "Blessures profondes",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132090.jpg",
+       "rank": 3,
+       "description": "Vos coups critiques font saigner votre adversaire, lui infligeant 60 % des dégâts moyens de votre arme de mêlée pendant 12 sec."
+      },
+      {
+       "id": 135480,
+       "name": "Frappe transperçante",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135124.jpg",
+       "rank": 1,
+       "description": "Une attaque brutale qui inflige 75 % des dégâts de l’arme. Inflige 75 % des dégâts de l’arme supplémentaires contre les géants, les draconiens et les cibles sur une monture. Les cibles sur une monture sont désarçonnées."
+      },
+      {
+       "id": 135479,
+       "name": "Spécialisation Arme 2M",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132400.jpg",
+       "rank": 3,
+       "description": "Augmente de 6% les points de dégâts que vous infligez avec les armes à deux mains."
+      },
+      {
+       "id": 135478,
+       "name": "Empaler",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132312.jpg",
+       "rank": 2,
+       "description": "Augmente de 20% le bonus aux dégâts des coups critiques réussis avec vos techniques."
+      },
+      {
+       "id": 141974,
+       "name": "Exaltation sanguinaire",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135271.jpg",
+       "rank": 2,
+       "description": "Vos attaques en mêlée avec la main droite contre des adversaires affectés par Pourfendre ont 20 % de chances de permettre l’activation de Fulgurance."
+      },
+      {
+       "id": 135476,
+       "name": "Attaques circulaires",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132306.jpg",
+       "rank": 1,
+       "description": "Vos 5 prochaines attaques de mêlée touchent un adversaire proche supplémentaire."
+      },
+      {
+       "id": 135475,
+       "name": "Maître d’armes",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/1085608.jpg",
+       "rank": 2,
+       "description": "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\r\n\r\n    Hache/arme d’hast : augmente\r\n    vos chances de coup critique\r\n    de 2 %.\r\n\r\n    Masse/bâton : vos attaques\r\n    ignorent 6 % de l’Armure\r\n    de votre cible.\r\n\r\n    Épée : les attaques en mêlée\r\n    réussies ont 2 % de chances\r\n    de déclencher une attaque\r\n    supplémentaire contre la cible."
+      },
+      {
+       "id": 142604,
+       "name": "Heurtoir amélioré",
+       "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/132340.jpg",
+       "rank": 2,
+       "description": "Réduit le temps de recharge de votre technique Heurtoir de 5,0 s ainsi que son temps d’incantation et son temps de recharge global de 0,50 s. De plus, Heurtoir n’interrompt plus ni ne retarde votre attaque de mêlée."
+      }
+     ]
+    }
+   ],
+   "stats": [
+    {
+     "name": "General",
+     "stats": [
+      {
+       "key": "health",
+       "type": "WHOLE",
+       "value": 2125.0
+      },
+      {
+       "key": "rage",
+       "type": "WHOLE",
+       "value": 100.0
+      },
+      {
+       "key": "item-level",
+       "type": "WHOLE",
+       "value": null
+      },
+      {
+       "key": "movement-speed",
+       "type": "DECIMAL",
+       "value": 0.0
+      }
+     ]
+    },
+    {
+     "name": "Attributes",
+     "stats": [
+      {
+       "key": "strength",
+       "type": "WHOLE",
+       "value": 141.0
+      },
+      {
+       "key": "agility",
+       "type": "WHOLE",
+       "value": 87.0
+      },
+      {
+       "key": "intellect",
+       "type": "WHOLE",
+       "value": 29.0
+      },
+      {
+       "key": "stamina",
+       "type": "WHOLE",
+       "value": 124.0
+      }
+     ]
+    },
+    {
+     "name": "Enhancements",
+     "stats": [
+      {
+       "key": "critical-strike",
+       "type": "PERCENTAGE",
+       "value": 8.134
+      },
+      {
+       "key": "haste",
+       "type": "PERCENTAGE",
+       "value": 0.0
+      },
+      {
+       "key": "mastery",
+       "type": "PERCENTAGE",
+       "value": 0.0
+      },
+      {
+       "key": "bonus-armor",
+       "type": "WHOLE",
+       "value": 172.0
+      },
+      {
+       "key": "leech",
+       "type": "DECIMAL",
+       "value": null
+      },
+      {
+       "key": "versatility",
+       "type": "WHOLE",
+       "value": 0.0
+      },
+      {
+       "key": "avoidance",
+       "type": "DECIMAL",
+       "value": 0.0
+      }
+     ]
+    },
+    {
+     "name": "Attack",
+     "stats": [
+      {
+       "key": "damage",
+       "type": "RANGE",
+       "value": null
+      },
+      {
+       "key": "attack-power",
+       "type": "WHOLE",
+       "value": 405.0
+      },
+      {
+       "key": "attack-speed",
+       "type": "DECIMAL",
+       "value": 2.0
+      },
+      {
+       "key": "attack-dps",
+       "type": "DECIMAL",
+       "value": 60.055195
+      }
+     ]
+    },
+    {
+     "name": "Spell",
+     "stats": [
+      {
+       "key": "spell-power",
+       "type": "WHOLE",
+       "value": 0.0
+      },
+      {
+       "key": "mana-regen",
+       "type": "DECIMAL",
+       "value": 0.0
+      }
+     ]
+    },
+    {
+     "name": "Defense",
+     "stats": [
+      {
+       "key": "armor",
+       "type": "WHOLE",
+       "value": 1498.0
+      },
+      {
+       "key": "dodge",
+       "type": "PERCENTAGE",
+       "value": 7.0940003
+      },
+      {
+       "key": "parry",
+       "type": "PERCENTAGE",
+       "value": 6.96
+      },
+      {
+       "key": "block",
+       "type": "PERCENTAGE",
+       "value": 4.96
+      }
+     ]
+    }
+   ],
+   "professions": [
+    {
+     "name": "Mining",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/136248.jpg",
+     "skill": 162,
+     "max": 225,
+     "primary": true
+    },
+    {
+     "name": "Blacksmithing",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/136241.jpg",
+     "skill": 175,
+     "max": 225,
+     "primary": true
+    },
+    {
+     "name": "Cooking",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/133971.jpg",
+     "skill": 225,
+     "max": 225,
+     "primary": false
+    },
+    {
+     "name": "Fishing",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/136245.jpg",
+     "skill": 97,
+     "max": 150,
+     "primary": false
+    },
+    {
+     "name": "First Aid",
+     "icon": "https://render.worldofwarcraft.com/forever-eu/icons/56/135966.jpg",
+     "skill": 212,
+     "max": 225,
+     "primary": false
+    }
+   ],
+   "pvp": {
+    "honorableKills": 0,
+    "rank": 0
+   },
+   "armoryUrl": "https://worldofwarcraft.blizzard.com/fr-fr/forever/eu/armory/character/hasto-forever/"
+  }
+ }
+}

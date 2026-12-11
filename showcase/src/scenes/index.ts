@@ -4,6 +4,7 @@ import type { SceneProps } from '../components/SceneFrame'
 import AiEnvManagerScene from './AiEnvManagerScene'
 import BienvenueBebeScene from './BienvenueBebeScene'
 import CblLogScene from './CblLogScene'
+import ForeverScene from './ForeverScene'
 import PronoCoreScene from './PronoCoreScene'
 
 /** Maps `AppEntry.stage` to the component that renders the app's scene. */
@@ -12,4 +13,5 @@ export const scenes: Record<AppEntry['stage'], ComponentType<SceneProps>> = {
   bbb: BienvenueBebeScene,
   tail: CblLogScene,
   cli: AiEnvManagerScene,
+  forever: ForeverScene,
 }

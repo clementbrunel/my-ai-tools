@@ -7,9 +7,9 @@
 .hero h1 em { font-style:normal; color:transparent; -webkit-text-stroke:2px var(--ink) }
 .sub { margin-top:30px; font:11px var(--mono); letter-spacing:.18em; text-transform:uppercase; opacity:.6 }
 .icons { display:flex; gap:18px; margin-top:34px; position:relative; z-index:5 }
-.icons a { display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; transition:transform .4s cubic-bezier(.3,1.8,.5,1) }
+.icons a { display:flex; flex-direction:column; align-items:center; gap:8px; width:108px; cursor:pointer; transition:transform .4s cubic-bezier(.3,1.8,.5,1) }
 .icons a .ico { display:block; box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 30px -14px rgba(0,0,0,.8) }
-.icons a span:not(.ico) { font:600 11px var(--mono); letter-spacing:.06em; opacity:.75; transition:opacity .3s }
+.icons a span:not(.ico) { font:600 11px/1.35 var(--mono); letter-spacing:.06em; opacity:.75; transition:opacity .3s; text-align:center }
 .icons a:hover, .icons a:focus-visible { transform:translateY(-8px) scale(1.06) }
 .icons a:hover span:not(.ico), .icons a:focus-visible span:not(.ico) { opacity:1 }
 .cue { position:absolute; bottom:24px; left:50%; translate:-50% 0; display:flex; flex-direction:column; align-items:center; gap:10px; font:10px var(--mono); letter-spacing:.2em; text-transform:uppercase; opacity:.45 }
@@ -30,6 +30,11 @@
   .hero.has-img { place-content:start center; padding:11vh 0 0 }
   .hero.has-img h1 { font-size:clamp(44px,15vw,80px) }
   .hero-bg { left:-50vh; transform:none }
+  /* 5 apps on one row: narrower slots and icons, long names wrap */
+  .icons { gap:4px }
+  .icons a { width:66px }
+  .icons a .ico { width:54px !important; height:54px !important }
+  .icons a span:not(.ico) { font-size:9.5px; letter-spacing:.02em; hyphens:manual }
   /* swipe cue: horizontal arrow instead of the vertical line */
   .cue { flex-direction:row }
   .cue i { width:40px; height:1px; transform-origin:left; animation-name:cue-x }

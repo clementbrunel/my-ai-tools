@@ -1,0 +1,817 @@
+{
+ "classId": "guerrier",
+ "source": "wowhead.com/forever/talent-calc",
+ "importedAt": "2026-12-09",
+ "trees": [
+  {
+   "id": "161",
+   "name": "Armes",
+   "icon": "ability_warrior_savageblow",
+   "talents": [
+    {
+     "id": "105958",
+     "name": "Frappe héroïque améliorée",
+     "icon": "ability_rogue_ambush",
+     "row": 0,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 12282,
+     "definition": 135489,
+     "ranks": [
+      "Réduit le coût de votre technique Frappe héroïque de 1 point de rage.",
+      "Réduit le coût de votre technique Frappe héroïque de 2 points de rage.",
+      "Réduit le coût de votre technique Frappe héroïque de 3 points de rage."
+     ]
+    },
+    {
+     "id": "105957",
+     "name": "Déviation",
+     "icon": "ability_parry",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 16462,
+     "definition": 135488,
+     "ranks": [
+      "Augmente de 1% vos chances de Parer.",
+      "Augmente de 2% vos chances de Parer.",
+      "Augmente de 3% vos chances de Parer.",
+      "Augmente de 4% vos chances de Parer.",
+      "Augmente de 5% vos chances de Parer."
+     ]
+    },
+    {
+     "id": "105956",
+     "name": "Pourfendre amélioré",
+     "icon": "ability_gouge",
+     "row": 0,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12286,
+     "definition": 135487,
+     "ranks": [
+      "Augmente de 12 % les dégâts de saignement infligés par votre technique Pourfendre.",
+      "Augmente de 23 % les dégâts de saignement infligés par votre technique Pourfendre.",
+      "Augmente de 35 % les dégâts de saignement infligés par votre technique Pourfendre."
+     ]
+    },
+    {
+     "id": "105955",
+     "name": "Charge améliorée",
+     "icon": "ability_warrior_charge",
+     "row": 1,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 12285,
+     "definition": 135486,
+     "ranks": [
+      "Augmente de 3 points la rage générée par votre technique Charge.",
+      "Augmente de 6 points la rage générée par votre technique Charge."
+     ]
+    },
+    {
+     "id": "105954",
+     "name": "Maîtrise tactique améliorée",
+     "icon": "spell_nature_enchantarmor",
+     "row": 1,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 12295,
+     "definition": 135485,
+     "ranks": [
+      "Votre Maîtrise tactique vous permet de conserver jusqu’à 5 points de rage supplémentaires lorsque vous changez de posture.",
+      "Votre Maîtrise tactique vous permet de conserver jusqu’à 10 points de rage supplémentaires lorsque vous changez de posture.",
+      "Votre Maîtrise tactique vous permet de conserver jusqu’à 15 points de rage supplémentaires lorsque vous changez de posture."
+     ]
+    },
+    {
+     "id": "105952",
+     "name": "Fulgurance améliorée",
+     "icon": "inv_sword_05",
+     "row": 1,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 12290,
+     "definition": 135483,
+     "ranks": [
+      "Augmente de 25% vos chances d'infliger un coup critique avec la technique Fulgurance.",
+      "Augmente de 50% vos chances d'infliger un coup critique avec la technique Fulgurance."
+     ]
+    },
+    {
+     "id": "105951",
+     "name": "Maîtrise de la Rage",
+     "icon": "spell_holy_blessingofstamina",
+     "row": 2,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12296,
+     "definition": 135482,
+     "ranks": [
+      "Génère 1 point de rage toutes les 3 s au combat et réduit la perte de rage en dehors des combats de 30 %."
+     ],
+     "requires": "105954"
+    },
+    {
+     "id": "105950",
+     "name": "Blessures profondes",
+     "icon": "ability_backstab",
+     "row": 2,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12834,
+     "definition": 135481,
+     "ranks": [
+      "Vos coups critiques font saigner votre adversaire, lui infligeant 20 % des dégâts moyens de votre arme de mêlée pendant 12 sec.",
+      "Vos coups critiques font saigner votre adversaire, lui infligeant 40 % des dégâts moyens de votre arme de mêlée pendant 12 sec.",
+      "Vos coups critiques font saigner votre adversaire, lui infligeant 60 % des dégâts moyens de votre arme de mêlée pendant 12 sec."
+     ],
+     "requires": "105956"
+    },
+    {
+     "id": "105949",
+     "name": "Frappe transperçante",
+     "icon": "inv_spear_01",
+     "row": 3,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 1310222,
+     "definition": 135480,
+     "ranks": [
+      "Une attaque brutale qui inflige 75 % des dégâts de l’arme. Inflige 75 % des dégâts de l’arme supplémentaires contre les géants, les draconiens et les cibles sur une monture. Les cibles sur une monture sont désarçonnées."
+     ]
+    },
+    {
+     "id": "105948",
+     "name": "Spécialisation Arme 2M",
+     "icon": "inv_axe_09",
+     "row": 3,
+     "col": 1,
+     "maxRank": 3,
+     "spell": 12163,
+     "definition": 135479,
+     "ranks": [
+      "Augmente de 2% les points de dégâts que vous infligez avec les armes à deux mains.",
+      "Augmente de 4% les points de dégâts que vous infligez avec les armes à deux mains.",
+      "Augmente de 6% les points de dégâts que vous infligez avec les armes à deux mains."
+     ]
+    },
+    {
+     "id": "105947",
+     "name": "Empaler",
+     "icon": "ability_searingarrow",
+     "row": 3,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 16493,
+     "definition": 135478,
+     "ranks": [
+      "Augmente de 10% le bonus aux dégâts des coups critiques réussis avec vos techniques.",
+      "Augmente de 20% le bonus aux dégâts des coups critiques réussis avec vos techniques."
+     ],
+     "requires": "105950"
+    },
+    {
+     "id": "110524",
+     "name": "Exaltation sanguinaire",
+     "icon": "inv_sword_01",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 1289682,
+     "definition": 141974,
+     "ranks": [
+      "Vos attaques en mêlée avec la main droite contre des adversaires affectés par Pourfendre ont 10 % de chances de permettre l’activation de Fulgurance.",
+      "Vos attaques en mêlée avec la main droite contre des adversaires affectés par Pourfendre ont 20 % de chances de permettre l’activation de Fulgurance."
+     ]
+    },
+    {
+     "id": "105945",
+     "name": "Attaques circulaires",
+     "icon": "ability_rogue_slicedice",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12292,
+     "definition": 135476,
+     "ranks": [
+      "Vos 5 prochaines attaques de mêlée touchent un adversaire proche supplémentaire."
+     ]
+    },
+    {
+     "id": "105944",
+     "name": "Maître d’armes",
+     "icon": "garrison_weaponupgrade",
+     "row": 4,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 1290261,
+     "definition": 135475,
+     "ranks": [
+      "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 1 %.\n\n    Masse/bâton : vos attaques\n    ignorent 3 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 1 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
+      "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 2 %.\n\n    Masse/bâton : vos attaques\n    ignorent 6 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 2 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
+      "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 3 %.\n\n    Masse/bâton : vos attaques\n    ignorent 9 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 3 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
+      "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 4 %.\n\n    Masse/bâton : vos attaques\n    ignorent 12 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 4 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible.",
+      "Confère un avantage à vos attaques avec les armes de mêlée selon l’arme utilisée.\n\n    Hache/arme d’hast : augmente\n    vos chances de coup critique\n    de 5 %.\n\n    Masse/bâton : vos attaques\n    ignorent 15 % de l’Armure\n    de votre cible.\n\n    Épée : les attaques en mêlée\n    réussies ont 5 % de chances\n    de déclencher une attaque\n    supplémentaire contre la cible."
+     ]
+    },
+    {
+     "id": "110858",
+     "name": "Heurtoir amélioré",
+     "icon": "ability_warrior_decisivestrike",
+     "row": 5,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 12862,
+     "definition": 142604,
+     "ranks": [
+      "Réduit le temps de recharge de votre technique Heurtoir de 2.5 s ainsi que son temps d’incantation et son temps de recharge global de 0.25 s. De plus, Heurtoir n’interrompt plus ni ne retarde votre attaque de mêlée.",
+      "Réduit le temps de recharge de votre technique Heurtoir de 5.0 s ainsi que son temps d’incantation et son temps de recharge global de 0.50 s. De plus, Heurtoir n’interrompt plus ni ne retarde votre attaque de mêlée."
+     ]
+    },
+    {
+     "id": "105942",
+     "name": "Brise-genou amélioré",
+     "icon": "ability_shockwave",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12289,
+     "definition": 135473,
+     "ranks": [
+      "Confère à votre technique Brise-genou 5 % de chances d’immobiliser la cible pendant 5 sec.",
+      "Confère à votre technique Brise-genou 10 % de chances d’immobiliser la cible pendant 5 sec.",
+      "Confère à votre technique Brise-genou 15 % de chances d’immobiliser la cible pendant 5 sec."
+     ]
+    },
+    {
+     "id": "105941",
+     "name": "Frappe mortelle",
+     "icon": "ability_warrior_savageblow",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12294,
+     "definition": 135472,
+     "ranks": [
+      "Une attaque vicieuse qui inflige les dégâts de l’arme plus 85 et blesse la cible. L’efficacité des sorts de soins dont elle est la cible est réduite de 50 % pendant 10 sec."
+     ],
+     "requires": "105945"
+    }
+   ]
+  },
+  {
+   "id": "164",
+   "name": "Fureur",
+   "icon": "spell_nature_bloodlust",
+   "talents": [
+    {
+     "id": "105938",
+     "name": "Voix tonitruante",
+     "icon": "spell_nature_purge",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 12321,
+     "definition": 135469,
+     "ranks": [
+      "Augmente de 10 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 5 %.",
+      "Augmente de 20 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 10 %.",
+      "Augmente de 30 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 15 %.",
+      "Augmente de 40 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 20 %.",
+      "Augmente de 50 % la zone d’effet de vos cris et réduit le coût en rage de vos cris et hurlements de 25 %."
+     ]
+    },
+    {
+     "id": "105939",
+     "name": "Cruauté",
+     "icon": "ability_rogue_eviscerate",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 12320,
+     "definition": 135470,
+     "ranks": [
+      "Augmente de 1 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
+      "Augmente de 2 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
+      "Augmente de 3 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
+      "Augmente de 4 % vos chances d’infliger un coup critique avec vos attaques en mêlée.",
+      "Augmente de 5 % vos chances d’infliger un coup critique avec vos attaques en mêlée."
+     ]
+    },
+    {
+     "id": "110857",
+     "name": "Rage rémanente",
+     "icon": "ability_warrior_secondwind",
+     "row": 1,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 1323964,
+     "definition": 142603,
+     "ranks": [
+      "Augmente de 2 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
+      "Augmente de 4 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
+      "Augmente de 6 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
+      "Augmente de 8 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat.",
+      "Augmente de 10 s le délai précédant la déperdition des points de rage lorsque vous cessez le combat."
+     ]
+    },
+    {
+     "id": "105937",
+     "name": "Colère déchaînée",
+     "icon": "spell_nature_stoneclawtotem",
+     "row": 1,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 12322,
+     "definition": 135468,
+     "ranks": [
+      "Vous confère 12 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
+      "Vous confère 24 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
+      "Vous confère 36 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
+      "Vous confère 48 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme.",
+      "Vous confère 60 % de chances de gagner 1 points de rage supplémentaires quand vous infligez des dégâts en mêlée avec une arme."
+     ]
+    },
+    {
+     "id": "105953",
+     "name": "Précision furieuse",
+     "icon": "ability_warrior_incite",
+     "row": 2,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 1323963,
+     "definition": 135484,
+     "ranks": [
+      "Augmente de 4 % vos chances de toucher avec les attaques portées avec votre arme en main gauche.",
+      "Augmente de 7 % vos chances de toucher avec les attaques portées avec votre arme en main gauche.",
+      "Augmente de 10 % vos chances de toucher avec les attaques portées avec votre arme en main gauche."
+     ]
+    },
+    {
+     "id": "105935",
+     "name": "Hurlement perçant",
+     "icon": "spell_shadow_deathscream",
+     "row": 2,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12323,
+     "definition": 135466,
+     "ranks": [
+      "Les adversaires à moins de 10 m subissent un hébétement, réduisant leur vitesse de déplacement de 50 % pendant 6 sec."
+     ]
+    },
+    {
+     "id": "105934",
+     "name": "Folie sanguinaire",
+     "icon": "spell_shadow_summonimp",
+     "row": 2,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 16487,
+     "definition": 135465,
+     "ranks": [
+      "Régénère 1 % de votre total de points de vie en 6 sec après avoir reçu un coup critique ou avoir subi une attaque vous faisant perdre plus de 20 % de votre maximum de points de vie.",
+      "Régénère 2 % de votre total de points de vie en 6 sec après avoir reçu un coup critique ou avoir subi une attaque vous faisant perdre plus de 20 % de votre maximum de points de vie.",
+      "Régénère 3 % de votre total de points de vie en 6 sec après avoir reçu un coup critique ou avoir subi une attaque vous faisant perdre plus de 20 % de votre maximum de points de vie."
+     ]
+    },
+    {
+     "id": "105931",
+     "name": "Enrager",
+     "icon": "spell_shadow_unholyfrenzy",
+     "row": 2,
+     "col": 3,
+     "maxRank": 5,
+     "spell": 12317,
+     "definition": 135462,
+     "ranks": [
+      "Vous confère 30 % de chances d’infliger 2 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
+      "Vous confère 30 % de chances d’infliger 4 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
+      "Vous confère 30 % de chances d’infliger 6 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
+      "Vous confère 30 % de chances d’infliger 8 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts.",
+      "Vous confère 30 % de chances d’infliger 10 % de dégâts physiques supplémentaires pendant 12 sec après avoir été victime d’une attaque infligeant des dégâts."
+     ]
+    },
+    {
+     "id": "105933",
+     "name": "Spécialisation Ambidextrie",
+     "icon": "ability_dualwield",
+     "row": 3,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 23584,
+     "definition": 135464,
+     "ranks": [
+      "Augmente les dégâts infligés par votre arme tenue en main gauche de 5 % et la rage générée par les attaques portées avec votre arme en main gauche de 10 %.",
+      "Augmente les dégâts infligés par votre arme tenue en main gauche de 10 % et la rage générée par les attaques portées avec votre arme en main gauche de 20 %.",
+      "Augmente les dégâts infligés par votre arme tenue en main gauche de 15 % et la rage générée par les attaques portées avec votre arme en main gauche de 30 %.",
+      "Augmente les dégâts infligés par votre arme tenue en main gauche de 20 % et la rage générée par les attaques portées avec votre arme en main gauche de 40 %.",
+      "Augmente les dégâts infligés par votre arme tenue en main gauche de 25 % et la rage générée par les attaques portées avec votre arme en main gauche de 50 %."
+     ]
+    },
+    {
+     "id": "113636",
+     "name": "Frappes téméraires",
+     "icon": "ability_warrior_bloodfrenzy",
+     "row": 3,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 1329555,
+     "definition": 145966,
+     "ranks": [
+      "Vous générez 5 point de rage supplémentaires pendant 4 attaques de mêlée. Dure 8 sec."
+     ]
+    },
+    {
+     "id": "105932",
+     "name": "Exécution améliorée",
+     "icon": "inv_sword_48",
+     "row": 3,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 20502,
+     "definition": 135463,
+     "ranks": [
+      "Réduit le coût en rage de votre technique Exécution de 3.",
+      "Réduit le coût en rage de votre technique Exécution de 5."
+     ]
+    },
+    {
+     "id": "105978",
+     "name": "Rage berserker améliorée",
+     "icon": "spell_nature_ancestralguardian",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 20500,
+     "definition": 135509,
+     "ranks": [
+      "Votre technique Rage de berserker génère désormais instantanément 5 points de rage et a 50 % de chances d’annuler tous les effets affectant le déplacement quand elle est active.",
+      "Votre technique Rage de berserker génère désormais instantanément 10 points de rage et a 100 % de chances d’annuler tous les effets affectant le déplacement quand elle est active."
+     ]
+    },
+    {
+     "id": "105927",
+     "name": "Souhait mortel",
+     "icon": "spell_shadow_deathpact",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12328,
+     "definition": 135458,
+     "ranks": [
+      "À l’activation, augmente de 20 % les dégâts physiques que vous infligez et vous rend insensible aux effets de peur, mais augmente de 5 % les dégâts que vous subissez. Dure 30 sec."
+     ]
+    },
+    {
+     "id": "113569",
+     "name": "Tripes désaltérantes",
+     "icon": "racial_troll_berserk",
+     "row": 4,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 1323967,
+     "definition": 145863,
+     "ranks": [
+      "Vos techniques Enrager, Rage de berserker, Rage de sang, Pulsion de mort, Frappes téméraires et Sanguinaire permettent à vos 3 prochaines attaques en mêlée de vous rendre 0.5 % de votre maximum de points de vie.",
+      "Vos techniques Enrager, Rage de berserker, Rage de sang, Pulsion de mort, Frappes téméraires et Sanguinaire permettent à vos 3 prochaines attaques en mêlée de vous rendre 1.0 % de votre maximum de points de vie."
+     ],
+     "requires": "105934"
+    },
+    {
+     "id": "105926",
+     "name": "Interception améliorée",
+     "icon": "ability_rogue_sprint",
+     "row": 4,
+     "col": 3,
+     "maxRank": 2,
+     "spell": 20504,
+     "definition": 135457,
+     "ranks": [
+      "Réduit le temps de recharge de votre technique Interception de 5 sec.",
+      "Réduit le temps de recharge de votre technique Interception de 10 sec."
+     ]
+    },
+    {
+     "id": "105977",
+     "name": "Tourbillon amélioré",
+     "icon": "ability_whirlwind",
+     "row": 5,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 1310315,
+     "definition": 135508,
+     "ranks": [
+      "Réduit le temps de recharge de votre technique Tourbillon de 1 s et augmente les dégâts qu’elle inflige à l’adversaire le plus proche de 15 %.",
+      "Réduit le temps de recharge de votre technique Tourbillon de 2 s et augmente les dégâts qu’elle inflige à l’adversaire le plus proche de 30 %."
+     ]
+    },
+    {
+     "id": "105928",
+     "name": "Rafale",
+     "icon": "ability_ghoulfrenzy",
+     "row": 5,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12319,
+     "definition": 135459,
+     "ranks": [
+      "Augmente votre vitesse d’attaque en mêlée de 10 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
+      "Augmente votre vitesse d’attaque en mêlée de 20 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée.",
+      "Augmente votre vitesse d’attaque en mêlée de 30 % pour vos 3 prochaines attaques après avoir infligé un coup critique en mêlée."
+     ]
+    },
+    {
+     "id": "105930",
+     "name": "Sanguinaire",
+     "icon": "spell_nature_bloodlust",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 23881,
+     "definition": 135461,
+     "ranks": [
+      "Attaque instantanément la cible, lui infligeant des dégâts d’un montant égal à 45 % de votre puissance d’attaque plus 30, et augmente votre vitesse de déplacement de 10 % pendant 10 sec."
+     ],
+     "requires": "105927"
+    }
+   ]
+  },
+  {
+   "id": "163",
+   "name": "Protection",
+   "icon": "inv_shield_05",
+   "talents": [
+    {
+     "id": "105974",
+     "name": "Rage sanguinaire améliorée",
+     "icon": "ability_racial_bloodrage",
+     "row": 0,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 12301,
+     "definition": 135505,
+     "ranks": [
+      "Augmente de 25 % la rage générée par votre technique Rage de sang.",
+      "Augmente de 50 % la rage générée par votre technique Rage de sang."
+     ]
+    },
+    {
+     "id": "105976",
+     "name": "Spécialisation Bouclier",
+     "icon": "inv_shield_06",
+     "row": 0,
+     "col": 1,
+     "maxRank": 5,
+     "spell": 12298,
+     "definition": 135507,
+     "ranks": [
+      "Augmente de 1 % vos chances de bloquer les attaques avec votre bouclier et vous confère 20 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
+      "Augmente de 2 % vos chances de bloquer les attaques avec votre bouclier et vous confère 40 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
+      "Augmente de 3 % vos chances de bloquer les attaques avec votre bouclier et vous confère 60 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
+      "Augmente de 4 % vos chances de bloquer les attaques avec votre bouclier et vous confère 80 % de chances de générer 5 points de rage lorsque vous bloquez une attaque.",
+      "Augmente de 5 % vos chances de bloquer les attaques avec votre bouclier et vous confère 100 % de chances de générer 5 points de rage lorsque vous bloquez une attaque."
+     ]
+    },
+    {
+     "id": "113570",
+     "name": "Volonté de fer",
+     "icon": "spell_magic_magearmor",
+     "row": 0,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 12962,
+     "definition": 145864,
+     "ranks": [
+      "Réduit de 3 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
+      "Réduit de 6 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
+      "Réduit de 9 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
+      "Réduit de 12 % la durée des effets d’étourdissement et de peur qui vous sont infligés.",
+      "Réduit de 15 % la durée des effets d’étourdissement et de peur qui vous sont infligés."
+     ]
+    },
+    {
+     "id": "105975",
+     "name": "Anticipation",
+     "icon": "spell_nature_mirrorimage",
+     "row": 1,
+     "col": 0,
+     "maxRank": 5,
+     "spell": 12297,
+     "definition": 135506,
+     "ranks": [
+      "Augmente votre défense de 4.",
+      "Augmente votre défense de 8.",
+      "Augmente votre défense de 12.",
+      "Augmente votre défense de 16.",
+      "Augmente votre défense de 20."
+     ]
+    },
+    {
+     "id": "105969",
+     "name": "Vengeance améliorée",
+     "icon": "ability_warrior_revenge",
+     "row": 1,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12797,
+     "definition": 135500,
+     "ranks": [
+      "Augmente les dégâts infligés par votre technique Revanche de 20 %.",
+      "Augmente les dégâts infligés par votre technique Revanche de 40 %.",
+      "Augmente les dégâts infligés par votre technique Revanche de 60 %."
+     ]
+    },
+    {
+     "id": "105972",
+     "name": "Coup de tonnerre amélioré",
+     "icon": "ability_thunderclap",
+     "row": 1,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 12287,
+     "definition": 135503,
+     "ranks": [
+      "Réduit de 2 points le coût en rage de votre technique Coup de tonnerre.",
+      "Réduit de 4 points le coût en rage de votre technique Coup de tonnerre.",
+      "Réduit de 6 points le coût en rage de votre technique Coup de tonnerre."
+     ]
+    },
+    {
+     "id": "105970",
+     "name": "Dernier rempart",
+     "icon": "spell_holy_ashestoashes",
+     "row": 2,
+     "col": 0,
+     "maxRank": 1,
+     "spell": 12975,
+     "definition": 135501,
+     "ranks": [
+      "À l’activation, cette technique vous confère temporairement 30 % de vos points de vie maximum pendant 20 sec. Lorsque l’effet expire, les points de vie sont perdus."
+     ]
+    },
+    {
+     "id": "105971",
+     "name": "Maîtrise de la défense",
+     "icon": "ability_warrior_shieldguard",
+     "row": 2,
+     "col": 1,
+     "maxRank": 2,
+     "spell": 1310316,
+     "definition": 135502,
+     "ranks": [
+      "Vous confère 50 % de chances de générer 5 points de rage lorsque vous esquivez ou parez avec un bouclier équipé.",
+      "Vous confère 100 % de chances de générer 5 points de rage lorsque vous esquivez ou parez avec un bouclier équipé."
+     ],
+     "requires": "105976"
+    },
+    {
+     "id": "105967",
+     "name": "Désarmement amélioré",
+     "icon": "ability_warrior_disarm",
+     "row": 2,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 12313,
+     "definition": 135498,
+     "ranks": [
+      "Réduit le temps de recharge de votre technique Désarmement de 7 s.",
+      "Réduit le temps de recharge de votre technique Désarmement de 13 s.",
+      "Réduit le temps de recharge de votre technique Désarmement de 20 s."
+     ]
+    },
+    {
+     "id": "110856",
+     "name": "Défi",
+     "icon": "ability_warrior_innerrage",
+     "row": 2,
+     "col": 3,
+     "maxRank": 3,
+     "spell": 12792,
+     "definition": 142602,
+     "ranks": [
+      "Augmente la génération de menace globale en posture défensive de 7 % supplémentaires si le personnage est équipé d’un bouclier.",
+      "Augmente la génération de menace globale en posture défensive de 13 % supplémentaires si le personnage est équipé d’un bouclier.",
+      "Augmente la génération de menace globale en posture défensive de 20 % supplémentaires si le personnage est équipé d’un bouclier."
+     ]
+    },
+    {
+     "id": "105968",
+     "name": "Fracasser armure amélioré",
+     "icon": "ability_warrior_sunder",
+     "row": 3,
+     "col": 0,
+     "maxRank": 3,
+     "spell": 12308,
+     "definition": 135499,
+     "ranks": [
+      "Réduit de 1 point le coût en rage de votre technique Fracasser armure.",
+      "Réduit de 2 points le coût en rage de votre technique Fracasser armure.",
+      "Réduit de 3 points le coût en rage de votre technique Fracasser armure."
+     ]
+    },
+    {
+     "id": "105966",
+     "name": "Avant-garde",
+     "icon": "ability_warrior_shieldcharge",
+     "row": 3,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 1310317,
+     "definition": 135497,
+     "ranks": [
+      "Votre technique Charge est désormais utilisable en posture défensive."
+     ]
+    },
+    {
+     "id": "105963",
+     "name": "Coup de bouclier amélioré",
+     "icon": "ability_warrior_shieldbash",
+     "row": 3,
+     "col": 2,
+     "maxRank": 2,
+     "spell": 12311,
+     "definition": 135494,
+     "ranks": [
+      "Confère à votre technique Coup de bouclier 50 % de chances de réduire la cible au silence pendant 3 sec.",
+      "Confère à votre technique Coup de bouclier 100 % de chances de réduire la cible au silence pendant 3 sec."
+     ]
+    },
+    {
+     "id": "105964",
+     "name": "Mur protecteur amélioré",
+     "icon": "ability_warrior_shieldwall",
+     "row": 4,
+     "col": 0,
+     "maxRank": 2,
+     "spell": 12312,
+     "definition": 135495,
+     "ranks": [
+      "Réduit le temps de recharge de votre technique Mur protecteur de 5.5 min.",
+      "Réduit le temps de recharge de votre technique Mur protecteur de 11.0 min."
+     ]
+    },
+    {
+     "id": "105965",
+     "name": "Bourrasque",
+     "icon": "ability_thunderbolt",
+     "row": 4,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 12809,
+     "definition": 135496,
+     "ranks": [
+      "Étourdit la cible pendant 5 sec."
+     ]
+    },
+    {
+     "id": "105961",
+     "name": "Rage focalisée",
+     "icon": "ability_warrior_focusedrage",
+     "row": 4,
+     "col": 2,
+     "maxRank": 3,
+     "spell": 29787,
+     "definition": 135492,
+     "ranks": [
+      "Réduit le coût en rage de vos techniques offensives de 1.",
+      "Réduit le coût en rage de vos techniques offensives de 2.",
+      "Réduit le coût en rage de vos techniques offensives de 3."
+     ]
+    },
+    {
+     "id": "105962",
+     "name": "Bastion",
+     "icon": "inv_shield_04",
+     "row": 5,
+     "col": 2,
+     "maxRank": 5,
+     "spell": 16538,
+     "definition": 135493,
+     "ranks": [
+      "Augmente tous les dégâts que vous infligez de 2 % quand un bouclier est équipé.",
+      "Augmente tous les dégâts que vous infligez de 4 % quand un bouclier est équipé.",
+      "Augmente tous les dégâts que vous infligez de 6 % quand un bouclier est équipé.",
+      "Augmente tous les dégâts que vous infligez de 8 % quand un bouclier est équipé.",
+      "Augmente tous les dégâts que vous infligez de 10 % quand un bouclier est équipé."
+     ]
+    },
+    {
+     "id": "105959",
+     "name": "Heurt de bouclier",
+     "icon": "inv_shield_05",
+     "row": 6,
+     "col": 1,
+     "maxRank": 1,
+     "spell": 23922,
+     "definition": 135490,
+     "ranks": [
+      "Frappe la cible avec votre bouclier, infligeant 421 à 439 points de dégâts. Les dégâts sont augmentés par votre valeur de blocage, avec 50 % de chances de dissiper 1 effet de magie affectant la cible. Génère un niveau de menace très élevé."
+     ],
+     "requires": "105965"
+    }
+   ]
+  }
+ ]
+}

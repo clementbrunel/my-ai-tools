@@ -55,6 +55,7 @@ If the user gave no answer or an unclear one, treat it as **Manuel**.
    `<tool>: archive restricted to <tool>/ for vX.Y.Z`.
 4. Check: `git archive HEAD | tar -t | cut -d/ -f1 | sort -u` must list only `<tool>`.
 5. Tag **A**: `git tag <tool>-vX.Y.Z` and `git push origin <tool>-vX.Y.Z`. This triggers the release.
+   In a cloud session the tag push is refused: see **Cloud session** below.
 6. `git revert --no-edit HEAD` (commit **B**), push the branch, open a PR labelled `<tool>`
    (see the `github-issue-pr` skill).
 7. **Merge the PR with a merge commit — never squash or rebase**, otherwise commit A (the tag target)
@@ -64,6 +65,27 @@ If the user gave no answer or an unclear one, treat it as **Manuel**.
 9. **Update the showcase** for the released tool (see **Showcase** below) — a separate PR labelled
    `showcase`, once the release is published. Never skip this step silently: if nothing changes,
    say why in the hand-over. Auto mode also covers merging this PR (checks green, squash).
+
+## Cloud session (push restricted to the session branch)
+
+In a Claude Code cloud session, the proxy only lets `git push` reach the session's own branch
+(`claude/...`): pushing a tag or a `release/...` branch fails with HTTP 403, and writes through the
+GitHub API (refs, blobs, commits) are refused too. Opening, labelling and merging PRs still works.
+Don't try to get around it; adapt the steps instead:
+
+- **Step 1**: the version-bump PR comes from the session branch.
+- **Steps 2-6**: build commits A and B **on the session branch**, not on `release/...`. Bring it up to
+  date with `git merge origin/main` (never force-push: a squash merge of the bump PR makes the branch
+  diverge), `git cherry-pick`/create A, check the archive, `git revert` → B, push, open the release
+  PR from the session branch. Its diff with `main` must be empty.
+- **Tag**: the user pushes it. Give the full SHA of A and **one command per `bash` block** (a
+  multi-line block or `&&` chain may not run as is on their side):
+  `git fetch origin main`, then `git tag <tool>-vX.Y.Z <sha-A>`, then `git push origin <tool>-vX.Y.Z`.
+  The tag can be pushed before or after the release PR is merged, as A is on the remote branch either way.
+- **Step 7**: merge the release PR with a merge commit as usual (Auto mode: once checks are green),
+  then check A is an ancestor of `origin/main`.
+- **Steps 8-9** unchanged once the user says the tag is pushed; the showcase PR also comes from the
+  session branch (merge `origin/main` into it first).
 
 ## Changelog
 

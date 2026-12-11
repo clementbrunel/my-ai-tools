@@ -1,0 +1,32 @@
+name: wow-companion – Frontend CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "wow-companion/frontend/**"
+      - ".github/workflows/wow-companion-frontend.yml"
+  pull_request:
+    paths:
+      - "wow-companion/frontend/**"
+      - ".github/workflows/wow-companion-frontend.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wow-companion/frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wow-companion/frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      # tsc (types) + vite build (PWA). Pas de lint pour l'instant.
+      - run: npm run build

@@ -1,0 +1,640 @@
+{
+ "source": "wowhead.com/forever (tooltips de zone)",
+ "importedAt": "2026-12-09",
+ "zones": [
+  {
+   "id": 85,
+   "name": "Clairières de Tirisfal",
+   "min": 1,
+   "max": 12,
+   "type": "Zone",
+   "territory": "Horde",
+   "continent": "ek"
+  },
+  {
+   "id": 130,
+   "name": "Forêt des Pins argentés",
+   "min": 10,
+   "max": 20,
+   "type": "Zone",
+   "territory": "Horde",
+   "continent": "ek"
+  },
+  {
+   "id": 28,
+   "name": "Maleterres de l’ouest",
+   "min": 46,
+   "max": 57,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 139,
+   "name": "Maleterres de l'est",
+   "min": 54,
+   "max": 59,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 36,
+   "name": "Montagnes d'Alterac",
+   "min": 27,
+   "max": 39,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 267,
+   "name": "Contreforts de Hautebrande",
+   "min": 20,
+   "max": 31,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 47,
+   "name": "Les Hinterlands",
+   "min": 41,
+   "max": 56,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 45,
+   "name": "Hautes-terres Arathies",
+   "min": 30,
+   "max": 40,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 11,
+   "name": "Les Paluns",
+   "min": 20,
+   "max": 30,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 1,
+   "name": "Dun Morogh",
+   "min": 1,
+   "max": 56,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "ek"
+  },
+  {
+   "id": 38,
+   "name": "Loch Modan",
+   "min": 10,
+   "max": 18,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "ek"
+  },
+  {
+   "id": 51,
+   "name": "Gorge des Vents brûlants",
+   "min": 43,
+   "max": 56,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 3,
+   "name": "Terres ingrates",
+   "min": 36,
+   "max": 45,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 46,
+   "name": "Steppes ardentes",
+   "min": 50,
+   "max": 59,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 12,
+   "name": "Forêt d'Elwynn",
+   "min": 1,
+   "max": 10,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "ek"
+  },
+  {
+   "id": 44,
+   "name": "Les Carmines",
+   "min": 15,
+   "max": 25,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 40,
+   "name": "Marche de l'Ouest",
+   "min": 9,
+   "max": 18,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "ek"
+  },
+  {
+   "id": 10,
+   "name": "Bois de la Pénombre",
+   "min": 10,
+   "max": 30,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 41,
+   "name": "Défilé de Deuillevent",
+   "min": 50,
+   "max": 60,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 8,
+   "name": "Marais des Chagrins",
+   "min": 36,
+   "max": 43,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 33,
+   "name": "Vallée de Strangleronce",
+   "min": 30,
+   "max": 50,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 4,
+   "name": "Terres foudroyées",
+   "min": 46,
+   "max": 63,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
+   "id": 141,
+   "name": "Teldrassil",
+   "min": 1,
+   "max": 11,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 148,
+   "name": "Sombrivage",
+   "min": 11,
+   "max": 19,
+   "type": "Zone",
+   "territory": "Alliance",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 493,
+   "name": "Reflet-de-Lune",
+   "min": 15,
+   "max": 15,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 618,
+   "name": "Berceau-de-l’Hiver",
+   "min": 55,
+   "max": 60,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 361,
+   "name": "Gangrebois",
+   "min": 47,
+   "max": 54,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 16,
+   "name": "Azshara",
+   "min": 42,
+   "max": 55,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 331,
+   "name": "Orneval",
+   "min": 19,
+   "max": 30,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 406,
+   "name": "Les Serres-Rocheuses",
+   "min": 15,
+   "max": 25,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 17,
+   "name": "Les Tarides",
+   "min": 10,
+   "max": 33,
+   "type": "Zone",
+   "territory": "Horde",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 14,
+   "name": "Durotar",
+   "min": 1,
+   "max": 10,
+   "type": "Zone",
+   "territory": "Horde",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 405,
+   "name": "Désolace",
+   "min": 30,
+   "max": 39,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 215,
+   "name": "Mulgore",
+   "min": 1,
+   "max": 10,
+   "type": "Zone",
+   "territory": "Horde",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 400,
+   "name": "Mille pointes",
+   "min": 6,
+   "max": 35,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 15,
+   "name": "Marécage d'Âprefange",
+   "min": 36,
+   "max": 61,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 357,
+   "name": "Feralas",
+   "min": 41,
+   "max": 60,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 490,
+   "name": "Cratère d'Un'Goro",
+   "min": 48,
+   "max": 55,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 440,
+   "name": "Tanaris",
+   "min": 40,
+   "max": 50,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  },
+  {
+   "id": 1377,
+   "name": "Silithus",
+   "min": 55,
+   "max": 59,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "kalimdor"
+  }
+ ],
+ "cities": [
+  {
+   "id": 1497,
+   "name": "Fossoyeuse",
+   "territory": "Horde",
+   "parent": 85
+  },
+  {
+   "id": 1519,
+   "name": "Hurlevent",
+   "territory": "Alliance",
+   "parent": 12
+  },
+  {
+   "id": 1537,
+   "name": "Forgefer",
+   "territory": "Alliance",
+   "parent": 1
+  },
+  {
+   "id": 1637,
+   "name": "Orgrimmar",
+   "territory": "Horde",
+   "parent": 14
+  },
+  {
+   "id": 1638,
+   "name": "Thunder Bluff",
+   "territory": "Horde",
+   "parent": 215
+  },
+  {
+   "id": 1657,
+   "name": "Darnassus",
+   "territory": "Alliance",
+   "parent": 141
+  }
+ ],
+ "instances": [
+  {
+   "id": 1581,
+   "name": "Les Mortemines",
+   "min": 15,
+   "max": 25,
+   "type": "Donjon",
+   "territory": "Alliance",
+   "parent": 40
+  },
+  {
+   "id": 717,
+   "name": "La Prison",
+   "min": 22,
+   "max": 32,
+   "type": "Donjon",
+   "territory": "Alliance",
+   "parent": 12
+  },
+  {
+   "id": 718,
+   "name": "Cavernes des lamentations",
+   "min": 17,
+   "max": 27,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 17
+  },
+  {
+   "id": 719,
+   "name": "Profondeurs de Brassenoire",
+   "min": 22,
+   "max": 32,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 331
+  },
+  {
+   "id": 721,
+   "name": "Gnomeregan",
+   "min": 26,
+   "max": 36,
+   "type": "Donjon",
+   "territory": "Alliance",
+   "parent": 1
+  },
+  {
+   "id": 722,
+   "name": "Souilles de Tranchebauge",
+   "min": 37,
+   "max": 47,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 400
+  },
+  {
+   "id": 491,
+   "name": "Kraal de Tranchebauge",
+   "min": 32,
+   "max": 42,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 17
+  },
+  {
+   "id": 209,
+   "name": "Donjon d'Ombrecroc",
+   "min": 22,
+   "max": 30,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 130
+  },
+  {
+   "id": 796,
+   "name": "Monastère écarlate",
+   "min": 26,
+   "max": 45,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 85
+  },
+  {
+   "id": 1337,
+   "name": "Uldaman",
+   "min": 42,
+   "max": 52,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 3
+  },
+  {
+   "id": 1176,
+   "name": "Zul'Farrak",
+   "min": 46,
+   "max": 56,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 440
+  },
+  {
+   "id": 2100,
+   "name": "Maraudon",
+   "min": 42,
+   "max": 52,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 405
+  },
+  {
+   "id": 1477,
+   "name": "Le temple d'Atal'Hakkar",
+   "min": 50,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 8
+  },
+  {
+   "id": 1584,
+   "name": "Profondeurs de Rochenoire",
+   "min": 52,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 51
+  },
+  {
+   "id": 1583,
+   "name": "Pic Rochenoire",
+   "min": 55,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 46
+  },
+  {
+   "id": 2557,
+   "name": "Hache-tripes",
+   "min": 44,
+   "max": 54,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 357
+  },
+  {
+   "id": 2057,
+   "name": "Scholomance",
+   "min": 55,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 28
+  },
+  {
+   "id": 2017,
+   "name": "Stratholme",
+   "min": 48,
+   "max": 58,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 139
+  },
+  {
+   "id": 2437,
+   "name": "Gouffre de Ragefeu",
+   "min": 15,
+   "max": 25,
+   "type": "Donjon",
+   "territory": "Horde",
+   "parent": 14
+  },
+  {
+   "id": 2717,
+   "name": "Cœur du Magma",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 46
+  },
+  {
+   "id": 2677,
+   "name": "Repaire de l'Aile noire",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 46
+  },
+  {
+   "id": 1977,
+   "name": "Zul'Gurub",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 33
+  },
+  {
+   "id": 3429,
+   "name": "Ruines d'Ahn'Qiraj",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 1377
+  },
+  {
+   "id": 3428,
+   "name": "Ahn'Qiraj",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 1377
+  },
+  {
+   "id": 3456,
+   "name": "Naxxramas",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 139
+  },
+  {
+   "id": 2159,
+   "name": "Repaire d'Onyxia",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 15
+  }
+ ]
+}
