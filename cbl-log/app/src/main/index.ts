@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { release } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell } from "electron";
-import { defaultSettings, language, parseDockerUri, parseLogFormat, type LogFormat, resolveLanguage, setLanguage, searchHistorySchema, type ParseRuleSetResult, type RuleSet, type SearchHistoryEntry, type Session, type Settings } from "@cbl-log/shared";
+import { defaultSettings, language, parseDockerUri, parseLogFormat, type LogFormat, resolveLanguage, setLanguage, searchHistorySchema, type ParseRuleSetResult, type RuleSet, type RecentFile, type SearchHistoryEntry, type Session, type Settings } from "@cbl-log/shared";
 import { parseFileArgs } from "./cli-args";
 import { ConfigWatcher, type ConfigKind } from "./config-watcher";
 import { loadSession, loadSettings, readLanguageSetting, readSettingsText, saveSession, saveSettings, saveSettingsText, settingsPath } from "./config-store";
@@ -11,7 +11,7 @@ import { loadFormats } from "./formats-store";
 import { EngineHost } from "./engine-process";
 import { buildIssueUrl, checkFlood, envLines, feedbackKey, validateDraft, withSent, type FeedbackDraft, type FeedbackEnv } from "./feedback";
 import { loadFeedbackHistory, saveFeedbackHistory } from "./feedback-store";
-import { loadRecent, saveRecent, withoutRecentFile, withRecentFile } from "./recent-store";
+import { loadRecent, recentLabel, recentName, saveRecent, withoutRecentFile, withRecentFile, withRecentName } from "./recent-store";
 import { exportRuleSet, loadRuleSets, readRuleSetFile, saveRuleSet } from "./rules-store";
 import { showAbout, showSplash } from "./brand-windows";
 import type { UpdateAction } from "./update-check";
@@ -113,7 +113,7 @@ async function importProfile(): Promise<ParseRuleSetResult | undefined> {
 }
 
 /** Files opened lately (recent.json), most recent first; filled at startup. */
-let recentFiles: string[] = [];
+let recentFiles: RecentFile[] = [];
 /** Search bar history (recent.json), most recent first; the renderer decides its content. */
 let recentSearches: SearchHistoryEntry[] = [];
 
@@ -137,10 +137,10 @@ const menuIcon = (name: "file" | "docker"): Electron.NativeImage =>
 function recentSubmenu(): Electron.MenuItemConstructorOptions[] {
   if (recentFiles.length === 0) return [{ label: t("(aucun)"), enabled: false }];
   return [
-    ...recentFiles.map((path) => ({
-      label: path.replace(/&/g, "&&"),
-      icon: menuIcon(parseDockerUri(path) ? "docker" : "file"),
-      click: () => openRecent(path),
+    ...recentFiles.map((file) => ({
+      label: recentLabel(file).replace(/&/g, "&&"),
+      icon: menuIcon(parseDockerUri(file.path) ? "docker" : "file"),
+      click: () => openRecent(file.path),
     })),
     { type: "separator" },
     {
@@ -311,6 +311,12 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle("dialog:open-files", () => pickFiles());
   ipcMain.handle("recent:add", (_event, path: string) => {
     recentFiles = withRecentFile(recentFiles, path);
+    persistRecent();
+    return recentName(recentFiles, path);
+  });
+  ipcMain.handle("recent:rename", (_event, path: unknown, name: unknown) => {
+    if (typeof path !== "string" || typeof name !== "string" || recentName(recentFiles, path) === (name.trim() || undefined)) return;
+    recentFiles = withRecentName(recentFiles, path, name);
     persistRecent();
   });
   // the preload asks for the language synchronously, before the page's scripts run
