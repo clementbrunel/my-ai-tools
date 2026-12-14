@@ -167,14 +167,16 @@ files don't change with the tier list, and the prod artifact already hosts them.
    `prod <scratch>/preview`) — builds the JS/CSS bundle from the checked-out commit, stages the
    page, latin fonts and a `preview-version.json` (`{commit, built}`), and prints
    `{page, files}`: the local files to publish.
-2. List the prod artifact's files (`Artifact` action `list`, `scope: "files"`, url of the prod
-   preview) and add every `icons/*`, `maps/*` and `persos/*` path to the `files` map as a
-   server-side copy: `"icons/icons-0.json": {"artifact": "<prod url>", "path": "icons/icons-0.json"}`.
-   The MR preview only needs `icons/*` (it opens on the tier list), but copying all is fine.
+2. On an update, files left out of `files` are **kept**, so the `icons/*`, `maps/*` and
+   `persos/*` already published stay in place — nothing to send for them. Only if the target's
+   listing (`Artifact` action `list`, `scope: "files"`) lacks `icons/*` (the MR preview needs
+   them; maps and persos are optional there), add them to `files` as server-side copies from
+   the prod preview: `"icons/icons-0.json": {"artifact": "<prod url>", "path": "icons/icons-0.json"}`.
 3. `Artifact` action `read` on the target url (required once per session before publishing to
    it), then publish: `file_path` = the staged `index.html`, `url` = the target artifact,
-   `files` = the map from steps 1–2. Files from the previous bundle that are left out are kept;
-   they are harmless (the page only loads the hashed names it references).
+   `files` = the map from steps 1–2, `label` = `main <short sha>` or `MR #<n> <short sha>`.
+   Old hashed bundle files stay too; they are harmless (the page only loads the names it
+   references). Verified on 2026-12-14: prod preview republished this way, 134 files, icons/maps/persos kept.
 4. If a spec entering the list uses an icon that isn't in the prod artifact's `icons/*.json`, it
    shows without icon in the preview — say so in the PR body (« icône à ajouter avec
    `npm run build:preview` en local »). Never try to reach the CDN another way.
