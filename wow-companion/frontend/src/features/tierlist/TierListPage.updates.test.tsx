@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 const UPDATES_REF = vi.hoisted(() => ({ current: [] as { changes: unknown[] }[] }))
 
-// Simulates a review where Survie rose from A to S (its tier in data.ts) — only the history is mocked.
+// Simulates a review where Fureur rose from A to S (its tier in data.ts) — only the history is mocked.
 vi.mock('./updates', async (orig) => {
   const real = await orig<typeof import('./updates')>()
   const UPDATES = [
     { date: '2026-12-14', summary: 'Revue de test.', changes: [
-      { tab: 'dps', id: 'surv', label: 'Survie (Chasseur)', from: 'A', to: 'S', note: 'Buff de test sur les pièges.' },
+      { tab: 'dps', id: 'fury', label: 'Fureur (Guerrier)', from: 'A', to: 'S', note: 'Buff de test sur Tourbillon.' },
     ] },
     { date: '2026-11-09', summary: 'Classement initial.', changes: [] },
   ]
@@ -33,8 +33,8 @@ describe('page tier list — changements', () => {
       </MemoryRouter>,
     )
     expect(screen.getByText(/1 changement depuis le 9 nov\. 2026/)).toBeInTheDocument()
-    expect(screen.getByText(/Buff de test sur les pièges/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Survie Chasseur, tier S, était A/ })).toBeInTheDocument()
+    expect(screen.getByText(/Buff de test sur Tourbillon/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Fureur Guerrier, tier S, était A/ })).toBeInTheDocument()
   })
 
   it('dit « aucun changement de tier » quand seule la revue est datée', () => {
