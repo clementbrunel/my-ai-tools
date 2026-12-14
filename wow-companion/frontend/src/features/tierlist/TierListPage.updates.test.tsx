@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-// Simulates a review where Survie dropped from S (data.ts) — only the history is mocked.
+const UPDATES_REF = vi.hoisted(() => ({ current: [] as { changes: unknown[] }[] }))
+
+// Simulates a review where Survie rose from A to S (its tier in data.ts) — only the history is mocked.
 vi.mock('./updates', async (orig) => {
   const real = await orig<typeof import('./updates')>()
   const UPDATES = [
@@ -11,6 +13,7 @@ vi.mock('./updates', async (orig) => {
     ] },
     { date: '2026-11-09', summary: 'Classement initial.', changes: [] },
   ]
+  UPDATES_REF.current = UPDATES
   return {
     ...real,
     UPDATES,
@@ -32,5 +35,15 @@ describe('page tier list — changements', () => {
     expect(screen.getByText(/1 changement depuis le 9 nov\. 2026/)).toBeInTheDocument()
     expect(screen.getByText(/Buff de test sur les pièges/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Survie Chasseur, tier S, était A/ })).toBeInTheDocument()
+  })
+
+  it('dit « aucun changement de tier » quand seule la revue est datée', () => {
+    UPDATES_REF.current[0].changes.length = 0
+    render(
+      <MemoryRouter initialEntries={['/tierlist/dps']}>
+        <Routes><Route path="/tierlist/*" element={<TierListPage />} /></Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/aucun changement de tier depuis le 9 nov\. 2026/)).toBeInTheDocument()
   })
 })

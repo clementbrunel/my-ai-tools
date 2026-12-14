@@ -30,7 +30,7 @@ function UpdatesBanner() {
   const title = !prev
     ? `Classement du ${formatDate(last.date)}`
     : n === 0
-      ? `Revue du ${formatDate(last.date)} : aucun changement${since}`
+      ? `Revue du ${formatDate(last.date)} : aucun changement de tier${since}`
       : `Revue du ${formatDate(last.date)} : ${n} changement${n > 1 ? 's' : ''}${since}`
   return (
     <details className="updates" open={n > 0}>
