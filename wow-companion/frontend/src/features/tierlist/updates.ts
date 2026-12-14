@@ -20,7 +20,8 @@ export interface TierChange {
 export interface TierUpdate {
   /** Review date, YYYY-MM-DD. */
   date: string
-  /** One or two sentences, in French, shown in the banner. */
+  /** One or two sentences, in French, shown to players in the banner: what changed in the game or
+   *  the sources. Never internal details (repo, routine, artifacts, PRs). */
   summary: string
   /** Balance patches or hotfixes taken into account in this review. */
   patches?: { label: string; href: string }[]
@@ -30,7 +31,7 @@ export interface TierUpdate {
 export const UPDATES: TierUpdate[] = [
   {
     date: '2026-11-09',
-    summary: "Classement initial, repris de l'artefact « Tier list donjons » (sources d'octobre-novembre 2026).",
+    summary: "Premier classement, établi à partir des tier lists publiées en octobre et novembre 2026.",
     changes: [],
   },
 ]
