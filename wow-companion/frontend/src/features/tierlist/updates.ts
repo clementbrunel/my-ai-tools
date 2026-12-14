@@ -1,0 +1,61 @@
+// Tier list review history, newest first. The weekly-tierlist routine
+// (.claude/skills/weekly-tierlist/SKILL.md) prepends one entry per pass, even when nothing moved,
+// so the page can always say what changed since the previous review.
+import type { RoleTab, Tier } from './data'
+
+export interface TierChange {
+  tab: RoleTab['key']
+  /** Spec id in data.ts. */
+  id: string
+  /** Display name, kept here so a spec removed from data.ts can still be listed: « Givre (Mage) ». */
+  label: string
+  /** Tier before this review; null when the spec enters the list. */
+  from: Tier | null
+  /** Tier after this review; null when the spec leaves the list. */
+  to: Tier | null
+  /** One sentence, in French, saying why it moved (patch, nerf, new source...). */
+  note: string
+}
+
+export interface TierUpdate {
+  /** Review date, YYYY-MM-DD. */
+  date: string
+  /** One or two sentences, in French, shown in the banner. */
+  summary: string
+  /** Balance patches or hotfixes taken into account in this review. */
+  patches?: { label: string; href: string }[]
+  changes: TierChange[]
+}
+
+export const UPDATES: TierUpdate[] = [
+  {
+    date: '2026-11-09',
+    summary: "Classement initial, repris de l'artefact « Tier list donjons » (sources d'octobre-novembre 2026).",
+    changes: [],
+  },
+]
+
+export const latestUpdate = (): TierUpdate => UPDATES[0]
+
+/** The previous review that is older than the latest one, if any. */
+export const previousUpdate = (): TierUpdate | undefined => UPDATES[1]
+
+/** Change for a spec in the latest review, if it moved. */
+export function latestChange(tab: RoleTab['key'], id: string): TierChange | undefined {
+  return latestUpdate().changes.find((c) => c.tab === tab && c.id === id)
+}
+
+const ORDER: Tier[] = ['C', 'B', 'A', 'S']
+
+/** 'up' | 'down' | 'new' | 'out' for a change, compared on S > A > B > C. */
+export function direction(c: TierChange): 'up' | 'down' | 'new' | 'out' {
+  if (c.from === null) return 'new'
+  if (c.to === null) return 'out'
+  return ORDER.indexOf(c.to) > ORDER.indexOf(c.from) ? 'up' : 'down'
+}
+
+/** French short date: « 14 déc. 2026 ». */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+}

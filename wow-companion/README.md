@@ -96,7 +96,11 @@ sert une fiche figée (`features/characters/preview-fixture.json`, images via `s
 ## Données
 
 - **Icônes** : CDN officiel `render.worldofwarcraft.com`, mises en cache par le service worker.
-- **Tier list** : `frontend/src/features/tierlist/data.ts` (sources citées dans l'app).
+- **Tier list** : `frontend/src/features/tierlist/data.ts` (sources citées dans l'app), historique des
+  revues dans `updates.ts` (bandeau « Revue du … : N changements depuis le … » et badges ▲ ▼ sur les spés).
+  Revue hebdomadaire automatique : `.claude/skills/weekly-tierlist/` ouvre une PR quand le classement bouge.
+  C'est la seule copie maintenue. L'ancien artefact « Tier list donjons » sert désormais d'aperçu de la MR
+  de revue en cours (https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8), pour vérifier la prochaine version avant de fusionner.
 - **Talents** : un JSON par classe dans `frontend/src/features/talents/data/`, chargé à la demande,
   généré depuis les données du calculateur wowhead Forever (en français) :
   ```bash
