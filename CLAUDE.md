@@ -49,6 +49,14 @@ one tested patch/minor PR per sub-project, majors listed in the `📦 Dépendanc
 hebdo` issue, and a review of ai-env-manager's catalogue. The perimeter (which sub-projects, which
 checks) is edited in `.claude/skills/weekly-deps/scope.json`.
 
+## Weekly tier list routine
+
+A Claude routine fires every Thursday evening (Paris) and runs `.claude/skills/weekly-tierlist/`:
+it scans WoW Forever balance patches and the reference tier lists, updates wow-companion's dungeon
+tier list, records what moved since the previous review (shown in the app) and opens one PR
+labelled `wow-companion` — or nothing when nothing moved. wow-companion is the only maintained copy
+of the tier list.
+
 ## Releasing a sub-project
 
 Tag `<tool>-vX.Y.Z` via `.claude/skills/release-tool/` so GitHub's "Source code" archive contains only

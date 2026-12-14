@@ -3,10 +3,51 @@ import { NavLink, useParams } from 'react-router-dom'
 import { CLASSES } from '../../lib/classes'
 import { ROLE_LABEL, ROLE_TABS, TIERS, type TierSpec } from './data'
 import SpecIcon from './SpecIcon'
+import { direction, formatDate, latestChange, latestUpdate, previousUpdate, type TierChange } from './updates'
 import './tierlist.css'
 
 type Filter = 'all' | 'melee' | 'range'
 const TIER_COLOR = Object.fromEntries(TIERS.map((t) => [t.t, t.color]))
+const ARROW = { up: '▲', down: '▼', new: 'Nouveau', out: 'Retiré' } as const
+const TAB_LABEL = Object.fromEntries(ROLE_TABS.map((r) => [r.key, r.label]))
+
+function ChangeLine({ c }: { c: TierChange }) {
+  const d = direction(c)
+  return (
+    <li>
+      <span className={`mv ${d}`}>{ARROW[d]}</span>{' '}
+      <b>{c.label}</b> <span className="mute">({TAB_LABEL[c.tab]})</span>{' '}
+      {c.from ?? '—'} → {c.to ?? '—'} : {c.note}
+    </li>
+  )
+}
+
+function UpdatesBanner() {
+  const last = latestUpdate()
+  const prev = previousUpdate()
+  const since = prev ? ` depuis le ${formatDate(prev.date)}` : ''
+  const n = last.changes.length
+  const title = !prev
+    ? `Classement du ${formatDate(last.date)}`
+    : n === 0
+      ? `Revue du ${formatDate(last.date)} : aucun changement${since}`
+      : `Revue du ${formatDate(last.date)} : ${n} changement${n > 1 ? 's' : ''}${since}`
+  return (
+    <details className="updates" open={n > 0}>
+      <summary>{title}</summary>
+      <p>{last.summary}</p>
+      {n > 0 && <ul>{last.changes.map((c) => <ChangeLine key={`${c.tab}-${c.id}`} c={c} />)}</ul>}
+      {last.patches && last.patches.length > 0 && (
+        <p className="mute">
+          Patchs pris en compte :{' '}
+          {last.patches.map((p, i) => (
+            <span key={p.href}>{i > 0 && ' · '}<a href={p.href} target="_blank" rel="noreferrer">{p.label}</a></span>
+          ))}
+        </p>
+      )}
+    </details>
+  )
+}
 
 export default function TierListPage() {
   const { '*': sub } = useParams()
@@ -41,6 +82,7 @@ export default function TierListPage() {
           </NavLink>
         ))}
       </nav>
+      <UpdatesBanner />
       <p className="sub">{tab.sub}</p>
 
       {tab.filter && (
@@ -58,19 +100,24 @@ export default function TierListPage() {
           <div className="row" key={t}>
             <div className="lab" style={{ background: color }}>{t}<small>{label}</small></div>
             <div className="cells">
-              {tab.list.filter((s) => s.t === t).map((s) => (
+              {tab.list.filter((s) => s.t === t).map((s) => {
+                const ch = latestChange(tab.key, s.id)
+                const d = ch && direction(ch)
+                return (
                 <button
                   key={s.id}
                   className={`spec${filter !== 'all' && s.r !== filter ? ' dim' : ''}`}
                   style={{ '--cc': CLASSES[s.c].color } as React.CSSProperties}
-                  aria-label={`${s.n} ${CLASSES[s.c].name}, tier ${t}`}
+                  aria-label={`${s.n} ${CLASSES[s.c].name}, tier ${t}${ch ? `, ${d === 'new' ? 'nouveau' : `était ${ch.from}`}` : ''}`}
                   onClick={(e) => { lastBtn.current = e.currentTarget; setOpen(s) }}
                 >
                   <SpecIcon spec={s} />
+                  {d && <span className={`mv-badge ${d}`} aria-hidden="true">{d === 'new' ? 'N' : ARROW[d]}</span>}
                   <b>{s.n}</b>
                   <i>{CLASSES[s.c].name}</i>
                 </button>
-              ))}
+                )
+              })}
             </div>
           </div>
         ))}
@@ -78,7 +125,8 @@ export default function TierListPage() {
       <div className="legend">
         <span>Bordure = couleur de classe</span>
         <span>Petit rond = icône de classe</span>
-        <span>Classements d'octobre-novembre 2026, ils bougeront avec les patchs</span>
+        <span>▲ ▼ = a bougé à la dernière revue</span>
+        <span>Dernière revue : {formatDate(latestUpdate().date)}</span>
       </div>
 
       <footer className="sources">
@@ -110,6 +158,14 @@ export default function TierListPage() {
               <div><strong>{open.a}</strong>{tab.sourceLabels[1]}</div>
               <div><strong>{open.p}</strong>{tab.sourceLabels[2]}</div>
             </div>
+            {(() => {
+              const ch = latestChange(tab.key, open.id)
+              return ch && (
+                <p className={`moved ${direction(ch)}`}>
+                  {ch.from ? `Était ${ch.from}, passé ${ch.to}` : 'Ajouté'} le {formatDate(latestUpdate().date)} : {ch.note}
+                </p>
+              )
+            })()}
             <h3>Pourquoi ce classement</h3>
             <p className="why">{open.why}</p>
             <h3>Points forts</h3>
