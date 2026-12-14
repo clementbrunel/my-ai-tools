@@ -86,7 +86,7 @@ cd wow-companion/backend && mvn verify  # JUnit 5, Mockito, MockMvc
 
 Un artefact « WoW Forever Companion — aperçu » montre l'état courant de l'app :
 https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf (slug `6322093b-66bf-4201-9d08-7ed4d10584b6`).
-Il est republié à chaque étape à partir de `npm run build:preview` (routage par hash, sans service
+Il est republié à chaque étape à partir de `npm run build:preview`, et par la routine `weekly-tierlist` après chaque revue fusionnée (bundle reconstruit, icônes et cartes recopiées depuis l'artefact) (routage par hash, sans service
 worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : le build
 d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/icons/*.json`
 (`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`) et copie les cartes dans
