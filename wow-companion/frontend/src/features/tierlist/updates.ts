@@ -30,6 +30,20 @@ export interface TierUpdate {
 
 export const UPDATES: TierUpdate[] = [
   {
+    date: '2026-12-14',
+    summary: "Le réglage des classes du 4 décembre réduit les dégâts de tous les chasseurs et met Salve (Volley) sous un temps de recharge de 30 s. Axeetech a mis à jour sa liste le 8 décembre.",
+    patches: [
+      { label: 'Réglage des classes des 4 et 7 décembre (forum Blizzard)', href: 'https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-%E2%80%93-december-4-7/2438971' },
+      { label: 'Correctifs WoW Forever jusqu\'au 11 décembre (Blizzard)', href: 'https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-11-2026' },
+    ],
+    changes: [
+      { tab: 'dps', id: 'surv', label: 'Survie (Chasseur)', from: 'S', to: 'A',
+        note: "Dégâts réduits et Salve limitée à une fois toutes les 30 s : sa zone sur les packs devient moins régulière." },
+      { tab: 'dps', id: 'mm', label: 'Précision (Chasseur)', from: 'A', to: 'B',
+        note: "Tir des Arcanes perd environ 30 % de dégâts, l'Aura de précision est réduite et Salve passe sous temps de recharge." },
+    ],
+  },
+  {
     date: '2026-11-09',
     summary: "Premier classement, établi à partir des tier lists publiées en octobre et novembre 2026.",
     changes: [],
