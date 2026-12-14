@@ -1,0 +1,175 @@
+---
+name: weekly-tierlist
+description: Weekly review of wow-companion's WoW Forever dungeon tier list — scans balance patches / hotfixes and the reference tier lists published since the last review, moves specs in wow-companion/frontend/src/features/tierlist/data.ts when the evidence is solid, records the review in updates.ts (shown to players as « Revue du … »), runs the frontend checks and opens or updates a single PR labelled wow-companion — or does nothing when nothing moved. Use when the weekly-tierlist routine fires, or when asked to "revoir la tier list", "mettre à jour la tier list donjons", "run weekly-tierlist".
+---
+
+# Weekly tier list review (wow-companion)
+
+Run from the repo root. The routine fires Thursday evening (Paris) so a PR is ready before the
+weekend. Everything below is done in one session, unattended: never stop to ask a question —
+when something is ambiguous, take the conservative option (keep the current tier) and say so in
+the PR body and the recap.
+
+wow-companion is the **only** maintained copy of the tier list. The old claude.ai artifact
+« Tier list donjons » is only a preview of the review PR (see Step 6), never a source.
+
+## Routine entry point
+
+This file is the single source of truth for the weekly pass; the routine's prompt is only a
+stub, so every rule lives here (and gets reviewed in PRs). The stub must do just four things,
+because they happen before this file can be read:
+
+1. attach the repo if it isn't cloned yet (`add_repo`, owner `clementbrunel`, repo
+   `my-ai-tools`, access `push`), `cd` to its root;
+2. start from an up-to-date `main`;
+3. if `.claude/skills/weekly-tierlist/SKILL.md` is missing on `main`, do nothing else and
+   finish with a one-line message saying so;
+4. otherwise read this file and apply it in full, unattended (Step 7 defines the final message).
+
+Don't add rules to the stub: put them here.
+
+## Files
+
+- `wow-companion/frontend/src/features/tierlist/data.ts` — the ranking. Per spec: `t` = tier
+  kept for dungeons (S > A > B > C), `m` / `a` / `p` = the three source ratings shown in the app
+  (Mobalytics, Axeetech average of Mobalytics + wow.gg, Playhub — `—` when a source doesn't rank
+  the spec; Mobalytics may use `D`), `why` / `plus` / `moins` = the French explanation.
+  `ROLE_TABS[].sources` holds the reference URLs (with their publication date in the label) and
+  `sub` / `sourcesNote` the per-tab explanation.
+- `wow-companion/frontend/src/features/tierlist/updates.ts` — review history, newest first.
+  `UPDATES[0]` drives the banner « Revue du … : N changements depuis le … » and the ▲ ▼ N badges.
+  `UPDATES[0].date` is therefore also **the date of the previous review** at the start of a pass.
+- Tests: `updates.test.ts` checks that `UPDATES[0].changes` matches `data.ts` (`to` equals the
+  spec's `t`, removed specs are gone, `from !== to`, note not empty) and that dates are strictly
+  newest first.
+
+## Step 1 — Baseline
+
+1. `git fetch origin && git checkout main && git pull`.
+2. Note `UPDATES[0].date` (last **merged** review) and the current `t` / `m` / `a` / `p` of every
+   spec.
+3. Look for an open PR whose head branch is `wow-companion/tierlist-review`
+   (`gh api "repos/clementbrunel/my-ai-tools/pulls?state=open&head=clementbrunel:wow-companion/tierlist-review"`).
+   If one exists, this pass **continues it** (Step 5); its unmerged review entry is the one to
+   amend, and "since the previous review" still means since `UPDATES[0].date` on `main`.
+
+## Step 2 — Scan the sources
+
+Read pages with the web tools available in the session (WebSearch, WebFetch or the web-fetch
+agent); `curl` to most websites is blocked by the sandbox. A page only seen as a search snippet
+is a lead, not a read source — say so if you rely on it.
+
+1. **Balance changes since the previous review.** Search for WoW Forever patch notes, hotfixes
+   and class tuning posts dated after `UPDATES[0].date` (queries like « WoW Forever hotfixes »,
+   « WoW Forever patch notes », « WoW Forever class tuning », in English and French). Prefer
+   Blizzard's own pages (news site, official forums / blue posts); a site relaying them counts
+   only if it links the official post. For each change, note: spec(s) hit, buff/nerf, size, and
+   whether it matters **in dungeons** (AoE / cleave, threat on packs, mana over chained pulls,
+   group healing) rather than only single target.
+2. **Reference tier lists.** Re-open every URL in `ROLE_TABS[].sources`. For each: has it been
+   updated since its date in the label? Read the current rating of every spec. If a source
+   page is gone or unreachable, keep the old ratings and say so.
+3. **New sources.** Note any new, reputable tier list (dungeon-specific ones especially) found
+   during the search. Don't swap a reference source on your own: list the candidate in the PR
+   body / recap. A new source may be **added** to a tab's `sources` only if it is dungeon-focused,
+   dated, and from a site that already publishes WoW Forever guides — at most one per pass.
+
+## Step 3 — Decide what moves
+
+A spec's `t` changes only with solid evidence, and by **one tier at a time** per pass:
+
+- **Move** when (a) at least two of the three reference sources moved the spec in the same
+  direction, or (b) an official patch/hotfix clearly changes its dungeon performance (e.g. a
+  large AoE buff/nerf, a threat rework for a tank, a mana change for a healer), backed by at
+  least one source or a precise patch note.
+- **Don't move** on a single source changing its mind, a rumour, a datamine, a « nerf
+  attendu » not yet shipped, or single-target-only changes. Keep the dungeon weighting described
+  in each tab's `sub` (AoE and cleave weigh more than single target).
+- A spec **enters** the list (`from: null`) only when it becomes a real option in a source; it
+  **leaves** (`to: null`) only if the spec no longer exists in the game. Both are rare — explain
+  them in the PR body.
+- When in doubt, keep the tier and mention the doubt under « À surveiller » in the PR body.
+
+Source ratings (`m` / `a` / `p`) and source dates are refreshed to what the pages say now,
+even for specs whose `t` doesn't move — but **only together with at least one tier move**. A
+pass where only source letters changed opens no PR; list those refreshes in the recap so they
+ride along with the next real move.
+
+**Nothing moved → stop here**: no branch, no commit, no PR, no new entry in `updates.ts`. Go to
+Step 7 and say « rien n'a bougé ». (If last week's review PR is still open, leave it as is.)
+
+## Step 4 — Edit data.ts and updates.ts
+
+1. **`data.ts`**: update `t` for each moved spec, refresh `m` / `a` / `p`, rewrite `why` (and
+   `plus` / `moins` when the patch changes them) so the card explains the current tier. Update
+   the source labels' dates in `ROLE_TABS[].sources` when a source was refreshed. Keep French,
+   keep the existing tone (short sentences, English ability name in parentheses after the
+   French one the first time).
+2. **`updates.ts`**: prepend one `TierUpdate`:
+   - `date`: today (YYYY-MM-DD, Paris);
+   - `summary`: one or two French sentences for players saying what changed in the game or the
+     sources (« Le hotfix du 10 décembre réduit les dégâts de zone du Givre ; Playhub et
+     Mobalytics ont mis à jour leurs listes. »);
+   - `patches`: the official patch / hotfix pages used (`label` in French with its date, `href`);
+   - `changes`: one entry per spec whose `t` changed — `tab`, `id`, `label` (« Givre (Mage) »),
+     `from`, `to`, and a one-sentence French `note` saying why.
+   **`summary` and `note` are shown to players**: never mention internal details (repo,
+   routine, PR, artifact, Claude, « classement initial »…). Write them as a short changelog for
+   someone who plays the game.
+3. If continuing an open review PR (Step 1.3), **amend its entry instead of adding a second
+   one**: set its date to today, merge this week's changes into it (a spec that moves back to
+   its tier on `main` is removed from `changes`; a spec that moves twice keeps the `main` tier
+   as `from`), rewrite `summary` to cover both weeks, and append the new patch links.
+
+## Step 5 — Check, commit, push, PR
+
+1. **Branch**: `wow-companion/tierlist-review`. If its PR is open, check it out and **merge**
+   `origin/main` into it (no rebase, no force-push). If the branch exists but its PR was merged
+   or closed, restart it from `origin/main`.
+2. **Checks** (all must pass; never skip, disable or delete a test to get green):
+   ```bash
+   cd wow-companion/frontend && npm ci && npm run build && npm test
+   ```
+   A failure in `updates.test.ts` usually means `changes` and `data.ts` disagree — fix the data,
+   not the test.
+3. **Commit**: `wow-companion: tier list review (YYYY-MM-DD)`, body = the list of moves
+   (`Givre (Mage) A → B: …`).
+4. **Push**: `git push -u origin wow-companion/tierlist-review`.
+5. **PR** (create it if none is open, otherwise update its title/body), title
+   `wow-companion: revue tier list du <date FR>`, body:
+   - **Ce qui a bougé** — table: spé, onglet, avant → après, raison, sources (links);
+   - **Patchs pris en compte** — official links, with dates;
+   - **Sources relues** — each reference URL, its date, « mise à jour » / « inchangée » /
+     « inaccessible »; source letters refreshed;
+   - **À surveiller** — moves considered but not made, and why (single source, nerf announced
+     not shipped, doubt…); candidate new sources;
+   - **Checks** — the commands run and the last lines of their output;
+   - **Aperçu** — see Step 6.
+   Then apply the `wow-companion` label as described in `.claude/skills/github-issue-pr/SKILL.md`
+   (in the same turn, and confirm it in the API response:
+   `gh api -X POST repos/clementbrunel/my-ai-tools/issues/<n>/labels -f "labels[]=wow-companion"`).
+
+## Step 6 — Preview (best effort)
+
+The claude.ai artifact https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8 previews the review PR
+so the next version can be checked before merging. Republishing it needs
+`npm run build:preview`, whose icon/map scripts download from Blizzard's CDN — usually blocked
+from the cloud sandbox. Try it once; if it fails, don't work around it: write « aperçu non
+republié (CDN inaccessible depuis le bac à sable), à faire après merge avec
+`npm run build:preview` » in the PR body and the recap.
+
+## Step 7 — Final message
+
+Checklist before the final message (mention in the recap anything left undone):
+
+- [ ] Patch notes / hotfixes since `UPDATES[0].date` searched, official pages preferred.
+- [ ] Every reference URL re-opened (or reported unreachable).
+- [ ] Every move backed by the Step 3 rule; doubts listed under « À surveiller ».
+- [ ] `summary` / `note` written for players, no internal details.
+- [ ] Checks run and green; PR created/updated with its `wow-companion` label confirmed.
+
+The session's last message is the recap sent as notification. Short, in French: the PR link,
+the list of moves since the previous review (« Givre (Mage) A → B », …) — or « rien n'a bougé,
+pas de PR » — the source letters refreshed without a move (if any), and anything that could not
+be done (source unreachable, preview not republished, push refused…) with its cause. No
+narration of the steps.
