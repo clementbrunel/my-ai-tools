@@ -1,6 +1,6 @@
 // Tier list review history, newest first. The weekly-tierlist routine
-// (.claude/skills/weekly-tierlist/SKILL.md) prepends one entry per pass, even when nothing moved,
-// so the page can always say what changed since the previous review.
+// (.claude/skills/weekly-tierlist/SKILL.md) prepends one entry per pass in which at least one spec
+// moved (no entry, no PR when nothing moved), so the page can say what changed since the previous review.
 import type { RoleTab, Tier } from './data'
 
 export interface TierChange {

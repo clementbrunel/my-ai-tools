@@ -10,6 +10,7 @@ entities.json
 __pycache__/
 *.pyc
 *.pyo
-# Claude Code internal (agent worktrees, session data)
-.claude/
+# Claude Code internal (agent worktrees, session data); shared skills stay tracked
+.claude/*
+!.claude/skills/
 .image-gen/
