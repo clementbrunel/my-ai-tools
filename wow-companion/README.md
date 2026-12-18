@@ -86,7 +86,7 @@ cd wow-companion/backend && mvn verify  # JUnit 5, Mockito, MockMvc
 
 Un artefact « WoW Forever Companion — aperçu » montre l'état courant de l'app :
 https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf (slug `6322093b-66bf-4201-9d08-7ed4d10584b6`).
-Il est republié à chaque étape à partir de `npm run build:preview` (routage par hash, sans service
+Il est republié à chaque étape à partir de `npm run build:preview`, et par la routine `weekly-tierlist` après chaque revue fusionnée (bundle reconstruit, icônes et cartes recopiées depuis l'artefact) (routage par hash, sans service
 worker, sortie dans `dist-preview/`). Le cadre des artefacts bloque les images distantes : le build
 d'aperçu embarque donc les icônes utilisées en data URI dans `dist-preview/icons/*.json`
 (`scripts/fetch-preview-icons.sh`, cache local dans `.icon-cache/`) et copie les cartes dans
@@ -96,7 +96,11 @@ sert une fiche figée (`features/characters/preview-fixture.json`, images via `s
 ## Données
 
 - **Icônes** : CDN officiel `render.worldofwarcraft.com`, mises en cache par le service worker.
-- **Tier list** : `frontend/src/features/tierlist/data.ts` (sources citées dans l'app).
+- **Tier list** : `frontend/src/features/tierlist/data.ts` (sources citées dans l'app), historique des
+  revues dans `updates.ts` (bandeau « Revue du … : N changements depuis le … » et badges ▲ ▼ sur les spés).
+  Revue hebdomadaire automatique : `.claude/skills/weekly-tierlist/` ouvre une PR quand le classement bouge.
+  C'est la seule copie maintenue. L'ancien artefact « Tier list donjons » sert désormais d'aperçu de la MR
+  de revue en cours (https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8), pour vérifier la prochaine version avant de fusionner.
 - **Talents** : un JSON par classe dans `frontend/src/features/talents/data/`, chargé à la demande,
   généré depuis les données du calculateur wowhead Forever (en français) :
   ```bash
