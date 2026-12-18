@@ -13,9 +13,9 @@ const renderAt = (path: string) =>
 describe('page tier list', () => {
   it('affiche les DPS par défaut et ouvre la fiche d\'une spé', () => {
     renderAt('/tierlist')
-    const survie = screen.getByRole('button', { name: /Survie Chasseur, tier S/ })
-    fireEvent.click(survie)
-    expect(screen.getByRole('heading', { name: 'Survie' })).toBeInTheDocument()
+    const fureur = screen.getByRole('button', { name: /Fureur Guerrier, tier S/ })
+    fireEvent.click(fureur)
+    expect(screen.getByRole('heading', { name: 'Fureur' })).toBeInTheDocument()
     expect(screen.getByText(/Tier S en donjon/)).toBeInTheDocument()
   })
 

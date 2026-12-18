@@ -25,5 +25,13 @@
 .card ul{margin:0;padding-left:20px}.card li{margin:4px 0}
 .card .why{margin:0}
 .note{font-size:14px;color:var(--mute);margin-top:18px}
+.updates{background:var(--stone);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.updates summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:28px}
+.updates p{margin:8px 0 0}.updates ul{margin:8px 0 0;padding-left:18px}.updates li{margin:4px 0}
+.mute{color:var(--mute)}
+.mv{font-weight:700}.mv.up,.moved.up{color:#7fe08a}.mv.down,.moved.down{color:#ff8a7a}.mv.new,.moved.new{color:var(--gold)}.mv.out{color:var(--mute)}
+.mv-badge{position:absolute;top:-6px;left:2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 "Alegreya Sans",sans-serif;color:#1b1610;box-shadow:0 0 0 2px var(--stone)}
+.mv-badge.up{background:#7fe08a}.mv-badge.down{background:#ff8a7a}.mv-badge.new{background:var(--gold)}
+.moved{background:var(--stone);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;font-weight:600}
 @media(max-width:600px){.cells{gap:8px;padding:10px}.spec{width:70px;font-size:12px}.lab small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.spec{transition:none}}

@@ -20,8 +20,10 @@ export interface CblLogApi {
   getPathForFile(file: File): string;
   /** Tells the main process the renderer is listening: queued paths are then delivered. */
   notifyReady(): void;
-  /** Records a successfully opened file in the "Fichiers récents" menu (recent.json). */
-  addRecentFile(path: string): Promise<void>;
+  /** Records a successfully opened file in the "Fichiers récents" menu (recent.json); resolves with the name the user gave it, if any. */
+  addRecentFile(path: string): Promise<string | undefined>;
+  /** Keeps the tab name chosen by the user for `path` in the recent list (empty = back to the file name). */
+  renameRecentFile(path: string, name: string): Promise<void>;
   /** Brings the window to the front (restored if minimized), e.g. on a click on a notification. */
   focusWindow(): void;
   /** Search bar history (recent.json), most recent first. */
