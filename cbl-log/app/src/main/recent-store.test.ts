@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadRecent, saveRecent, withoutRecentFile, withRecentFile } from "./recent-store";
+import { loadRecent, recentLabel, recentName, saveRecent, withoutRecentFile, withRecentFile, withRecentName } from "./recent-store";
 import { withRecentSearch } from "@cbl-log/shared";
 
 const dirs: string[] = [];
@@ -15,21 +15,36 @@ const tempDir = (): string => {
   return d;
 };
 
+const f = (path: string, customName?: string) => (customName ? { path, customName } : { path });
+
 describe("recent files list", () => {
   it("puts the newest file first", () => {
-    expect(withRecentFile(["C:\\a.log", "C:\\b.log"], "C:\\c.log")).toEqual(["C:\\c.log", "C:\\a.log", "C:\\b.log"]);
+    expect(withRecentFile([f("C:\\a.log"), f("C:\\b.log")], "C:\\c.log")).toEqual([f("C:\\c.log"), f("C:\\a.log"), f("C:\\b.log")]);
   });
 
-  it("moves an already listed file to the head, ignoring case", () => {
-    expect(withRecentFile(["C:\\a.log", "C:\\b.log"], "c:\\B.LOG")).toEqual(["c:\\B.LOG", "C:\\a.log"]);
+  it("moves an already listed file to the head, ignoring case, keeping its name", () => {
+    expect(withRecentFile([f("C:\\a.log"), f("C:\\b.log", "Prod")], "c:\\B.LOG")).toEqual([f("c:\\B.LOG", "Prod"), f("C:\\a.log")]);
   });
 
   it("caps the list", () => {
-    expect(withRecentFile(["a", "b", "c"], "d", 3)).toEqual(["d", "a", "b"]);
+    expect(withRecentFile([f("a"), f("b"), f("c")], "d", 3)).toEqual([f("d"), f("a"), f("b")]);
   });
 
   it("removes a file", () => {
-    expect(withoutRecentFile(["C:\\a.log", "C:\\b.log"], "c:\\A.log")).toEqual(["C:\\b.log"]);
+    expect(withoutRecentFile([f("C:\\a.log"), f("C:\\b.log")], "c:\\A.log")).toEqual([f("C:\\b.log")]);
+  });
+
+  it("names a file in place, and forgets the name when it is cleared", () => {
+    const named = withRecentName([f("C:\\a.log"), f("C:\\b.log")], "c:\\b.LOG", "  Prod ");
+    expect(named).toEqual([f("C:\\a.log"), f("C:\\b.log", "Prod")]);
+    expect(recentName(named, "C:\\B.log")).toBe("Prod");
+    expect(withRecentName(named, "C:\\b.log", "")).toEqual([f("C:\\a.log"), f("C:\\b.log")]);
+    expect(withRecentName(named, "C:\\other.log", "X")).toEqual(named);
+  });
+
+  it("labels a named file with its path beside the name", () => {
+    expect(recentLabel(f("C:\\a.log"))).toBe("C:\\a.log");
+    expect(recentLabel(f("C:\\a.log", "Prod"))).toBe("Prod   (C:\\a.log)");
   });
 });
 
@@ -55,8 +70,15 @@ describe("recent store", () => {
   it("round-trips the list and the search history", async () => {
     const dir = tempDir();
     const searches = [{ pattern: "ERROR", isRegex: false, caseSensitive: true, wholeWord: false }];
-    await saveRecent(dir, { schemaVersion: 1, files: ["C:\\a.log"], searches });
-    expect((await loadRecent(dir)).value).toEqual({ schemaVersion: 1, files: ["C:\\a.log"], searches });
+    const files = [f("C:\\a.log", "Prod"), f("C:\\b.log")];
+    await saveRecent(dir, { schemaVersion: 1, files, searches });
+    expect((await loadRecent(dir)).value).toEqual({ schemaVersion: 1, files, searches });
+  });
+
+  it("reads a recent.json written before the names were kept", async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "recent.json"), JSON.stringify({ schemaVersion: 1, files: ["C:\\a.log", "docker://default/api"] }));
+    expect((await loadRecent(dir)).value.files).toEqual([f("C:\\a.log"), f("docker://default/api")]);
   });
 
   it("reads a recent.json written before the search history", async () => {
