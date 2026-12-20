@@ -39,7 +39,7 @@ cd frontend && npm install && npm run dev   # listens on :5173, proxies /api →
 | Dossier | Rôle |
 |---|---|
 | `backend/` | Spring Boot — entités, repositories, `connector/` (un `BankConnector` par institution), `service/SyncService` (orchestrateur) |
-| `frontend/` | React — Dashboard (patrimoine total + liste des comptes) |
+| `frontend/` | React + react-router — nav latérale : Vue d'ensemble (allocation par classe d'actifs), Transactions (comptes à gauche, opérations à droite, recherche — `GET /api/transactions?accountId=&q=&page=&size=`), Comptes & banques (`Dashboard.tsx`) |
 | `docker-compose.yml` | Stack dev (backend + frontend + postgres + pgAdmin) |
 
 ## Environment Variables
