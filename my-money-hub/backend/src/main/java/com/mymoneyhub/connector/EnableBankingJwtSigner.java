@@ -48,11 +48,26 @@ public class EnableBankingJwtSigner {
         return cachedToken;
     }
 
-    private String sign(Instant iat, Instant exp) {
-        if (isBlank(properties.applicationId()) || isBlank(properties.privateKeyPath())) {
+    /** True when the application id and key path are set (the key itself is checked by {@link #verifyKey}). */
+    public boolean isConfigured() {
+        return !isBlank(properties.applicationId()) && !isBlank(properties.privateKeyPath());
+    }
+
+    /** Loads the private key, throwing an {@link EnableBankingException} that says what is wrong with it. */
+    public synchronized void verifyKey() {
+        requireConfigured();
+        privateKey();
+    }
+
+    private void requireConfigured() {
+        if (!isConfigured()) {
             throw new EnableBankingException("Enable Banking not configured: set ENABLE_BANKING_APPLICATION_ID "
                     + "and ENABLE_BANKING_PRIVATE_KEY_PATH");
         }
+    }
+
+    private String sign(Instant iat, Instant exp) {
+        requireConfigured();
         String header = "{\"typ\":\"JWT\",\"alg\":\"RS256\",\"kid\":\"" + properties.applicationId() + "\"}";
         String claims = "{\"iss\":\"enablebanking.com\",\"aud\":\"api.enablebanking.com\",\"iat\":"
                 + iat.getEpochSecond() + ",\"exp\":" + exp.getEpochSecond() + "}";

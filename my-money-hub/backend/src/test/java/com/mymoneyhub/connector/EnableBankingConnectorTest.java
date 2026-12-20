@@ -141,6 +141,20 @@ class EnableBankingConnectorTest {
                 .hasMessageContaining("/api/institutions/7/connect");
     }
 
+    @Test
+    void listsAspspsWithConsentValidityInDays() {
+        server.expect(requestTo("https://api.enablebanking.com/aspsps?country=FR"))
+                .andRespond(json("""
+                        {"aspsps":[
+                          {"name":"Boursorama","country":"FR","maximum_consent_validity":7776000},
+                          {"name":"N26","country":"FR"}]}"""));
+
+        assertThat(connector.listAspsps("FR")).containsExactly(
+                new EnableBankingConnector.Aspsp("Boursorama", "FR", 90),
+                new EnableBankingConnector.Aspsp("N26", "FR", null));
+        server.verify();
+    }
+
     private static org.springframework.test.web.client.ResponseCreator json(String body) {
         return withSuccess(body, MediaType.APPLICATION_JSON);
     }

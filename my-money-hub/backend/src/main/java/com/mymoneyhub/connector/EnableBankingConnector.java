@@ -169,6 +169,26 @@ public class EnableBankingConnector implements BankConnector {
     public record EnableBankingSession(String sessionId, LocalDateTime validUntil) {
     }
 
+    /** Banks Enable Banking offers in {@code country} — their {@code name} is what an institution's externalRef must hold. */
+    public List<Aspsp> listAspsps(String country) {
+        JsonNode response = call(() -> enableBankingRestClient.get()
+                .uri(builder -> builder.path("/aspsps").queryParam("country", country).build())
+                .retrieve()
+                .body(JsonNode.class));
+        List<Aspsp> aspsps = new ArrayList<>();
+        for (JsonNode aspsp : response.path("aspsps")) {
+            Integer maxConsentDays = aspsp.path("maximum_consent_validity").canConvertToLong()
+                    ? (int) Duration.ofSeconds(aspsp.path("maximum_consent_validity").asLong()).toDays()
+                    : null;
+            aspsps.add(new Aspsp(aspsp.path("name").asText(), text(aspsp.path("country"), country), maxConsentDays));
+        }
+        return aspsps;
+    }
+
+    /** @param maxConsentDays the bank's maximum consent validity, null when not listed */
+    public record Aspsp(String name, String country, Integer maxConsentDays) {
+    }
+
     /** external id (identification_hash, or uid when the ASPSP gives none) → uid, for the stored session. */
     private Map<String, String> resolveAccountUids(Institution institution) {
         if (institution.getExternalSessionId() == null) {

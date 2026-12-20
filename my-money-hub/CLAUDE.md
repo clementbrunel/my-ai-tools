@@ -46,6 +46,14 @@ cd frontend && npm install && npm run dev   # listens on :5173, proxies /api →
 
 Copier `.env.example` → `.env` (déjà dans `.gitignore` racine du monorepo).
 
+## Panneau « Connexions » (dashboard)
+
+`ConnectionsPanel` : `GET /api/connections/status` (`ConnectionStatusService`, vérifs locales seulement : id + clé PKCS#8
+Enable Banking lisible, exécutable woob trouvé) ; ajout en un clic des organismes manquants de
+`frontend/src/components/connectionPresets.ts` (dédoublonnés par nom) ; « Vérifier les banques Enable Banking » →
+`GET /api/enable-banking/aspsps?country=FR` (test réel des identifiants, signale un `externalRef` absent de la liste) ;
+Connecter / Synchroniser par institution (`POST /api/institutions/{id}/sync`).
+
 ## Enable Banking (Boursorama, N26, Revolut)
 
 `EnableBankingConnector` — JWT RS256 signé avec la clé de l'application (`EnableBankingJwtSigner`), consentement via

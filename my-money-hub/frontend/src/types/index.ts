@@ -91,3 +91,19 @@ export interface NetWorthPoint {
   date: string
   total: number
 }
+
+export interface ConnectorStatus {
+  ready: boolean
+  message: string
+}
+
+export interface ConnectionStatus {
+  enableBanking: ConnectorStatus
+  woob: ConnectorStatus
+}
+
+export interface Aspsp {
+  name: string
+  country: string
+  maxConsentDays: number | null
+}
