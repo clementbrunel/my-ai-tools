@@ -1,6 +1,6 @@
 ---
 name: main-preview
-description: Keeps the claude.ai "aperçu de main" artifacts of the personal projects (my-money-hub, wow-companion, showcase — list in projects.json) in step with the main branch, so progress can be checked visually without any backend. Use when the daily main-preview routine fires, after a frontend PR of one of those projects is merged, or when asked to "mettre à jour les aperçus", "republier l'aperçu de main", "run main-preview".
+description: Keeps the claude.ai "aperçu de main" artifacts of the personal projects (my-money-hub, wow-companion, showcase — list in projects.json) in step with the main branch, so progress can be checked visually without any backend. Use when the main-preview routine fires (on a merged PR into main, or its weekly catch-up), after a frontend PR of one of those projects is merged, or when asked to "mettre à jour les aperçus", "republier l'aperçu de main", "run main-preview".
 ---
 
 # Previews of `main`
@@ -12,6 +12,17 @@ smoke test checks. `not_covered` says why the other sub-projects have no preview
 
 An artifact is a preview, never a source: no real account, IBAN, amount or personal data ever goes
 into it (my-money-hub runs on fictitious data, see below).
+
+## When it runs
+
+One routine, « Aperçus de main (tous projets) », with two triggers:
+
+- **GitHub event** `pull_request.closed`, base branch `main`, is merged `true`, labels one of
+  `my-money-hub`, `wow-companion`, `showcase`: the preview follows each merge. The run's clone
+  starts on the PR's head commit, so switch to `main` first. Only the project(s) named by the PR's
+  labels are processed.
+- **Schedule**, Sunday 22:47 (Paris): catch-up of every project, in case a webhook was dropped
+  (GitHub events have hourly caps).
 
 ## Catch-up (routine or on demand)
 
