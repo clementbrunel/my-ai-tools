@@ -14,9 +14,9 @@ export function relativeTime(at: number | undefined, now = Date.now()): string {
   return d === 1 ? 'hier' : `il y a ${d} j`;
 }
 
-export const STATE_LABEL: Record<ThreadState, string> = {
+/** No label for `unseen`: the blue dot already says it. */
+export const STATE_LABEL: Record<Exclude<ThreadState, 'unseen'>, string> = {
   waiting: 'Attend ta réponse',
-  unseen: 'Nouveau',
   working: 'En cours',
   done: 'Terminé',
   archived: 'Archivé',

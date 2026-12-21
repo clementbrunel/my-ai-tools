@@ -71,7 +71,8 @@ function renderProjectTag(project: Project | undefined): HTMLElement {
 /** State and age of a thread, shown on its card and on each run of a scheduled task. */
 function renderState(t: Thread): HTMLElement[] {
   const state = classify(t);
-  return [h('span', { class: `badge ${state}` }, STATE_LABEL[state]), h('span', { class: 'time' }, relativeTime(activityAt(t)))];
+  const time = h('span', { class: 'time' }, relativeTime(activityAt(t)));
+  return state === 'unseen' ? [time] : [h('span', { class: `badge ${state}` }, STATE_LABEL[state]), time];
 }
 
 function renderRun(t: Thread): HTMLElement {

@@ -55,7 +55,6 @@ a.project:hover { color: var(--accent); border-color: var(--accent); }
 .badge, .time { flex: none; }
 .badge { padding: 1px 6px; border-radius: 4px; font-size: 11px; background: var(--chip); }
 .badge.waiting { background: var(--accent); color: #fff; }
-.badge.unseen { background: var(--new); color: #fff; }
 .badge.working { background: #e8f0e0; color: #3f6b2a; }
 .runs-toggle { position: relative; z-index: 1; flex: none; padding: 1px 7px; border: 0; border-radius: 999px; background: var(--fg); color: var(--on-fg); font-size: 11px; font-weight: 600; }
 .runs { position: relative; z-index: 1; display: flex; flex-direction: column; margin-top: 4px; border-left: 2px solid var(--line); }
