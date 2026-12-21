@@ -1,7 +1,7 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
 import { activityAt, classify, isNew } from '../core/classify';
 import { FILTERS, hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
-import { projectName, projectOf } from '../core/project';
+import { isProjectChat, projectName, projectOf } from '../core/project';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
 import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL, threadTitle } from './format';
@@ -213,11 +213,12 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       h(
         'div',
         { class: 'body' },
-        h('a', { class: 'title', href: threadUrl(t) }, threadTitle(t)),
+        h('a', { class: 'title', href: threadUrl(t) }, threadTitle(t, project)),
         h(
           'span',
           { class: 'meta' },
-          renderProjectTag(project),
+          // Its title already is the project's name.
+          isProjectChat(t) ? h('span', { class: 'project' }, 'Fil principal') : renderProjectTag(project),
           ...renderState(t),
           several &&
             h(

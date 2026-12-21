@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { projectLooks } from '../src/core/project';
-import { projectOptions, projectTile, relativeTime, TILE_COLORS } from '../src/ui/format';
+import { projectOptions, projectTile, relativeTime, TILE_COLORS, threadTitle } from '../src/ui/format';
 import { inbox } from './helpers';
 
 describe('projects', () => {
@@ -37,5 +37,14 @@ describe('relativeTime', () => {
     expect(relativeTime(0, 30_000)).toBe('');
     expect(relativeTime(1, 5 * 60_000)).toBe('il y a 5 min');
     expect(relativeTime(1, 26 * 3_600_000)).toBe('hier');
+  });
+});
+
+describe('threadTitle', () => {
+  it('names the main chat of a project after the project', () => {
+    const project = { id: 'chan_1', name: 'Potager', seenAt: 1 };
+    expect(threadTitle({ id: 'chan_1', projectId: 'chan_1', seenAt: 1 }, project)).toBe('Potager');
+    expect(threadTitle({ id: 'session_1', projectId: 'chan_1', title: 'Arrosage', seenAt: 1 }, project)).toBe('Arrosage');
+    expect(threadTitle({ id: 'session_1', seenAt: 1 })).toBe('session_1');
   });
 });
