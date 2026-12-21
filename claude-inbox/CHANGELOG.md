@@ -6,6 +6,7 @@
 - Side panel on claude.ai listing Claude Code threads across all projects latest activity first, each with its project's icon and tag, with « En attente », « Actifs » and « Archivés » tabs, search, a project filter, and the question the thread is waiting on.
 - « Tâches planifiées » tab: threads started by a scheduled task are listed there instead of « Actifs », one entry per task with its number of runs, switched-off tasks folded under « Désactivées ». Those waiting for you still show in « En attente ».
 - The main chat of each project is listed too, and threads move up as soon as a message goes by.
+- Following a link keeps the panel as it was: tab, search, project filter, unfolded entries and scroll position.
 - Floating « Inbox · n » button with the number of threads waiting for you; Alt+Shift+I toggles the panel.
 - Threads with activity since your last visit are marked with a blue dot, and each tab shows how many it holds.
 - After the extension is updated or reloaded, open claude.ai tabs offer to reload instead of failing silently.

@@ -6,7 +6,7 @@ Chrome MV3 extension (TypeScript, esbuild, no framework). See `README.md` for ho
 npm install
 npm run build       # → dist/, load it unpacked in chrome://extensions
 npm run typecheck
-npm test            # vitest, pure logic only (src/core, src/ui/format.ts)
+npm test            # vitest, pure logic only (src/core, src/ui/format.ts, src/ui/memory.ts)
 ```
 
 - claude.ai's internal API is undocumented: match on shape (`src/core/extract.ts`), never on one endpoint,

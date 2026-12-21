@@ -1,10 +1,11 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
 import { activityAt, classify, isNew } from '../core/classify';
-import { hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
+import { FILTERS, hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
 import { projectName, projectOf } from '../core/project';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
 import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL, threadTitle } from './format';
+import { readOpen, readPanel, saveOpen, savePanel } from './memory';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -22,36 +23,16 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-const FILTERS: [Filter, string][] = [
-  ['waiting', 'En attente'],
-  ['active', 'Actifs'],
-  ['scheduled', 'Tâches planifiées'],
-  ['archived', 'Archivés'],
-];
+const TAB_LABEL: Record<Filter, string> = {
+  waiting: 'En attente',
+  active: 'Actifs',
+  scheduled: 'Tâches planifiées',
+  archived: 'Archivés',
+};
 
 export interface SidebarActions {
   reset: () => void;
   diagnostic: () => string;
-}
-
-const OPEN_KEY = 'claude-inbox:open';
-
-// localStorage can throw (sandboxed frame, storage disabled): the panel must still work.
-function readOpen(fallback: boolean): boolean {
-  try {
-    const v = localStorage.getItem(OPEN_KEY);
-    return v === null ? fallback : v === '1';
-  } catch {
-    return fallback;
-  }
-}
-
-function saveOpen(value: boolean) {
-  try {
-    localStorage.setItem(OPEN_KEY, value ? '1' : '0');
-  } catch {
-    // Not remembered across reloads; nothing else depends on it.
-  }
 }
 
 function renderTile(project: Project | undefined): HTMLElement {
@@ -94,9 +75,10 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   let data = emptyInbox();
   let open = readOpen(defaultOpen);
-  const view: View = { filter: 'waiting' };
-  const expanded = new Set<string>();
-  let showDisabled = false;
+  const saved = readPanel();
+  const view = saved.view;
+  const expanded = new Set(saved.expanded);
+  let showDisabled = saved.showDisabled;
 
   const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
@@ -112,6 +94,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       renderList();
     },
   });
+  search.value = view.query ?? '';
   const projectSelect = h('select', {
     class: 'projects',
     'aria-label': 'Filtrer par projet',
@@ -121,7 +104,8 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     },
   });
   const tabs = h('nav', { class: 'tabs' });
-  const list = h('div', { class: 'list' });
+  let scroll = saved.scroll;
+  const list = h('div', { class: 'list', scroll: () => (scroll = list.scrollTop) });
   const status = h('span', { class: 'status' });
   panel.append(
     h('header', {}, h('strong', {}, 'Claude Inbox'), h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
@@ -141,6 +125,8 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     open = value;
     saveOpen(value);
     panel.classList.toggle('open', open);
+    // A closed panel has no scroll position to keep.
+    if (open) list.scrollTop = scroll;
     if (open) search.focus();
   }
 
@@ -149,6 +135,8 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     status.textContent = 'Diagnostic copié';
     window.setTimeout(() => render(data), 2000);
   }
+
+  window.addEventListener('pagehide', () => savePanel({ view, expanded: [...expanded], showDisabled, scroll }));
 
   const shortcuts = new AbortController();
   document.addEventListener('keydown', (e) => {
@@ -162,12 +150,12 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   function renderTabs() {
     tabs.replaceChildren(
-      ...FILTERS.map(([f, label]) => {
+      ...FILTERS.map((f) => {
         const count = f === 'archived' ? 0 : newCount(data, f);
         return h(
           'button',
           { class: f === view.filter ? 'tab active' : 'tab', click: () => ((view.filter = f), render(data)) },
-          label,
+          TAB_LABEL[f],
           count > 0 && h('span', { class: 'count', title: `${count} nouveau${count > 1 ? 'x' : ''}` }, count > 99 ? '99+' : String(count)),
         );
       }),
@@ -269,6 +257,15 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     );
   }
 
-  setOpen(open);
-  return { render, retire };
+  panel.classList.toggle('open', open);
+  let restored = false;
+  return {
+    render(next: InboxData) {
+      render(next);
+      // The list has its height back only once it is filled.
+      if (!restored) list.scrollTop = saved.scroll;
+      restored = true;
+    },
+    retire,
+  };
 }
