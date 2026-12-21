@@ -10,9 +10,17 @@ export function classify(t: Thread): ThreadState {
   if (t.bucket ? /blocked/i.test(t.bucket) : WAITING.test(fields)) return 'waiting';
   if (WORKING.test(t.bucket ?? t.status ?? '')) return 'working';
   if (t.needsAction && !t.bucket) return 'waiting';
-  if (t.unread) return 'unseen';
-  if (t.updatedAt && (!t.lastVisitedAt || t.updatedAt > t.lastVisitedAt)) return 'unseen';
-  return 'done';
+  return hasUnseenActivity(t) ? 'unseen' : 'done';
+}
+
+function hasUnseenActivity(t: Thread): boolean {
+  return t.unread === true || (t.updatedAt !== undefined && (!t.lastVisitedAt || t.updatedAt > t.lastVisitedAt));
+}
+
+/** Finished, or started waiting for the user, since their last visit. A running thread is not news yet. */
+export function isNew(t: Thread): boolean {
+  const state = classify(t);
+  return state === 'unseen' || (state === 'waiting' && hasUnseenActivity(t));
 }
 
 /** Started by a scheduled task: on schedule (`scheduled_trigger`) or by hand (`force_run_trigger`). */

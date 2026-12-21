@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, isScheduled } from '../src/core/classify';
+import { classify, isNew, isScheduled } from '../src/core/classify';
 import type { Thread } from '../src/core/types';
 
 const t = (over: Partial<Thread>): Thread => ({ id: 'session_1', seenAt: 0, ...over });
@@ -25,6 +25,16 @@ describe('classify', () => {
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 5 }))).toBe('unseen');
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 20 }))).toBe('done');
     expect(classify(t({ unread: true }))).toBe('unseen');
+  });
+});
+
+describe('isNew', () => {
+  it('covers finished and waiting threads with activity since the last visit', () => {
+    expect(isNew(t({ updatedAt: 10, lastVisitedAt: 5 }))).toBe(true);
+    expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 5 }))).toBe(true);
+    expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 20 }))).toBe(false);
+    expect(isNew(t({ bucket: 'WORKING', updatedAt: 10, lastVisitedAt: 5 }))).toBe(false);
+    expect(isNew(t({ status: 'archived', unread: true }))).toBe(false);
   });
 });
 

@@ -3,7 +3,7 @@ import { classify } from '../src/core/classify';
 import { markSeen, mergeExtracted, projectLooks, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
-import { groupRuns, listThreads, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
+import { groupRuns, listThreads, newCount, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -136,6 +136,19 @@ describe('format', () => {
     const ids = (f: Filter) => groupRuns(threads, f).map((e) => e.runs.map((t) => t.id));
     expect(ids('scheduled')).toEqual([['session_3', 'session_1'], ['session_x'], ['session_a'], ['session_b']]);
     expect(ids('waiting')).toHaveLength(5);
+  });
+
+  it('counts new entries per tab, a scheduled task once', () => {
+    const run = { origin: 'scheduled_trigger', triggerId: 'trig_1', updatedAt: 5, lastVisitedAt: 1, seenAt: 0 };
+    const list = [
+      { ...run, id: 'session_1' },
+      { ...run, id: 'session_2' },
+      { id: 'session_a', bucket: 'BLOCKED', updatedAt: 5, lastVisitedAt: 1, seenAt: 0 },
+      { id: 'session_b', updatedAt: 5, lastVisitedAt: 1, seenAt: 0 },
+      { id: 'session_c', updatedAt: 5, lastVisitedAt: 9, seenAt: 0 },
+    ];
+    const d = { ...emptyInbox(), threads: Object.fromEntries(list.map((t) => [t.id, t])) };
+    expect([newCount(d, 'waiting'), newCount(d, 'active'), newCount(d, 'scheduled')]).toEqual([1, 2, 1]);
   });
 
   it('gives each project a stable tile', () => {

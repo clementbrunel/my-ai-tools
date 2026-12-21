@@ -1,8 +1,8 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
-import { classify } from '../core/classify';
+import { classify, isNew } from '../core/classify';
 import type { InboxData, Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
-import { groupRuns, listThreads, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Entry, type Filter } from './format';
+import { groupRuns, listThreads, newCount, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Entry, type Filter } from './format';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -117,9 +117,15 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   function renderTabs() {
     tabs.replaceChildren(
-      ...FILTERS.map(([f, label]) =>
-        h('button', { class: f === filter ? 'tab active' : 'tab', click: () => ((filter = f), render(data)) }, label),
-      ),
+      ...FILTERS.map(([f, label]) => {
+        const count = data && f !== 'archived' ? newCount(data, f) : 0;
+        return h(
+          'button',
+          { class: f === filter ? 'tab active' : 'tab', click: () => ((filter = f), render(data)) },
+          label,
+          count > 0 && h('span', { class: 'count', title: `${count} nouveau${count > 1 ? 'x' : ''}` }, count > 99 ? '99+' : String(count)),
+        );
+      }),
     );
   }
 
@@ -167,7 +173,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     if (project?.color) icon.style.backgroundColor = project.color;
     return h(
       'article',
-      { class: `thread ${state}` },
+      { class: `thread ${state}${runs.some(isNew) ? ' new' : ''}` },
       icon,
       h(
         'div',
@@ -198,7 +204,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     const state = classify(t);
     return h(
       'a',
-      { class: 'run', href: threadUrl(t) },
+      { class: isNew(t) ? 'run new' : 'run', href: threadUrl(t) },
       h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
       relativeTime(t.updatedAt ?? t.seenAt),
     );

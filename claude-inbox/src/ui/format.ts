@@ -1,5 +1,5 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
-import { classify, compareThreads, isScheduled } from '../core/classify';
+import { classify, compareThreads, isNew, isScheduled } from '../core/classify';
 import { EMOJI } from '../core/store';
 import type { InboxData, Project, Thread, ThreadState } from '../core/types';
 
@@ -83,6 +83,11 @@ export function groupRuns(threads: Thread[], filter: Filter): Entry[] {
     else entries.set(key, { key, runs: [t] });
   }
   return [...entries.values()];
+}
+
+/** Entries of a tab holding something new, whatever the search and project filters. */
+export function newCount(data: InboxData, filter: Filter): number {
+  return groupRuns(listThreads(data, filter), filter).filter((e) => e.runs.some(isNew)).length;
 }
 
 /** Number of `.c0`…`.cN` tile colours in styles.ts. */

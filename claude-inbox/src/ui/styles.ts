@@ -17,8 +17,12 @@ button { font: inherit; cursor: pointer; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-size: 15px; }
 .icon { border: 0; background: none; font-size: 20px; line-height: 1; color: #6b6555; }
 .tabs { display: flex; gap: 4px; padding: 0 14px; }
-.tab { flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid #d6d3cc; border-radius: 6px; background: transparent; color: inherit; }
+.tab { position: relative; flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid #d6d3cc; border-radius: 6px; background: transparent; color: inherit; }
 .tab.active { background: #3d3929; border-color: #3d3929; color: #fff; }
+.count {
+  position: absolute; top: -8px; right: -3px; min-width: 17px; padding: 0 4px; border-radius: 999px;
+  background: #2c84db; color: #fff; font-size: 11px; font-weight: 600; line-height: 17px; text-align: center;
+}
 .filters { display: flex; gap: 6px; margin: 10px 14px; }
 .search, .projects { flex: 1 1 0; min-width: 0; padding: 7px 10px; border: 1px solid #d6d3cc; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
 .list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
@@ -30,6 +34,8 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .c0 { background: #2f6fb0; } .c1 { background: #3f7a3a; } .c2 { background: #7a4fb0; } .c3 { background: #a3521f; }
 .c4 { background: #1f7a78; } .c5 { background: #b03a6b; } .c6 { background: #7a6a14; } .c7 { background: #4a5568; }
 .title { color: inherit; text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new .title::before, .run.new::before { content: ''; display: inline-block; flex: none; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #2c84db; vertical-align: middle; }
+.run.new::before { margin-right: 0; }
 .title::after { content: ''; position: absolute; inset: 0; }
 .project { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; border: 1px solid #d6d3cc; border-radius: 4px; font-size: 11px; font-weight: 600; color: #6b6555; text-decoration: none; }
 a.project { position: relative; z-index: 1; }

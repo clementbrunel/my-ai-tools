@@ -14,6 +14,8 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
   - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
     their number (**×12**): it opens the latest run, and the number lists them all. A run that is waiting for you also shows in **En attente**;
   - **Archivés**;
+  - a blue number on each tab but **Archivés** counts what is new in it: threads that finished or asked you something
+    since you last opened them, each marked with a blue dot;
   - every tab is one list across projects, in chronological order (latest activity first outside **En attente**); each thread
     shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;
   - a drop-down that filters every tab by project;
