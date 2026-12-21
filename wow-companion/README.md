@@ -57,8 +57,8 @@ docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compo
   `BLIZZARD_CLIENT_SECRET` (pas nécessaires pour l'armurerie).
 - Ports choisis pour ne pas croiser prono-core (3000, 8090, 5433, 5050).
 - Test local de la stack : `docker compose up --build` → http://localhost:3010
-- La CI `wow-companion – Docker images` construit les deux images et vérifie la stack (PWA, fallback des
-  routes, en-têtes du service worker, proxy `/api`) à chaque PR.
+- La CI se limite à un job front et un job back (comme les autres sous-projets) ; les images Docker ne
+  sont pas construites en CI, la stack se vérifie en local avec la commande ci-dessus.
 
 **HTTPS** : une PWA ne s'installe sur Android qu'en HTTPS. En attendant un nom de domaine :
 - **Tailscale** (usage perso, rien d'exposé) : NAS et téléphone sur le même tailnet, puis

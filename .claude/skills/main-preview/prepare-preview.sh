@@ -16,7 +16,7 @@ esac
 commit=$(git -C "$root" rev-parse HEAD)
 built=$(date -u +%FT%TZ)
 cd "$front"
-[ -d node_modules ] || npm install --silent --no-package-lock >&2
+[ -d node_modules ] || npm ci --silent >&2
 rm -rf dist-preview
 VITE_PREVIEW_COMMIT=$commit VITE_PREVIEW_BUILT=$built npm run build:preview >&2
 rm -rf "$out" && mkdir -p "$out"

@@ -1,0 +1,33 @@
+name: my-money-hub – Frontend CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "my-money-hub/frontend/**"
+      - ".github/workflows/my-money-hub-frontend.yml"
+  pull_request:
+    paths:
+      - "my-money-hub/frontend/**"
+      - ".github/workflows/my-money-hub-frontend.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my-money-hub/frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Same major as my-money-hub/frontend/Dockerfile.
+          node-version: 22
+          cache: npm
+          cache-dependency-path: my-money-hub/frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
