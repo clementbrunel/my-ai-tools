@@ -40,16 +40,75 @@ The web app's internal JSON is undocumented and may change. If threads are missi
 2. Paste that into a Claude Code session on this repo and ask to adjust `src/core/extract.ts` /
    `src/core/classify.ts`.
 
-## Install (unpacked)
+## Install
+
+The extension is not on the Chrome Web Store. You build it from source and load it as an
+**unpacked extension**. It works in Chrome 111+ and in Chromium-based browsers (Edge, Brave, Arc, Opera).
+
+### 1. Prerequisites
+
+- [Node.js](https://nodejs.org/) 18 or later (`node -v` to check) and npm, which comes with it.
+- [Git](https://git-scm.com/), or download the repository as a ZIP from GitHub (**Code → Download ZIP**).
+
+### 2. Get the code
 
 ```bash
+git clone https://github.com/clementbrunel/my-ai-tools.git
+cd my-ai-tools/claude-inbox
+```
+
+### 3. Build
+
+```bash
+npm install
+npm run build
+```
+
+This creates `claude-inbox/dist/`, the folder Chrome loads. Keep it where it is: Chrome reads the extension
+from that folder each time it starts, so moving or deleting it removes the extension.
+
+### 4. Load it in the browser
+
+1. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
+2. Turn on **Developer mode** (top-right toggle; in Edge, in the left sidebar).
+3. Click **Load unpacked** and select the `claude-inbox/dist` folder.
+4. **Claude Inbox** appears in the list. Optional: pin it from the puzzle icon in the toolbar. The extension
+   has no popup, so pinning it only lets you see that it is installed.
+
+### 5. First use
+
+1. Open (or refresh) [claude.ai/code](https://claude.ai/code). The **Inbox** button appears at the bottom right.
+2. Open your project list, then each project once, so the inbox learns your threads (see
+   [How it knows](#how-it-knows-and-its-limits)).
+3. Press **Alt+Shift+I** or click the button.
+
+### Update
+
+```bash
+cd my-ai-tools
+git pull
 cd claude-inbox
 npm install
 npm run build
 ```
 
-Then in Chrome: `chrome://extensions` → enable **Developer mode** → **Load unpacked** → pick `claude-inbox/dist`.
-After a rebuild, click the reload icon on the extension's card and refresh claude.ai.
+Then, on `chrome://extensions`, click the **reload** icon (↻) on the Claude Inbox card and refresh your claude.ai
+tabs. Your saved threads are kept.
+
+### Uninstall
+
+On `chrome://extensions`, click **Remove** on the Claude Inbox card. This also deletes its stored data. You can
+then delete the folder.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| **Load unpacked** says *Manifest file is missing* | You picked `claude-inbox/` instead of `claude-inbox/dist/`, or the build was not run. |
+| No **Inbox** button on claude.ai | Refresh the tab after loading or reloading the extension. Check that the card on `chrome://extensions` is enabled and shows no **Errors** button. |
+| The button shows but the list is empty | The inbox only knows what the web app has loaded: open your project list and your projects. If it stays empty, send the **Diagnostic** export (see above). |
+| Alt+Shift+I does nothing | Another extension or the OS uses the shortcut: click the button instead. |
+| Chrome warns about developer-mode extensions at startup | This is expected for unpacked extensions. Dismiss it; the extension stays installed. |
 
 ## Development
 
