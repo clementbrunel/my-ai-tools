@@ -1,7 +1,7 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
 import { NO_PROJECT } from '../core/list';
 import { isEmoji, projectName, projectOf } from '../core/project';
-import type { InboxData, Project, ThreadState } from '../core/types';
+import type { InboxData, Project, Thread, ThreadState } from '../core/types';
 
 export function relativeTime(at: number | undefined, now = Date.now()): string {
   if (!at) return '';
@@ -21,6 +21,9 @@ export const STATE_LABEL: Record<Exclude<ThreadState, 'unseen'>, string> = {
   done: 'Terminé',
   archived: 'Archivé',
 };
+
+/** A project's own chat has no title: it is stored under the project's id. */
+export const threadTitle = (t: Thread): string => t.title ?? (t.id === t.projectId ? 'Discussion du projet' : t.id);
 
 export const NO_PROJECT_LABEL = 'Hors projet';
 

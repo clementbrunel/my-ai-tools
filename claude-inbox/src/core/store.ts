@@ -1,11 +1,13 @@
 // Pure merge rules for what the extension remembers; chrome.storage access lives in content.ts.
-import { compareThreads } from './classify';
+import { activityAt, compareThreads, hasUnseenActivity } from './classify';
 import { maskId, type Extracted } from './extract';
 import { emptyInbox, type InboxData, type Thread } from './types';
-import { canonicalId } from './url';
+import { canonicalId, chatOf } from './url';
 
-const MAX_SHAPES = 30;
+const MAX_SHAPES = 60;
 const MAX_THREADS = 500;
+// Live messages come in bursts: smaller steps than this are not worth a write.
+const STEP = 10_000;
 
 const defined = <T extends object>(o: T): Partial<T> =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
@@ -23,6 +25,7 @@ export function upgrade(stored: Partial<InboxData> | undefined): InboxData {
 }
 
 export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
+  if (!found.threads.length && !found.projects.length && !found.tasks?.length) return data;
   const threads = { ...data.threads };
   for (const t of found.threads) {
     const prev = threads[t.id];
@@ -61,8 +64,16 @@ export function recordVisit(
   if (visit.projectId) {
     const prev = next.projects[visit.projectId] ?? { id: visit.projectId, seenAt: now };
     next.projects[visit.projectId] = { ...prev, name: prev.name ?? visit.title, url: visit.href };
+    return chatOf(visit.href) ? markSeen(next, visit.projectId, now) : next;
   }
   return next;
+}
+
+/** Messages of a known thread went by: it was active then, whatever its last listing said. */
+export function recordMessages(data: InboxData, threadId: string, at: number): InboxData {
+  const t = data.threads[threadId];
+  if (!t || at < activityAt(t) + STEP) return data;
+  return { ...data, threads: { ...data.threads, [threadId]: { ...t, messageAt: at } } };
 }
 
 /** The user is looking at this thread: what it just reported is not news to them. */
@@ -70,12 +81,14 @@ export function markSeen(data: InboxData, threadId: string, now = Date.now()): I
   const t = data.threads[threadId];
   if (!t) return data;
   // Server time and local clock can differ: never leave lastVisitedAt behind the reported activity.
-  const seen = Math.max(now, t.updatedAt ?? 0);
+  const seen = Math.max(now, activityAt(t));
+  if (t.lastVisitedAt && seen - t.lastVisitedAt < STEP && !hasUnseenActivity(t)) return data;
   return { ...data, threads: { ...data.threads, [threadId]: { ...t, lastVisitedAt: seen, unread: false } } };
 }
 
 export function recordShape(data: InboxData, url: string, keys: string[], now = Date.now()): InboxData {
   const path = url.replace(/[?#].*$/, '').split('/').map((seg, i) => (i < 3 ? seg : maskId(seg))).join('/');
+  if (data.shapes.some((s) => s.url === path && s.keys.join() === keys.join())) return data;
   const shapes = [{ url: path, keys, at: now }, ...data.shapes.filter((s) => s.url !== path)].slice(0, MAX_SHAPES);
   return { ...data, shapes };
 }

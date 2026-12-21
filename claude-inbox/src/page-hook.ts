@@ -7,13 +7,45 @@ function forward(url: string, payload: unknown) {
   window.postMessage({ source: SOURCE, url, payload }, window.location.origin);
 }
 
+function isSameOrigin(url: string): boolean {
+  try {
+    // A socket has its own scheme: compare hosts.
+    return new URL(url, window.location.href).host === window.location.host;
+  } catch {
+    return false;
+  }
+}
+
 function isSameOriginJson(url: string, contentType: string | null, length: string | null) {
   if (!contentType?.includes('application/json')) return false;
   if (length && Number(length) > MAX_BYTES) return false;
+  return isSameOrigin(url);
+}
+
+/** Forwards one message of a live connection (they carry the updates that follow the first load). */
+function forwardMessage(url: string, text: unknown) {
+  if (typeof text !== 'string' || text.length > MAX_BYTES || !text.startsWith('{')) return;
   try {
-    return new URL(url, window.location.href).origin === window.location.origin;
+    forward(url, JSON.parse(text));
   } catch {
-    return false;
+    // Not JSON.
+  }
+}
+
+const STREAM = /event-stream|ndjson|jsonl/;
+
+/** Reads a clone of a streamed response line by line: server-sent events or one JSON per line. */
+async function forwardStream(response: Response) {
+  const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+  if (!reader) return;
+  let rest = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    const lines = (rest + (value ?? '')).split('\n');
+    rest = done ? '' : (lines.pop() ?? '');
+    if (rest.length > MAX_BYTES) rest = '';
+    for (const line of lines) forwardMessage(response.url, line.replace(/^data:/, '').trim());
+    if (done) return;
   }
 }
 
@@ -27,6 +59,8 @@ window.fetch = async function (...args: Parameters<typeof fetch>) {
         .json()
         .then((json) => forward(response.url, json))
         .catch(() => {});
+    } else if (STREAM.test(response.headers.get('content-type') ?? '') && isSameOrigin(response.url)) {
+      forwardStream(response.clone()).catch(() => {});
     }
   } catch {
     // Never break the app because of the inbox.
@@ -47,3 +81,36 @@ XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, ...args: unknown
   });
   return (originalOpen as (...a: unknown[]) => void).apply(this, args);
 } as typeof XMLHttpRequest.prototype.open;
+
+/** Same constructor, with a listener of ours added to each connection to claude.ai. */
+function listening<T extends typeof WebSocket | typeof EventSource>(Original: T): T {
+  return new Proxy(Original, {
+    construct(target, args, newTarget) {
+      const connection = Reflect.construct(target, args, newTarget) as WebSocket | EventSource;
+      try {
+        if (isSameOrigin(connection.url)) {
+          const listen = connection.addEventListener.bind(connection) as EventTarget['addEventListener'];
+          const heard = new Set<string>();
+          const hear = (type: string) => {
+            if (heard.has(type)) return;
+            heard.add(type);
+            listen(type, (e) => forwardMessage(connection.url, (e as MessageEvent).data));
+          };
+          hear('message');
+          if (connection instanceof EventSource) {
+            // Server-sent events can carry a name of their own: hear those the app listens to.
+            connection.addEventListener = (type: string, ...rest: unknown[]) => {
+              hear(type);
+              (listen as (...a: unknown[]) => void)(type, ...rest);
+            };
+          }
+        }
+      } catch {
+        // Never break the app because of the inbox.
+      }
+      return connection;
+    },
+  });
+}
+window.WebSocket = listening(window.WebSocket);
+window.EventSource = listening(window.EventSource);

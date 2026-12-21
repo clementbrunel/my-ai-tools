@@ -27,8 +27,15 @@ export function projectUrl(projectId: string): string {
   return `https://claude.ai/code/project/${projectId}`;
 }
 
-/** Best-known link to a thread: where the user last opened it, else the plain session URL. */
-export function threadUrl(t: { id: string; url?: string }): string {
+/** The project whose own chat a page shows: a project address that names no thread. */
+export function chatOf(href: string): string | undefined {
+  const { projectId, threadId } = parseUrl(href);
+  return projectId && !threadId && !new URL(href).searchParams.has('thread') ? projectId : undefined;
+}
+
+/** Best-known link to a thread: where the user last opened it, else its plain URL. */
+export function threadUrl(t: { id: string; projectId?: string; url?: string }): string {
+  if (t.id === t.projectId) return projectUrl(t.id);
   return t.url ?? `https://claude.ai/code/${t.id}`;
 }
 

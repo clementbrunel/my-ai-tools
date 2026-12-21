@@ -23,6 +23,11 @@ describe('listEntries', () => {
     expect(waitingCount(d)).toBe(3);
   });
 
+  it('shows the chat of a project once, not the session behind it', () => {
+    const d = inbox([{ id: 'chan_1', projectId: 'chan_1' }, { id: 'session_9' }], [{ id: 'chan_1', sessions: ['session_9'] }]);
+    expect(ids(d, { filter: 'active' })).toEqual(['chan_1']);
+  });
+
   it('filters by project', () => {
     const d = inbox([{ id: 'a', projectId: 'chan_1' }, { id: 'b', projectId: 'chan_2' }, { id: 'c' }]);
     expect(ids(d, { filter: 'active', projectId: 'chan_1' })).toEqual(['a']);

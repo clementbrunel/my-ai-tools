@@ -1,9 +1,9 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
-import { extract, isTranscript, shapeOf } from './core/extract';
+import { extract, shapeOf, transcriptAt } from './core/extract';
 import { projectLooks } from './core/project';
-import { markSeen, mergeExtracted, recordShape, recordVisit, upgrade } from './core/store';
+import { markSeen, mergeExtracted, recordMessages, recordShape, recordVisit, upgrade } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
-import { cleanTitle, parseUrl } from './core/url';
+import { chatOf, cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
 
 const KEY = 'inbox';
@@ -24,8 +24,11 @@ function change(fn: (d: InboxData) => InboxData) {
   if (signal.aborted) return;
   pending.push(fn);
   if (!loaded) return;
-  window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(scheduleFlush, 400);
+  // Not pushed back by later changes: live updates never pause long enough.
+  saveTimer ??= window.setTimeout(() => {
+    saveTimer = undefined;
+    void scheduleFlush();
+  }, 400);
 }
 
 // Read-modify-write of the stored copy must not interleave: one flush at a time in this tab, and
@@ -51,6 +54,7 @@ async function flush() {
   if (!pending.length) return;
   const stored = await load();
   data = pending.splice(0).reduce((d, fn) => fn(d), stored);
+  if (data === stored) return;
   await chrome.storage.local.set({ [KEY]: data });
 }
 
@@ -59,7 +63,7 @@ async function flush() {
 let transcripts = { href: '', ids: new Set<string>() };
 
 function openThreads(href: string): string[] {
-  const inUrl = parseUrl(href).threadId;
+  const inUrl = parseUrl(href).threadId ?? chatOf(href);
   return [...(inUrl ? [inUrl] : []), ...(transcripts.href === href ? transcripts.ids : [])];
 }
 
@@ -70,13 +74,15 @@ window.addEventListener('message', (event) => {
   const { url, payload } = event.data as { url: string; payload: unknown };
   const { projectId, threadId } = parseUrl(url);
   const found = extract(payload, Date.now(), projectId);
-  if (threadId && isTranscript(payload)) {
+  const messagesAt = threadId ? transcriptAt(payload) : undefined;
+  if (threadId && messagesAt !== undefined) {
     if (transcripts.href !== location.href) transcripts = { href: location.href, ids: new Set() };
     transcripts.ids.add(threadId);
   }
   change((d) => {
     const withShape = recordShape(d, url, shapeOf(payload));
-    const merged = mergeExtracted(withShape, found);
+    const listed = mergeExtracted(withShape, found);
+    const merged = threadId && messagesAt ? recordMessages(listed, threadId, messagesAt) : listed;
     // Activity on the thread open in front of the user is already seen.
     return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(location.href)) : merged;
   });
