@@ -36,7 +36,9 @@ function inTab(filter: Filter, t: Thread): boolean {
  */
 export function listEntries(data: InboxData, { filter, query = '', projectId }: View): Entry[] {
   const q = query.trim().toLowerCase();
+  const behindChat = new Set(Object.values(data.projects).flatMap((p) => p.sessions ?? []));
   const threads = Object.values(data.threads)
+    .filter((t) => !behindChat.has(t.id))
     .filter((t) => inTab(filter, t))
     .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
     .filter((t) => [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q))

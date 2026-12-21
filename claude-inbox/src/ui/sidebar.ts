@@ -4,7 +4,7 @@ import { hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, t
 import { projectName, projectOf } from '../core/project';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
-import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL } from './format';
+import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL, threadTitle } from './format';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -225,7 +225,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       h(
         'div',
         { class: 'body' },
-        h('a', { class: 'title', href: threadUrl(t) }, t.title ?? t.id),
+        h('a', { class: 'title', href: threadUrl(t) }, threadTitle(t)),
         h(
           'span',
           { class: 'meta' },

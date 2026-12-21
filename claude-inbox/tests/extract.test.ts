@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extract, isTranscript, shapeOf } from '../src/core/extract';
+import { extract, shapeOf, transcriptAt } from '../src/core/extract';
 
 describe('extract', () => {
   it('finds sessions in a list payload, with status, summary and project', () => {
@@ -114,12 +114,34 @@ describe('extract, scheduled tasks', () => {
   });
 });
 
-describe('isTranscript', () => {
-  it('recognises a page of messages only', () => {
-    expect(isTranscript({ data: [{ event_id: 'e', event_type: 'user', payload: {} }] })).toBe(true);
-    expect(isTranscript({ data: [{ id: 'session_1', title: 'T' }] })).toBe(false);
-    expect(isTranscript({ data: [] })).toBe(false);
-    expect(isTranscript(null)).toBe(false);
+describe('transcriptAt', () => {
+  const event = (at: string) => ({ event_id: 'e', event_type: 'user', created_at: at, payload: {} });
+
+  it('dates a page of messages, or one live message', () => {
+    const page = { data: [event('2026-01-01T00:00:00Z'), event('2026-01-02T00:00:00Z')] };
+    expect(transcriptAt(page)).toBe(Date.parse('2026-01-02T00:00:00Z'));
+    expect(transcriptAt(event('2026-01-03T00:00:00Z'))).toBe(Date.parse('2026-01-03T00:00:00Z'));
+  });
+
+  it('ignores anything else', () => {
+    for (const other of [{ data: [{ id: 'session_1', title: 'T' }] }, { data: [] }, null]) expect(transcriptAt(other)).toBeUndefined();
+  });
+});
+
+describe('extract, project chat', () => {
+  const channel = { id: 'chan_1', name: 'P', channel_session_id: 'cse_9', last_message_at: '2026-01-02T00:00:00Z', has_unread: true, archived_at: null };
+
+  it('lists the chat of a project as a thread', () => {
+    const { threads, projects } = extract({ data: [channel] }, 1);
+    expect(projects[0].sessions).toEqual(['session_9']);
+    expect(threads).toEqual([
+      { id: 'chan_1', projectId: 'chan_1', status: undefined, unread: true, updatedAt: Date.parse(channel.last_message_at), seenAt: 1, clear: ['status'] },
+    ]);
+  });
+
+  it('skips a project without messages and archives an archived one', () => {
+    expect(extract({ ...channel, last_message_at: null }).threads).toEqual([]);
+    expect(extract({ ...channel, archived_at: '2026-01-03T00:00:00Z' }).threads[0].status).toBe('archived');
   });
 });
 

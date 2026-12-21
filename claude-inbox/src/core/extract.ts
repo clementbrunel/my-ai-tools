@@ -5,6 +5,7 @@ import { canonicalId } from './url';
 
 export const THREAD_ID = /^(session|cse)_[A-Za-z0-9]+$/;
 export const PROJECT_ID = /^chan_[A-Za-z0-9]+$/;
+const MESSAGE_ID = /^cmsg_[A-Za-z0-9]+$/;
 const TASK_ID = /^trig_[A-Za-z0-9]+$/;
 
 // Counts objects only; matched threads are not walked into, so the budget goes to finding more threads.
@@ -31,6 +32,9 @@ function toTime(v: unknown): number | undefined {
   }
   return undefined;
 }
+
+/** The most recent of several raw dates. */
+const latest = (...raw: unknown[]): number | undefined => Math.max(...raw.map((v) => toTime(v) ?? 0)) || undefined;
 
 /** First project id in a small nested value. */
 function nestedProjectId(v: unknown, depth = 0): string | undefined {
@@ -77,7 +81,7 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     origin: str(o.origin) ?? (isObj(o.config) ? str(o.config.origin) : undefined),
     triggerId: str(o.trigger_id),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
-    updatedAt: toTime(o.updated_at ?? o.updatedAt ?? o.last_activity_at ?? o.lastActivityAt),
+    updatedAt: latest(o.updated_at, o.updatedAt, o.last_activity_at, o.lastActivityAt, o.last_event_at),
     seenAt: now,
   };
   const clear: ClearableField[] = [];
@@ -91,7 +95,8 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
 /** A session_id alone also sits on a thread's messages and events: only trust it on thread-like objects. */
 function threadId(o: Obj): string | undefined {
   const id = firstStr(o, ['id', 'uuid']);
-  if (id) return THREAD_ID.test(id) ? id : undefined;
+  // Inside a project, a thread can be listed under the id of its first message.
+  if (id && !MESSAGE_ID.test(id)) return THREAD_ID.test(id) ? id : undefined;
   const sid = firstStr(o, ['session_id', 'sessionId']);
   const threadLike = firstStr(o, ['title', 'name', ...BUCKET_KEYS]) !== undefined;
   return sid && THREAD_ID.test(sid) && threadLike ? sid : undefined;
@@ -100,7 +105,31 @@ function threadId(o: Obj): string | undefined {
 function toProject(o: Obj, id: string, now: number): Project {
   // '' records that the project has no icon or colour any more; undefined that this payload does not say.
   const look = (k: string) => (k in o ? (str(o[k]) ?? '') : undefined);
-  return { id, name: firstStr(o, ['name', 'title', 'project_name']), icon: look('icon'), color: look('color'), seenAt: now };
+  const sessions = [o.channel_session_id, o.overview_session_id].flatMap((v) => (str(v) ? [canonicalId(v as string)] : []));
+  return {
+    id,
+    name: firstStr(o, ['name', 'title', 'project_name']),
+    icon: look('icon'),
+    color: look('color'),
+    sessions: sessions.length ? sessions : undefined,
+    seenAt: now,
+  };
+}
+
+/** The project's own chat as a thread, once it holds a message. */
+function toChat(o: Obj, id: string, now: number): ExtractedThread | undefined {
+  const updatedAt = toTime(o.last_message_at);
+  if (!updatedAt) return undefined;
+  const archived = str(o.archived_at) !== undefined;
+  return {
+    id,
+    projectId: id,
+    status: archived ? 'archived' : undefined,
+    unread: typeof o.has_unread === 'boolean' ? o.has_unread : undefined,
+    updatedAt,
+    seenAt: now,
+    ...(archived ? {} : { clear: ['status'] }),
+  };
 }
 
 export interface Extracted {
@@ -141,6 +170,8 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
     let projectId = parentProjectId;
     if (id && PROJECT_ID.test(id)) {
       out.projects.push(toProject(v, id, now));
+      const chat = toChat(v, id, now);
+      if (chat) out.threads.push(chat);
       projectId = id;
     } else {
       const pid = str(v.project_id);
@@ -156,10 +187,15 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
   return out;
 }
 
-/** Whether a payload is a page of a thread's messages, which the web app loads to display that thread. */
-export function isTranscript(json: unknown): boolean {
-  const [first] = isObj(json) && Array.isArray(json.data) ? json.data : [];
-  return isObj(first) && 'event_id' in first && 'event_type' in first;
+/**
+ * Reads messages of a thread, which the web app loads or receives live to display it: the date of the
+ * latest one (0 if unknown), or undefined when the payload is something else.
+ */
+export function transcriptAt(json: unknown): number | undefined {
+  if (!isObj(json)) return undefined;
+  const events = (Array.isArray(json.data) ? json.data : [json]).filter(isObj);
+  if (!events.length || !('event_id' in events[0] && 'event_type' in events[0])) return undefined;
+  return latest(...events.map((e) => e.created_at)) ?? 0;
 }
 
 /**

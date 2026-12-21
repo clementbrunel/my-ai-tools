@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { classify } from '../src/core/classify';
+import { activityAt, classify } from '../src/core/classify';
 import { extract } from '../src/core/extract';
-import { markSeen, mergeExtracted, recordShape, recordVisit, upgrade } from '../src/core/store';
+import { markSeen, mergeExtracted, recordMessages, recordShape, recordVisit, upgrade } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
-import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
+import { chatOf, cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -73,6 +73,22 @@ describe('one session under two ids', () => {
   });
 });
 
+describe('recordMessages', () => {
+  const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 1_000, seenAt: 1 }], projects: [] });
+
+  it('moves a known thread forward, and only forward', () => {
+    expect(activityAt(recordMessages(d, 'session_1', 60_000).threads.session_1)).toBe(60_000);
+    expect(recordMessages(d, 'session_1', 500)).toBe(d);
+    expect(recordMessages(d, 'session_unknown', 60_000)).toBe(d);
+  });
+
+  it('does not hide a later status behind the message date', () => {
+    const bumped = recordMessages(d, 'session_1', 60_000);
+    const next = mergeExtracted(bumped, { threads: [{ id: 'session_1', bucket: 'BLOCKED', updatedAt: 50_000, seenAt: 2 }], projects: [] });
+    expect(next.threads.session_1.bucket).toBe('BLOCKED');
+  });
+});
+
 describe('recordShape', () => {
   it('masks ids in URLs and keeps one entry per endpoint', () => {
     let d = recordShape(emptyInbox(), 'https://claude.ai/api/x/session_01A?y=1', ['a']);
@@ -88,6 +104,13 @@ describe('recordShape', () => {
 });
 
 describe('url helpers', () => {
+  it('tells the chat of a project from its threads', () => {
+    expect(chatOf('https://claude.ai/code/project/chan_1')).toBe('chan_1');
+    expect(chatOf('https://claude.ai/code/project/chan_1?thread=cmsg_1')).toBeUndefined();
+    expect(chatOf('https://claude.ai/code/session_1')).toBeUndefined();
+    expect(threadUrl({ id: 'chan_1', projectId: 'chan_1' })).toBe('https://claude.ai/code/project/chan_1');
+  });
+
   it('ignores other hosts and strips the app suffix from titles', () => {
     expect(parseUrl('https://example.com/code/session_01A')).toEqual({});
     expect(cleanTitle('Mon fil - Claude')).toBe('Mon fil');

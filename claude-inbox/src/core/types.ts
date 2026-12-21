@@ -16,6 +16,8 @@ export interface Thread {
   unread?: boolean;
   /** Epoch ms of the last activity reported by the web app. */
   updatedAt?: number;
+  /** Epoch ms of the last message seen in the thread itself, which can be ahead of `updatedAt`. */
+  messageAt?: number;
   /** Epoch ms of the last time the user opened this thread in a tab. */
   lastVisitedAt?: number;
   /** Exact URL the user opened the thread at, preferred over a guessed one. */
@@ -30,6 +32,8 @@ export interface Project {
   /** Icon and colour picked in claude.ai, as sent ('' = none). */
   icon?: string;
   color?: string;
+  /** Sessions behind the project's own chat, which is listed as one thread under the project's id. */
+  sessions?: string[];
   url?: string;
   seenAt: number;
 }

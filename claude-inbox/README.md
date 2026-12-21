@@ -10,7 +10,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
 - **Alt+Shift+I** (or the button) opens the panel:
   - **En attente**: threads blocked on you, with the question they asked;
-  - **Actifs**: every non-archived thread you started (waiting, new activity since your last visit, running, done);
+  - **Actifs**: every non-archived thread you started, and the main chat of each project (waiting, new activity since your last visit, running, done);
   - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
     their number (**×12**): it opens the latest run, and the number lists them all.
     Switched-off tasks are folded under **Désactivées** and never count as new; open claude.ai's scheduled tasks page once so
@@ -29,7 +29,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 claude.ai has no public API for this, so the extension is **passive**:
 
 1. `page-hook.js` runs in the page and copies the JSON responses **the web app already receives**
-   (same origin, `application/json`). It sends no request of its own and never changes a response.
+   (same origin, JSON, live streams included). It sends no request of its own and never changes a response.
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
