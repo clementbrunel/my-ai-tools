@@ -11,7 +11,8 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - **Alt+Shift+I** (or the button) opens the panel:
   - **En attente**: threads blocked on you, the longest wait first, with the question they asked;
   - **Actifs**: every non-archived thread you started (waiting, new activity since your last visit, running, done);
-  - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. One that is waiting for you also shows in **En attente**;
+  - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
+    their number (**×12**): it opens the latest run, and the number lists them all. A run that is waiting for you also shows in **En attente**;
   - **Archivés**;
   - every tab is one list across projects, in chronological order (latest activity first outside **En attente**); each thread
     shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;

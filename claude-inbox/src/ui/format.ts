@@ -60,6 +60,31 @@ export function listThreads(data: InboxData, filter: Filter, query = '', project
   return filter === 'waiting' ? threads : threads.reverse();
 }
 
+export interface Entry {
+  key: string;
+  /** Threads behind this entry, latest first: every run of a scheduled task, else a single thread. */
+  runs: Thread[];
+}
+
+/**
+ * Merges the runs of a scheduled task into one entry, placed at its latest run. « En attente » keeps
+ * every run: each one asks its own question.
+ */
+export function groupRuns(threads: Thread[], filter: Filter): Entry[] {
+  if (filter === 'waiting') return threads.map((t) => ({ key: t.id, runs: [t] }));
+  // Some payloads carry no task id: such a run joins the task its namesakes belong to.
+  const taskByTitle = new Map(threads.filter((t) => t.triggerId && t.title).map((t) => [t.title, t.triggerId]));
+  const entries = new Map<string, Entry>();
+  for (const t of threads) {
+    const task = t.triggerId ?? taskByTitle.get(t.title) ?? t.title;
+    const key = isScheduled(t) && task ? `task:${task}` : t.id;
+    const entry = entries.get(key);
+    if (entry) entry.runs.push(t);
+    else entries.set(key, { key, runs: [t] });
+  }
+  return [...entries.values()];
+}
+
 /** Number of `.c0`…`.cN` tile colours in styles.ts. */
 export const TILE_COLORS = 8;
 

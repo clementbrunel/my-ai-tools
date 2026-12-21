@@ -91,8 +91,8 @@ describe('extract, robustness', () => {
 
 describe('extract, session payloads of the web app', () => {
   it('reads the origin from config and the project from relations', () => {
-    const json = { data: [{ id: 'cse_01R', title: 'Run', config: { origin: 'scheduled_trigger' }, relations: [{ type: 'x', target: { id: 'chan_01P' } }] }] };
-    expect(extract(json).threads[0]).toMatchObject({ origin: 'scheduled_trigger', projectId: 'chan_01P' });
+    const json = { data: [{ id: 'cse_01R', title: 'Run', trigger_id: 'trig_1', config: { origin: 'scheduled_trigger' }, relations: [{ type: 'x', target: { id: 'chan_01P' } }] }] };
+    expect(extract(json).threads[0]).toMatchObject({ origin: 'scheduled_trigger', triggerId: 'trig_1', projectId: 'chan_01P' });
   });
 
   it('falls back on the project named by the request URL', () => {

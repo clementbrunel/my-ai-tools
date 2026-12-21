@@ -3,7 +3,7 @@ import { classify } from '../src/core/classify';
 import { markSeen, mergeExtracted, projectLooks, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
-import { listThreads, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
+import { groupRuns, listThreads, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -122,6 +122,20 @@ describe('format', () => {
     expect(listThreads(d, 'active', '', 'chan_z').map((t) => t.id)).toEqual(['session_a']);
     expect(listThreads(d, 'active', '', NO_PROJECT).map((t) => t.id)).toEqual(['session_c']);
     expect(listThreads(d, 'active', '', '')).toHaveLength(3);
+  });
+
+  it('merges the runs of a scheduled task into one entry, except in the waiting tab', () => {
+    const run = { origin: 'scheduled_trigger', title: '⚡ Weekly', seenAt: 0 };
+    const threads = [
+      { ...run, id: 'session_3', triggerId: 'trig_1', updatedAt: 3 },
+      { ...run, id: 'session_x', triggerId: 'trig_2', title: '⚡ Daily', updatedAt: 2 },
+      { ...run, id: 'session_1', updatedAt: 1 },
+      { id: 'session_a', title: 'Same', updatedAt: 1, seenAt: 0 },
+      { id: 'session_b', title: 'Same', updatedAt: 1, seenAt: 0 },
+    ];
+    const ids = (f: Filter) => groupRuns(threads, f).map((e) => e.runs.map((t) => t.id));
+    expect(ids('scheduled')).toEqual([['session_3', 'session_1'], ['session_x'], ['session_a'], ['session_b']]);
+    expect(ids('waiting')).toHaveLength(5);
   });
 
   it('gives each project a stable tile', () => {

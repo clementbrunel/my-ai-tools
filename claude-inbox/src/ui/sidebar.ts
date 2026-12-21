@@ -2,7 +2,7 @@
 import { classify } from '../core/classify';
 import type { InboxData, Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
-import { listThreads, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Filter } from './format';
+import { groupRuns, listThreads, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Entry, type Filter } from './format';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -60,6 +60,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   let filter: Filter = 'waiting';
   let query = '';
   let projectId = '';
+  const expanded = new Set<string>();
 
   const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
@@ -152,11 +153,12 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       );
       return;
     }
-    list.replaceChildren(...threads.map(renderThread));
+    list.replaceChildren(...groupRuns(threads, filter).map(renderEntry));
   }
 
   // The title link covers the whole card (see styles), so the project tag can be a link of its own.
-  function renderThread(t: Thread): HTMLElement {
+  function renderEntry({ key, runs }: Entry): HTMLElement {
+    const [t] = runs;
     const state = classify(t);
     const project = t.projectId ? (data?.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined;
     const tile = project && projectTile(project);
@@ -179,10 +181,32 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
             : h('span', { class: 'project' }, 'Hors projet'),
           h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
           h('span', { class: 'time' }, relativeTime(t.updatedAt ?? t.seenAt)),
+          runs.length > 1 &&
+            h(
+              'button',
+              { class: 'runs-toggle', 'aria-expanded': String(expanded.has(key)), title: 'Voir toutes les exécutions', click: () => toggleRuns(key) },
+              `×${runs.length}`,
+            ),
         ),
         state === 'waiting' && t.needsAction && h('span', { class: 'ask' }, t.needsAction),
+        runs.length > 1 && expanded.has(key) && h('div', { class: 'runs' }, ...runs.map(renderRun)),
       ),
     );
+  }
+
+  function renderRun(t: Thread): HTMLElement {
+    const state = classify(t);
+    return h(
+      'a',
+      { class: 'run', href: threadUrl(t) },
+      h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
+      relativeTime(t.updatedAt ?? t.seenAt),
+    );
+  }
+
+  function toggleRuns(key: string) {
+    if (!expanded.delete(key)) expanded.add(key);
+    renderList();
   }
 
   function render(next: InboxData | undefined) {
