@@ -23,11 +23,6 @@ export const STATE_LABEL: Record<ThreadState, string> = {
   archived: 'Archivé',
 };
 
-export interface Group {
-  project?: Project;
-  threads: Thread[];
-}
-
 /** Scheduled runs get their own tab instead of « Actifs », but one waiting on the user still shows in « En attente ». */
 export function matches(filter: Filter, t: Thread): boolean {
   const state = classify(t);
@@ -35,25 +30,44 @@ export function matches(filter: Filter, t: Thread): boolean {
   return state !== 'archived' && isScheduled(t) === (filter === 'scheduled');
 }
 
-/** Threads to show, grouped by project; the group holding the most urgent thread comes first. */
-export function groupThreads(data: InboxData, filter: Filter, query = ''): Group[] {
+/** Project filter value for threads outside any project; '' means every project. */
+export const NO_PROJECT = 'none';
+
+/** Choices of the project filter: projects with at least one known thread, by name, then « Hors projet ». */
+export function projectOptions(data: InboxData): { value: string; label: string }[] {
+  const ids = new Set(Object.values(data.threads).map((t) => t.projectId));
+  const options = [...ids]
+    .filter((id) => id !== undefined)
+    .map((id) => ({ value: id, label: data.projects[id]?.name ?? id }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+  if (ids.has(undefined)) options.push({ value: NO_PROJECT, label: 'Hors projet' });
+  return [{ value: '', label: 'Tous les projets' }, ...options];
+}
+
+/** Threads to show, across projects: the longest wait first in « En attente », the latest activity first elsewhere. */
+export function listThreads(data: InboxData, filter: Filter, query = '', projectId = ''): Thread[] {
   const q = query.trim().toLowerCase();
   const threads = Object.values(data.threads)
     .filter((t) => matches(filter, t))
+    .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
     .filter((t) => {
       if (!q) return true;
       const project = t.projectId ? data.projects[t.projectId]?.name : '';
       return `${t.title ?? ''} ${project ?? ''} ${t.needsAction ?? ''}`.toLowerCase().includes(q);
     })
     .sort(compareThreads);
-  const groups = new Map<string, Group>();
-  for (const t of threads) {
-    const key = t.projectId ?? '';
-    if (!groups.has(key)) groups.set(key, { project: t.projectId ? (data.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined, threads: [] });
-    groups.get(key)!.threads.push(t);
-  }
-  // Map keeps insertion order, i.e. the order of each group's most urgent thread.
-  return [...groups.values()];
+  return filter === 'waiting' ? threads : threads.reverse();
+}
+
+/** Number of `.c0`…`.cN` tile colours in styles.ts. */
+export const TILE_COLORS = 8;
+
+/** Icon tile of a project: its initial on a colour that stays the same for a given project. */
+export function projectTile(project: Project): { initial: string; color: number } {
+  let hash = 0;
+  for (const c of project.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  const [first = '?'] = project.name?.trim() ?? '';
+  return { initial: first.toUpperCase(), color: hash % TILE_COLORS };
 }
 
 export function waitingCount(data: InboxData): number {

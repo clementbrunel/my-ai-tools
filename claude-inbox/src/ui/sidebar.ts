@@ -1,8 +1,8 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
 import { classify } from '../core/classify';
-import type { InboxData } from '../core/types';
+import type { InboxData, Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
-import { groupThreads, relativeTime, STATE_LABEL, waitingCount, type Filter } from './format';
+import { listThreads, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Filter } from './format';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -59,14 +59,20 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   let open = readOpen(defaultOpen);
   let filter: Filter = 'waiting';
   let query = '';
+  let projectId = '';
 
   const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
   root.append(toggle, panel);
 
-  const search = h('input', { class: 'search', type: 'search', placeholder: 'Rechercher un fil ou un projet…' }) as HTMLInputElement;
+  const search = h('input', { class: 'search', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher un fil ou un projet' }) as HTMLInputElement;
   search.addEventListener('input', () => {
     query = search.value;
+    renderList();
+  });
+  const projectSelect = h('select', { class: 'projects', 'aria-label': 'Filtrer par projet' }) as HTMLSelectElement;
+  projectSelect.addEventListener('change', () => {
+    projectId = projectSelect.value;
     renderList();
   });
   const tabs = h('nav', { class: 'tabs' });
@@ -75,7 +81,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   panel.append(
     h('header', {}, h('strong', {}, 'Claude Inbox'), h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
     tabs,
-    search,
+    h('div', { class: 'filters' }, search, projectSelect),
     list,
     h(
       'footer',
@@ -116,40 +122,62 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     );
   }
 
+  let optionsKey = '';
+  function renderProjects() {
+    if (!data) return;
+    const options = projectOptions(data);
+    // Renders happen in the background: rebuilding unchanged options would disturb an open list.
+    const key = JSON.stringify(options);
+    if (key === optionsKey) return;
+    optionsKey = key;
+    projectSelect.replaceChildren(...options.map((o) => h('option', { value: o.value }, o.label)));
+    if (!options.some((o) => o.value === projectId)) projectId = '';
+    projectSelect.value = projectId;
+  }
+
   function renderList() {
     if (!data) return;
-    const groups = groupThreads(data, filter, query);
-    if (!groups.length) {
+    const threads = listThreads(data, filter, query, projectId);
+    if (!threads.length) {
       list.replaceChildren(
         h(
           'p',
           { class: 'empty' },
-          filter === 'waiting'
+          query.trim() || projectId
+            ? 'Aucun fil ne correspond à ces filtres dans cet onglet.'
+            : filter === 'waiting'
             ? 'Aucun fil en attente parmi ceux déjà vus. Ouvre la liste de tes projets pour la mettre à jour.'
             : 'Rien à afficher pour le moment.',
         ),
       );
       return;
     }
-    list.replaceChildren(
-      ...groups.map((g) =>
+    list.replaceChildren(...threads.map(renderThread));
+  }
+
+  // The title link covers the whole card (see styles), so the project tag can be a link of its own.
+  function renderThread(t: Thread): HTMLElement {
+    const state = classify(t);
+    const project = t.projectId ? (data?.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined;
+    const tile = project && projectTile(project);
+    return h(
+      'article',
+      { class: `thread ${state}` },
+      h('span', { class: tile ? `tile c${tile.color}` : 'tile', 'aria-hidden': 'true' }, tile ? tile.initial : '–'),
+      h(
+        'div',
+        { class: 'body' },
+        h('a', { class: 'title', href: threadUrl(t) }, t.title ?? t.id),
         h(
-          'section',
-          {},
-          g.project
-            ? h('a', { class: 'project', href: g.project.url ?? projectUrl(g.project.id) }, g.project.name ?? g.project.id)
+          'span',
+          { class: 'meta' },
+          project
+            ? h('a', { class: 'project', href: project.url ?? projectUrl(project.id), title: 'Ouvrir le projet' }, project.name ?? project.id)
             : h('span', { class: 'project' }, 'Hors projet'),
-          ...g.threads.map((t) => {
-            const state = classify(t);
-            return h(
-              'a',
-              { class: `thread ${state}`, href: threadUrl(t) },
-              h('span', { class: 'title' }, t.title ?? t.id),
-              h('span', { class: 'meta' }, h('span', { class: `badge ${state}` }, STATE_LABEL[state]), relativeTime(t.updatedAt ?? t.seenAt)),
-              state === 'waiting' && t.needsAction && h('span', { class: 'ask' }, t.needsAction),
-            );
-          }),
+          h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
+          h('span', { class: 'time' }, relativeTime(t.updatedAt ?? t.seenAt)),
         ),
+        state === 'waiting' && t.needsAction && h('span', { class: 'ask' }, t.needsAction),
       ),
     );
   }
@@ -162,6 +190,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     toggle.classList.toggle('alert', waiting > 0);
     status.textContent = `${Object.keys(data.threads).length} fils mémorisés`;
     renderTabs();
+    renderProjects();
     renderList();
   }
 

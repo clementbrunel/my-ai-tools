@@ -21,14 +21,7 @@ export function isScheduled(t: Thread): boolean {
   return t.origin ? /trigger/i.test(t.origin) : /^⚡/.test(t.title ?? '');
 }
 
-const ORDER: Record<ThreadState, number> = { waiting: 0, unseen: 1, working: 2, done: 3, archived: 4 };
-
-/** Waiting threads oldest first (waited longest), everything else most recent first. */
+/** Oldest activity first. */
 export function compareThreads(a: Thread, b: Thread): number {
-  const sa = classify(a);
-  const sb = classify(b);
-  if (sa !== sb) return ORDER[sa] - ORDER[sb];
-  const ta = a.updatedAt ?? a.seenAt;
-  const tb = b.updatedAt ?? b.seenAt;
-  return sa === 'waiting' ? ta - tb : tb - ta;
+  return (a.updatedAt ?? a.seenAt) - (b.updatedAt ?? b.seenAt);
 }

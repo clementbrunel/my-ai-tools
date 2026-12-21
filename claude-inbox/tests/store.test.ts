@@ -3,7 +3,7 @@ import { classify } from '../src/core/classify';
 import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
-import { groupThreads, relativeTime, type Filter } from '../src/ui/format';
+import { listThreads, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -77,21 +77,46 @@ describe('url helpers', () => {
 });
 
 describe('format', () => {
-  it('groups waiting threads by project, most urgent group first', () => {
-    let d = mergeExtracted(emptyInbox(), {
+  it('lists threads across projects by date: oldest wait first, else latest first', () => {
+    const d = mergeExtracted(emptyInbox(), {
       threads: [
         { id: 'session_a', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 30, seenAt: 0 },
         { id: 'session_b', projectId: 'chan_2', bucket: 'BLOCKED', updatedAt: 10, seenAt: 0 },
-        { id: 'session_c', projectId: 'chan_2', bucket: 'COMPLETED', updatedAt: 10, seenAt: 0 },
+        { id: 'session_c', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 5, seenAt: 0 },
+        { id: 'session_d', projectId: 'chan_2', bucket: 'COMPLETED', updatedAt: 20, seenAt: 0 },
       ],
       projects: [{ id: 'chan_2', name: 'Side project', seenAt: 0 }],
     });
-    const groups = groupThreads(d, 'waiting');
-    expect(groups.map((g) => [g.project?.id, g.threads.map((t) => t.id)])).toEqual([
-      ['chan_2', ['session_b']],
-      ['chan_1', ['session_a']],
-    ]);
-    expect(groupThreads(d, 'waiting', 'side')).toHaveLength(1);
+    expect(listThreads(d, 'waiting').map((t) => t.id)).toEqual(['session_c', 'session_b', 'session_a']);
+    expect(listThreads(d, 'active').map((t) => t.id)).toEqual(['session_a', 'session_d', 'session_b', 'session_c']);
+    expect(listThreads(d, 'waiting', 'side').map((t) => t.id)).toEqual(['session_b']);
+  });
+
+  it('filters by project, and offers only projects that have threads', () => {
+    const d = mergeExtracted(emptyInbox(), {
+      threads: [
+        { id: 'session_a', projectId: 'chan_z', updatedAt: 1, seenAt: 0 },
+        { id: 'session_b', projectId: 'chan_e', updatedAt: 2, seenAt: 0 },
+        { id: 'session_c', updatedAt: 3, seenAt: 0 },
+      ],
+      projects: [
+        { id: 'chan_z', name: 'Zoo', seenAt: 0 },
+        { id: 'chan_e', name: 'École', seenAt: 0 },
+        { id: 'chan_empty', name: 'Vide', seenAt: 0 },
+      ],
+    });
+    expect(projectOptions(d).map((o) => o.label)).toEqual(['Tous les projets', 'École', 'Zoo', 'Hors projet']);
+    expect(listThreads(d, 'active', '', 'chan_z').map((t) => t.id)).toEqual(['session_a']);
+    expect(listThreads(d, 'active', '', NO_PROJECT).map((t) => t.id)).toEqual(['session_c']);
+    expect(listThreads(d, 'active', '', '')).toHaveLength(3);
+  });
+
+  it('gives each project a stable tile', () => {
+    const tile = projectTile({ id: 'chan_1', name: 'side project', seenAt: 0 });
+    expect(tile.initial).toBe('S');
+    expect(tile.color).toBeLessThan(TILE_COLORS);
+    expect(projectTile({ id: 'chan_1', name: 'Renamed', seenAt: 5 }).color).toBe(tile.color);
+    expect(projectTile({ id: 'chan_1', seenAt: 0 }).initial).toBe('?');
   });
 
   it('lists scheduled runs in their own tab, and in the waiting tab when blocked', () => {
@@ -104,7 +129,7 @@ describe('format', () => {
       ],
       projects: [],
     });
-    const ids = (f: Filter) => groupThreads(d, f).flatMap((g) => g.threads.map((t) => t.id));
+    const ids = (f: Filter) => listThreads(d, f).map((t) => t.id);
     expect(ids('active')).toEqual(['session_mine']);
     expect(ids('scheduled')).toEqual(['session_ask', 'session_run']);
     expect(ids('waiting')).toEqual(['session_ask']);
