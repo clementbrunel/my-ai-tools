@@ -98,6 +98,27 @@ function route(method: string, path: string, config: InternalAxiosRequestConfig)
     })
     return null
   }
+  if (method === 'get' && path === '/connections/status') {
+    return {
+      enableBanking: { ready: true, message: 'Application Enable Banking configurée (aperçu)' },
+      woob: { ready: true, message: 'woob 3.7 détecté, backend bnp configuré (aperçu)' },
+    }
+  }
+  if (method === 'get' && path === '/enable-banking/aspsps') {
+    const country = String(params.country ?? 'FR')
+    return ['Boursorama', 'N26', 'Revolut', 'Fortuneo', 'Hello bank!', 'Crédit Agricole'].map((name) => ({
+      name,
+      country,
+      maxConsentDays: 180,
+    }))
+  }
+  if (method === 'post' && (m = path.match(/^\/institutions\/(\d+)\/sync$/))) {
+    const now = new Date().toISOString()
+    accounts.forEach((a) => {
+      if (a.institutionId === Number(m![1]) && a.connectorType !== 'MANUAL') a.lastSyncedAt = now
+    })
+    return null
+  }
   if (method === 'post' && path === '/institutions') {
     const req = body(config) as unknown as Institution
     const inst: Institution = {
