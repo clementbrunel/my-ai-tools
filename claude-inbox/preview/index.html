@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude Inbox — aperçu de main</title>
+    <meta name="claude:search" content="Aperçu cliquable de l'extension Chrome Claude Inbox telle qu'elle est sur la branche principale, avec des données fictives : le panneau qui regroupe les fils Claude Code en attente de réponse, tous projets confondus. Maquette, démo, extension navigateur." />
+    <style>
+      body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f0eee6; color: #3d3929; }
+      main { max-width: 560px; padding: 40px 32px; }
+      h1 { font-size: 22px; margin: 0 0 12px; }
+      p { line-height: 1.5; }
+      kbd { border: 1px solid #c9c5b9; border-radius: 4px; padding: 0 4px; background: #faf9f5; font-size: 12px; }
+      #notice { min-height: 1.5em; font-weight: 600; }
+      footer { margin-top: 32px; font-size: 12px; color: #6b6555; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Claude Inbox — aperçu</h1>
+      <p>
+        Cette page tient lieu d'onglet de l'app web Claude Code, sur lequel l'extension est installée. Le panneau à droite
+        et le bouton <strong>Inbox</strong> en bas à droite sont ceux de l'extension, avec des fils et des projets
+        fictifs.
+      </p>
+      <p>Raccourci : <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> ouvre ou ferme le panneau.</p>
+      <p id="notice"></p>
+      <footer>Aperçu statique, aucune donnée réelle · <span id="version"></span></footer>
+    </main>
+    <script src="preview.js"></script>
+  </body>
+</html>

@@ -10,5 +10,5 @@
     "isolatedModules": true,
     "types": ["chrome"]
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "preview"]
 }

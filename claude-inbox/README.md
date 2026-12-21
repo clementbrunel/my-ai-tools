@@ -125,6 +125,7 @@ then delete the folder.
 npm run watch       # rebuild on change
 npm run typecheck
 npm test
+npm run build:preview   # static demo page with fictitious data → dist-preview/
 ```
 
 | File | Role |
@@ -135,3 +136,4 @@ npm test
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
 | `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
 | `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`) and styles |
+| `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |
