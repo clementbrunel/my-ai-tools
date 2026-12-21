@@ -1,0 +1,36 @@
+{
+  "_doc": "One entry per project whose `main` is mirrored in a claude.ai artifact. Edited by hand; read by SKILL.md and prepare-preview.sh.",
+  "projects": [
+    {
+      "id": "my-money-hub",
+      "watch": "my-money-hub/frontend",
+      "artifact": { "slug": "10507792-8382-423f-8e81-b3226f1a0a59", "url": "https://claude.ai/artifact/31qzHiP3ganmjR4yKsGPzY", "title": "My Money Hub — aperçu de main" },
+      "publish_mode": "replace",
+      "smoke": ["#/ shows the total « Patrimoine »", "#/transactions lists operations (if the route exists)"]
+    },
+    {
+      "id": "wow-companion",
+      "watch": "wow-companion/frontend",
+      "artifact": { "slug": "6322093b-66bf-4201-9d08-7ed4d10584b6", "url": "https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf", "title": "WoW Forever Companion" },
+      "publish_mode": "patch",
+      "smoke": ["#/tierlist/dps shows the tier list"],
+      "note": "icons/, maps/ and persos/ are NOT rebuilt (Blizzard CDN blocked here): publish in patch mode so the ones already in the artifact stay."
+    },
+    {
+      "id": "showcase",
+      "watch": "showcase",
+      "artifact": { "slug": "24ee1e86-028a-4fcc-969b-94b63212e85d", "url": "https://claude.ai/artifact/5ZVpqqUdUqjMmqnbPzYr2Q", "title": "Clément Brunel — Apps & outils" },
+      "publish_mode": "replace",
+      "smoke": ["the home page lists the app cards"]
+    }
+  ],
+  "not_covered": {
+    "prono-core": "web app but needs its backend: no preview build / mock API yet",
+    "spec-merger": "web app but needs its backend: no preview build / mock API yet",
+    "cbl-log": "Electron desktop app",
+    "ai-env-manager": "CLI",
+    "mistral-chat": "CLI, deprecated",
+    "mottaret-watch": "Python cron, deprecated",
+    "my-house": "docs only"
+  }
+}

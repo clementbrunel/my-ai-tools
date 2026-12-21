@@ -59,10 +59,11 @@ of the tier list.
 
 ## Main preview routine
 
-A Claude routine fires every day and runs `.claude/skills/main-preview/`: when `main` moved in
-`my-money-hub/frontend`, it rebuilds the preview bundle (fictitious data, in-browser mock API) and
-updates the « My Money Hub — aperçu de main » artifact, so progress can be checked visually.
-A PR that changes an API call also updates `my-money-hub/frontend/src/preview/`.
+A Claude routine fires every day and runs `.claude/skills/main-preview/`: for each project listed in
+`.claude/skills/main-preview/projects.json` (my-money-hub, wow-companion, showcase), when `main` moved
+in its watched folder, it rebuilds the static preview bundle and updates the project's « aperçu de
+main » artifact, so progress can be checked visually. A my-money-hub PR that changes an API call also
+updates `my-money-hub/frontend/src/preview/`.
 
 ## Releasing a sub-project
 
