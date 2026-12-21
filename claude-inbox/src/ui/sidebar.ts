@@ -1,12 +1,18 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
-import { classify, isNew } from '../core/classify';
-import type { InboxData, Thread } from '../core/types';
+import { activityAt, classify, isNew } from '../core/classify';
+import { hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
+import { projectName, projectOf } from '../core/project';
+import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
-import { groupRuns, listThreads, newCount, projectOptions, projectTile, relativeTime, STATE_LABEL, waitingCount, type Entry, type Filter } from './format';
+import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL } from './format';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
-function h(tag: string, attrs: Record<string, string | ((e: Event) => void)> = {}, ...children: Child[]): HTMLElement {
+function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string | ((e: Event) => void)> = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (typeof v === 'function') el.addEventListener(k, v);
@@ -48,6 +54,36 @@ function saveOpen(value: boolean) {
   }
 }
 
+function renderTile(project: Project | undefined): HTMLElement {
+  if (!project) return h('span', { class: 'tile', 'aria-hidden': 'true' }, '–');
+  const { symbol, color } = projectTile(project);
+  const tile = h('span', { class: `tile c${color}`, 'aria-hidden': 'true' }, symbol);
+  // The project's own colour wins; the browser ignores a value that is not a colour.
+  if (project.color) tile.style.backgroundColor = project.color;
+  return tile;
+}
+
+function renderProjectTag(project: Project | undefined): HTMLElement {
+  if (!project) return h('span', { class: 'project' }, NO_PROJECT_LABEL);
+  return h('a', { class: 'project', href: project.url ?? projectUrl(project.id), title: 'Ouvrir le projet' }, projectName(project));
+}
+
+/** State and age of a thread, shown on its card and on each run of a scheduled task. */
+function renderState(t: Thread): HTMLElement[] {
+  const state = classify(t);
+  return [h('span', { class: `badge ${state}` }, STATE_LABEL[state]), h('span', { class: 'time' }, relativeTime(activityAt(t)))];
+}
+
+function renderRun(t: Thread): HTMLElement {
+  return h('a', { class: isNew(t) ? 'run new' : 'run', href: threadUrl(t) }, ...renderState(t));
+}
+
+function emptyMessage({ filter, query, projectId }: View): string {
+  if (query?.trim() || projectId) return 'Aucun fil ne correspond à ces filtres dans cet onglet.';
+  if (filter === 'waiting') return 'Aucun fil en attente parmi ceux déjà vus. Ouvre la liste de tes projets pour la mettre à jour.';
+  return 'Rien à afficher pour le moment.';
+}
+
 /** `defaultOpen`: whether the panel starts open when no choice has been remembered yet. */
 export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = {}) {
   const host = h('div', { id: 'claude-inbox-root' });
@@ -55,26 +91,32 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   root.append(h('style', {}, CSS));
   document.documentElement.append(host);
 
-  let data: InboxData | undefined;
+  let data = emptyInbox();
   let open = readOpen(defaultOpen);
-  let filter: Filter = 'waiting';
-  let query = '';
-  let projectId = '';
+  const view: View = { filter: 'waiting' };
   const expanded = new Set<string>();
 
   const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
   root.append(toggle, panel);
 
-  const search = h('input', { class: 'search', type: 'search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher un fil ou un projet' }) as HTMLInputElement;
-  search.addEventListener('input', () => {
-    query = search.value;
-    renderList();
+  const search = h('input', {
+    class: 'search',
+    type: 'search',
+    placeholder: 'Rechercher…',
+    'aria-label': 'Rechercher un fil ou un projet',
+    input: () => {
+      view.query = search.value;
+      renderList();
+    },
   });
-  const projectSelect = h('select', { class: 'projects', 'aria-label': 'Filtrer par projet' }) as HTMLSelectElement;
-  projectSelect.addEventListener('change', () => {
-    projectId = projectSelect.value;
-    renderList();
+  const projectSelect = h('select', {
+    class: 'projects',
+    'aria-label': 'Filtrer par projet',
+    change: () => {
+      view.projectId = projectSelect.value;
+      renderList();
+    },
   });
   const tabs = h('nav', { class: 'tabs' });
   const list = h('div', { class: 'list' });
@@ -118,10 +160,10 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   function renderTabs() {
     tabs.replaceChildren(
       ...FILTERS.map(([f, label]) => {
-        const count = data && f !== 'archived' ? newCount(data, f) : 0;
+        const count = f === 'archived' ? 0 : newCount(data, f);
         return h(
           'button',
-          { class: f === filter ? 'tab active' : 'tab', click: () => ((filter = f), render(data)) },
+          { class: f === view.filter ? 'tab active' : 'tab', click: () => ((view.filter = f), render(data)) },
           label,
           count > 0 && h('span', { class: 'count', title: `${count} nouveau${count > 1 ? 'x' : ''}` }, count > 99 ? '99+' : String(count)),
         );
@@ -131,50 +173,33 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   let optionsKey = '';
   function renderProjects() {
-    if (!data) return;
     const options = projectOptions(data);
     // Renders happen in the background: rebuilding unchanged options would disturb an open list.
     const key = JSON.stringify(options);
     if (key === optionsKey) return;
     optionsKey = key;
     projectSelect.replaceChildren(...options.map((o) => h('option', { value: o.value }, o.label)));
-    if (!options.some((o) => o.value === projectId)) projectId = '';
-    projectSelect.value = projectId;
+    if (!options.some((o) => o.value === view.projectId)) view.projectId = '';
+    projectSelect.value = view.projectId ?? '';
   }
 
   function renderList() {
-    if (!data) return;
-    const threads = listThreads(data, filter, query, projectId);
-    if (!threads.length) {
-      list.replaceChildren(
-        h(
-          'p',
-          { class: 'empty' },
-          query.trim() || projectId
-            ? 'Aucun fil ne correspond à ces filtres dans cet onglet.'
-            : filter === 'waiting'
-            ? 'Aucun fil en attente parmi ceux déjà vus. Ouvre la liste de tes projets pour la mettre à jour.'
-            : 'Rien à afficher pour le moment.',
-        ),
-      );
-      return;
-    }
-    list.replaceChildren(...groupRuns(threads, filter).map(renderEntry));
+    const entries = listEntries(data, view);
+    list.replaceChildren(...(entries.length ? entries.map(renderEntry) : [h('p', { class: 'empty' }, emptyMessage(view))]));
   }
 
   // The title link covers the whole card (see styles), so the project tag can be a link of its own.
-  function renderEntry({ key, runs }: Entry): HTMLElement {
+  function renderEntry(entry: Entry): HTMLElement {
+    const { key, runs } = entry;
     const [t] = runs;
     const state = classify(t);
-    const project = t.projectId ? (data?.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined;
-    const tile = project && projectTile(project);
-    const icon = h('span', { class: tile ? `tile c${tile.color}` : 'tile', 'aria-hidden': 'true' }, tile ? tile.symbol : '–');
-    // The project's own colour wins; the browser ignores a value that is not a colour.
-    if (project?.color) icon.style.backgroundColor = project.color;
+    const project = projectOf(data, t);
+    const several = runs.length > 1;
+    const open = several && expanded.has(key);
     return h(
       'article',
-      { class: `thread ${state}${runs.some(isNew) ? ' new' : ''}` },
-      icon,
+      { class: `thread ${state}${hasNew(entry) ? ' new' : ''}` },
+      renderTile(project),
       h(
         'div',
         { class: 'body' },
@@ -182,31 +207,18 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
         h(
           'span',
           { class: 'meta' },
-          project
-            ? h('a', { class: 'project', href: project.url ?? projectUrl(project.id), title: 'Ouvrir le projet' }, project.name ?? project.id)
-            : h('span', { class: 'project' }, 'Hors projet'),
-          h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
-          h('span', { class: 'time' }, relativeTime(t.updatedAt ?? t.seenAt)),
-          runs.length > 1 &&
+          renderProjectTag(project),
+          ...renderState(t),
+          several &&
             h(
               'button',
-              { class: 'runs-toggle', 'aria-expanded': String(expanded.has(key)), title: 'Voir toutes les exécutions', click: () => toggleRuns(key) },
+              { class: 'runs-toggle', 'aria-expanded': String(open), title: 'Voir toutes les exécutions', click: () => toggleRuns(key) },
               `×${runs.length}`,
             ),
         ),
         state === 'waiting' && t.needsAction && h('span', { class: 'ask' }, t.needsAction),
-        runs.length > 1 && expanded.has(key) && h('div', { class: 'runs' }, ...runs.map(renderRun)),
+        open && h('div', { class: 'runs' }, ...runs.map(renderRun)),
       ),
-    );
-  }
-
-  function renderRun(t: Thread): HTMLElement {
-    const state = classify(t);
-    return h(
-      'a',
-      { class: isNew(t) ? 'run new' : 'run', href: threadUrl(t) },
-      h('span', { class: `badge ${state}` }, STATE_LABEL[state]),
-      relativeTime(t.updatedAt ?? t.seenAt),
     );
   }
 
@@ -215,9 +227,8 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     renderList();
   }
 
-  function render(next: InboxData | undefined) {
+  function render(next: InboxData) {
     data = next;
-    if (!data) return;
     const waiting = waitingCount(data);
     toggle.textContent = waiting ? `Inbox · ${waiting}` : 'Inbox';
     toggle.classList.toggle('alert', waiting > 0);

@@ -29,7 +29,8 @@ export function isScheduled(t: Thread): boolean {
   return t.origin ? /trigger/i.test(t.origin) : /^⚡/.test(t.title ?? '');
 }
 
+/** Last known activity, else when the extension last saw the thread. */
+export const activityAt = (t: Thread): number => t.updatedAt ?? t.seenAt;
+
 /** Oldest activity first. */
-export function compareThreads(a: Thread, b: Thread): number {
-  return (a.updatedAt ?? a.seenAt) - (b.updatedAt ?? b.seenAt);
-}
+export const compareThreads = (a: Thread, b: Thread): number => activityAt(a) - activityAt(b);

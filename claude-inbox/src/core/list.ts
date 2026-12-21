@@ -1,0 +1,69 @@
+// What each tab of the panel lists: filtering, order, and grouping of scheduled runs.
+import { classify, compareThreads, isNew, isScheduled } from './classify';
+import { projectOf } from './project';
+import type { InboxData, Thread } from './types';
+
+export type Filter = 'waiting' | 'active' | 'scheduled' | 'archived';
+
+/** Project filter value for threads outside any project. */
+export const NO_PROJECT = 'none';
+
+export interface View {
+  filter: Filter;
+  query?: string;
+  /** A project id or NO_PROJECT; empty for every project. */
+  projectId?: string;
+}
+
+export interface Entry {
+  key: string;
+  /** Threads behind this entry, latest first: every run of a scheduled task, else a single thread. */
+  runs: Thread[];
+}
+
+/** Scheduled runs get their own tab instead of « Actifs », but one waiting on the user still shows in « En attente ». */
+function inTab(filter: Filter, t: Thread): boolean {
+  const state = classify(t);
+  if (filter === 'waiting' || filter === 'archived') return state === filter;
+  return state !== 'archived' && isScheduled(t) === (filter === 'scheduled');
+}
+
+/**
+ * Entries to show, across projects. « En attente » starts with the longest wait and keeps every
+ * scheduled run, since each asks its own question; elsewhere the latest activity comes first and the
+ * runs of a task are merged, at the place of the latest one.
+ */
+export function listEntries(data: InboxData, { filter, query = '', projectId }: View): Entry[] {
+  const q = query.trim().toLowerCase();
+  const threads = Object.values(data.threads)
+    .filter((t) => inTab(filter, t))
+    .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
+    .filter((t) => [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q))
+    .sort(compareThreads);
+  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(threads.reverse());
+}
+
+function groupRuns(threads: Thread[]): Entry[] {
+  // Some payloads carry no task id: such a run joins the task its namesakes belong to.
+  const taskByTitle = new Map(threads.filter((t) => t.triggerId && t.title).map((t) => [t.title, t.triggerId]));
+  const entries = new Map<string, Entry>();
+  for (const t of threads) {
+    const task = t.triggerId ?? taskByTitle.get(t.title) ?? t.title;
+    const key = isScheduled(t) && task ? `task:${task}` : t.id;
+    const entry = entries.get(key);
+    if (entry) entry.runs.push(t);
+    else entries.set(key, { key, runs: [t] });
+  }
+  return [...entries.values()];
+}
+
+export const hasNew = (entry: Entry): boolean => entry.runs.some(isNew);
+
+/** Entries of a tab holding something new, whatever the search and project filters. */
+export function newCount(data: InboxData, filter: Filter): number {
+  return listEntries(data, { filter }).filter(hasNew).length;
+}
+
+export function waitingCount(data: InboxData): number {
+  return listEntries(data, { filter: 'waiting' }).length;
+}

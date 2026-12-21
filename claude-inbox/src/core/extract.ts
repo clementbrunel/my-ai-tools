@@ -30,12 +30,12 @@ function toTime(v: unknown): number | undefined {
   return undefined;
 }
 
-/** First string matching `re` in a small nested value. */
-function findDeep(v: unknown, re: RegExp, depth = 0): string | undefined {
-  if (typeof v === 'string') return re.test(v) ? v : undefined;
+/** First project id in a small nested value. */
+function nestedProjectId(v: unknown, depth = 0): string | undefined {
+  if (typeof v === 'string') return PROJECT_ID.test(v) ? v : undefined;
   if (typeof v !== 'object' || v === null || depth > 3) return undefined;
   for (const child of Object.values(v)) {
-    const found = findDeep(child, re, depth + 1);
+    const found = nestedProjectId(child, depth + 1);
     if (found) return found;
   }
   return undefined;
@@ -46,16 +46,8 @@ function findProjectId(o: Obj): string | undefined {
     const v = str(o[k]);
     if (v && PROJECT_ID.test(v)) return v;
   }
-  for (const k of ['project', 'channel']) {
-    const nested = o[k];
-    if (isObj(nested)) {
-      const v = firstStr(nested, ['id', 'uuid', 'project_id']);
-      if (v && PROJECT_ID.test(v)) return v;
-    }
-  }
-  // Sessions list their project among their relations.
-  const related = findDeep(o.relations, PROJECT_ID);
-  if (related) return related;
+  const nested = nestedProjectId([o.project, o.channel, o.relations]);
+  if (nested) return nested;
   // Last resort: any shallow string value that looks like a project id.
   for (const v of Object.values(o)) {
     if (typeof v === 'string' && PROJECT_ID.test(v)) return v;

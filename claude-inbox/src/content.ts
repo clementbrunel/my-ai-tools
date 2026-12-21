@@ -1,6 +1,7 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf } from './core/extract';
-import { markSeen, mergeExtracted, projectLooks, recordShape, recordVisit } from './core/store';
+import { projectLooks } from './core/project';
+import { markSeen, mergeExtracted, recordShape, recordVisit } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
@@ -77,7 +78,10 @@ async function start() {
 
   const ui = mountSidebar({
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
-    diagnostic: () => JSON.stringify({ version: chrome.runtime.getManifest().version, projectLooks: projectLooks(data), shapes: data.shapes }, null, 2),
+    diagnostic: () => {
+      const { version } = chrome.runtime.getManifest();
+      return JSON.stringify({ version, projectLooks: projectLooks(data), shapes: data.shapes }, null, 2);
+    },
   });
   ui.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {

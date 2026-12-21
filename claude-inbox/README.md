@@ -133,5 +133,5 @@ npm test
 | `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `url` |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
 | `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`) and styles |
