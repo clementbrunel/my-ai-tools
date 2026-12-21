@@ -3,7 +3,7 @@ import { classify } from '../src/core/classify';
 import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
-import { groupThreads, relativeTime } from '../src/ui/format';
+import { groupThreads, relativeTime, type Filter } from '../src/ui/format';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -92,6 +92,23 @@ describe('format', () => {
       ['chan_1', ['session_a']],
     ]);
     expect(groupThreads(d, 'waiting', 'side')).toHaveLength(1);
+  });
+
+  it('lists scheduled runs in their own tab, and in the waiting tab when blocked', () => {
+    const d = mergeExtracted(emptyInbox(), {
+      threads: [
+        { id: 'session_mine', origin: 'web_claude_ai', updatedAt: 1, seenAt: 0 },
+        { id: 'session_run', origin: 'scheduled_trigger', updatedAt: 2, seenAt: 0 },
+        { id: 'session_ask', origin: 'scheduled_trigger', bucket: 'BLOCKED', updatedAt: 3, seenAt: 0 },
+        { id: 'session_old', origin: 'scheduled_trigger', status: 'ARCHIVED', updatedAt: 4, seenAt: 0 },
+      ],
+      projects: [],
+    });
+    const ids = (f: Filter) => groupThreads(d, f).flatMap((g) => g.threads.map((t) => t.id));
+    expect(ids('active')).toEqual(['session_mine']);
+    expect(ids('scheduled')).toEqual(['session_ask', 'session_run']);
+    expect(ids('waiting')).toEqual(['session_ask']);
+    expect(ids('archived')).toEqual(['session_old']);
   });
 
   it('writes relative times in French', () => {

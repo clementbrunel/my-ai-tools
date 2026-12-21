@@ -1,8 +1,8 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
-import { classify, compareThreads } from '../core/classify';
+import { classify, compareThreads, isScheduled } from '../core/classify';
 import type { InboxData, Project, Thread, ThreadState } from '../core/types';
 
-export type Filter = 'waiting' | 'active' | 'archived';
+export type Filter = 'waiting' | 'active' | 'scheduled' | 'archived';
 
 export function relativeTime(at: number | undefined, now = Date.now()): string {
   if (!at) return '';
@@ -28,17 +28,18 @@ export interface Group {
   threads: Thread[];
 }
 
-export function matches(filter: Filter, state: ThreadState): boolean {
-  if (filter === 'waiting') return state === 'waiting';
-  if (filter === 'archived') return state === 'archived';
-  return state !== 'archived';
+/** Scheduled runs get their own tab instead of « Actifs », but one waiting on the user still shows in « En attente ». */
+export function matches(filter: Filter, t: Thread): boolean {
+  const state = classify(t);
+  if (filter === 'waiting' || filter === 'archived') return state === filter;
+  return state !== 'archived' && isScheduled(t) === (filter === 'scheduled');
 }
 
 /** Threads to show, grouped by project; the group holding the most urgent thread comes first. */
 export function groupThreads(data: InboxData, filter: Filter, query = ''): Group[] {
   const q = query.trim().toLowerCase();
   const threads = Object.values(data.threads)
-    .filter((t) => matches(filter, classify(t)))
+    .filter((t) => matches(filter, t))
     .filter((t) => {
       if (!q) return true;
       const project = t.projectId ? data.projects[t.projectId]?.name : '';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, compareThreads } from '../src/core/classify';
+import { classify, compareThreads, isScheduled } from '../src/core/classify';
 import type { Thread } from '../src/core/types';
 
 const t = (over: Partial<Thread>): Thread => ({ id: 'session_1', seenAt: 0, ...over });
@@ -25,6 +25,20 @@ describe('classify', () => {
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 5 }))).toBe('unseen');
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 20 }))).toBe('done');
     expect(classify(t({ unread: true }))).toBe('unseen');
+  });
+});
+
+describe('isScheduled', () => {
+  it('recognises scheduled and manually fired runs by origin', () => {
+    expect(isScheduled(t({ origin: 'scheduled_trigger' }))).toBe(true);
+    expect(isScheduled(t({ origin: 'force_run_trigger' }))).toBe(true);
+    expect(isScheduled(t({ origin: 'web_claude_ai', title: '⚡ Fast mode' }))).toBe(false);
+  });
+
+  it('falls back on the title prefix when the origin is unknown', () => {
+    expect(isScheduled(t({ title: '⚡ Weekly review' }))).toBe(true);
+    expect(isScheduled(t({ title: 'Weekly review' }))).toBe(false);
+    expect(isScheduled(t({}))).toBe(false);
   });
 });
 

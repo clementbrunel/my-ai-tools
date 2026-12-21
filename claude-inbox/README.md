@@ -10,7 +10,8 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
 - **Alt+Shift+I** (or the button) opens the panel:
   - **En attente**: threads blocked on you, the longest wait first, grouped by project, with the question they asked;
-  - **Actifs**: every non-archived thread (waiting, new activity since your last visit, running, done);
+  - **Actifs**: every non-archived thread you started (waiting, new activity since your last visit, running, done);
+  - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. One that is waiting for you also shows in **En attente**;
   - **Archivés**;
   - a search box over thread titles, project names and pending questions.
 - A click opens the thread in the current tab (Ctrl/Cmd-click: new tab).

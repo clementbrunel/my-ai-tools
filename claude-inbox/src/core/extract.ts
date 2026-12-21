@@ -66,6 +66,7 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     status: firstStr(o, STATUS_KEYS),
     bucket: firstStr(o, BUCKET_KEYS),
     needsAction: summary ? str(summary.needs_action) : str(o.needs_action),
+    origin: str(o.origin),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
     updatedAt: toTime(o.updated_at ?? o.updatedAt ?? o.last_activity_at ?? o.lastActivityAt),
     seenAt: now,

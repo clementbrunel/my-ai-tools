@@ -15,6 +15,12 @@ export function classify(t: Thread): ThreadState {
   return 'done';
 }
 
+/** Started by a scheduled task: on schedule (`scheduled_trigger`) or by hand (`force_run_trigger`). */
+export function isScheduled(t: Thread): boolean {
+  // Without an origin, fall back on the prefix claude.ai puts on the title of these runs.
+  return t.origin ? /trigger/i.test(t.origin) : /^⚡/.test(t.title ?? '');
+}
+
 const ORDER: Record<ThreadState, number> = { waiting: 0, unseen: 1, working: 2, done: 3, archived: 4 };
 
 /** Waiting threads oldest first (waited longest), everything else most recent first. */

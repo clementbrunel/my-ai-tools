@@ -19,6 +19,7 @@ function h(tag: string, attrs: Record<string, string | ((e: Event) => void)> = {
 const FILTERS: [Filter, string][] = [
   ['waiting', 'En attente'],
   ['active', 'Actifs'],
+  ['scheduled', 'Tâches planifiées'],
   ['archived', 'Archivés'],
 ];
 

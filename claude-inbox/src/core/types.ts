@@ -9,6 +9,8 @@ export interface Thread {
   status?: string;
   bucket?: string;
   needsAction?: string;
+  /** What started the thread, as reported by the web app (e.g. `web_claude_ai`, `scheduled_trigger`). */
+  origin?: string;
   unread?: boolean;
   /** Epoch ms of the last activity reported by the web app. */
   updatedAt?: number;

@@ -17,7 +17,7 @@ button { font: inherit; cursor: pointer; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-size: 15px; }
 .icon { border: 0; background: none; font-size: 20px; line-height: 1; color: #6b6555; }
 .tabs { display: flex; gap: 4px; padding: 0 14px; }
-.tab { flex: 1; padding: 6px; border: 1px solid #d6d3cc; border-radius: 6px; background: transparent; color: inherit; }
+.tab { flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid #d6d3cc; border-radius: 6px; background: transparent; color: inherit; }
 .tab.active { background: #3d3929; border-color: #3d3929; color: #fff; }
 .search { margin: 10px 14px; padding: 7px 10px; border: 1px solid #d6d3cc; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
 .list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
