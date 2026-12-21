@@ -33,8 +33,10 @@ function StatusLine({ label, status }: { label: string; status: ConnectorStatus 
 }
 
 interface Props {
-  institutions: Institution[]
-  onChanged: () => void
+  /** null while not loaded yet (or the load failed): nothing can be added until the existing list is known. */
+  institutions: Institution[] | null
+  /** Reloads the institutions; awaited so the panel never acts on a stale list. */
+  onChanged: () => Promise<void> | void
 }
 
 /** Setup of every financial organisation: connector readiness, missing organisations, connect / sync actions. */
@@ -50,9 +52,9 @@ export default function ConnectionsPanel({ institutions, onChanged }: Props) {
       .catch(() => setStatus(null))
   }, [])
 
-  const known = new Set(institutions.map((i) => i.name.toLowerCase()))
-  const missing = CONNECTION_PRESETS.filter((p) => !known.has(p.name.toLowerCase()))
-  const automated = institutions.filter((i) => i.connectorType !== 'MANUAL')
+  const known = new Set((institutions ?? []).map((i) => i.name.toLowerCase()))
+  const missing = institutions ? CONNECTION_PRESETS.filter((p) => !known.has(p.name.toLowerCase())) : []
+  const automated = (institutions ?? []).filter((i) => i.connectorType !== 'MANUAL')
   const aspspNames = aspsps ? new Set(aspsps.map((a) => a.name.toLowerCase())) : null
 
   async function run(key: string, action: () => Promise<void>, failure: string) {
@@ -71,8 +73,12 @@ export default function ConnectionsPanel({ institutions, onChanged }: Props) {
     run(
       'add',
       async () => {
-        for (const preset of missing) await createInstitution(preset)
-        onChanged()
+        try {
+          for (const preset of missing) await createInstitution(preset)
+        } finally {
+          // Also after a partial failure, so the ones already created drop out of `missing`.
+          await onChanged()
+        }
       },
       "Impossible d'ajouter les organismes — le backend est-il démarré ?",
     )
@@ -91,7 +97,7 @@ export default function ConnectionsPanel({ institutions, onChanged }: Props) {
       `s${institution.id}`,
       async () => {
         await syncInstitution(institution.id)
-        onChanged()
+        await onChanged()
       },
       `La synchronisation de ${institution.name} a échoué — voir les logs du backend.`,
     )

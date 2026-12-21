@@ -14,7 +14,7 @@ export default function Dashboard() {
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
-  const [institutions, setInstitutions] = useState<Institution[]>([])
+  const [institutions, setInstitutions] = useState<Institution[] | null>(null)
   const [manualInstitutions, setManualInstitutions] = useState<Institution[]>([])
   // Set by the Enable Banking callback redirect (?connected=… / ?connectError=…)
   const [notice] = useState(() => {
@@ -29,9 +29,9 @@ export default function Dashboard() {
 
   const load = useCallback(async () => {
     try {
-      setNetWorth(await fetchNetWorth())
-      setHistory(await fetchNetWorthHistory())
-      const all = await fetchInstitutions()
+      const [worth, points, all] = await Promise.all([fetchNetWorth(), fetchNetWorthHistory(), fetchInstitutions()])
+      setNetWorth(worth)
+      setHistory(points)
       setInstitutions(all)
       setManualInstitutions(all.filter((i) => i.connectorType === 'MANUAL'))
       setError(null)
