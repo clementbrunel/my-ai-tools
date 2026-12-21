@@ -54,6 +54,13 @@ Quoi tester :
 
 Avant de pousser : `mvn -B verify` (backend) et `npm run lint && npm test && npm run build` (frontend).
 
+## Preview (claude.ai artifact)
+```bash
+cd frontend && npm run build:preview   # dist-preview/: static build on fictitious data, no backend
+```
+Mock API in `src/preview/` — update it in the same PR as any new/changed API call. Published to the
+« aperçu de main » artifact by `.claude/skills/main-preview/`.
+
 ## Structure
 
 | Dossier | Rôle |
