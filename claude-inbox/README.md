@@ -31,7 +31,7 @@ claude.ai has no public API for this, so the extension is **passive**:
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
-   The blue dot means « activity since your last visit ».
+   the blue dot means « activity since your last visit ».
 
 So the inbox only knows threads the web app has loaded in your browser. **Open your project list (and each
 project once) to populate it.** After that it stays up to date while you browse claude.ai.
