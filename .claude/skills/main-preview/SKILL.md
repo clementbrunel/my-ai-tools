@@ -79,6 +79,9 @@ whichever runs second finds it up to date.
 
 ## Final message
 
-Short, French, one line per project: « my-money-hub : mis à jour (commit `<short sha>`) <lien> »,
-« wow-companion : à jour », or « showcase : échec — <cause> ». If nothing moved anywhere, a single
-line « Aperçus à jour ».
+Short, French, one line per processed project, **always ending with the artifact link**
+(`artifact.url` in `projects.json`), whatever the status:
+« my-money-hub : mis à jour (commit `<short sha>`) <url> », « wow-companion : à jour (commit
+`<published short sha>`) <url> », « showcase : échec — <cause> <url> ». Never collapse the
+message into a single « Aperçus à jour » line: list every processed project with its link even
+when nothing moved.
