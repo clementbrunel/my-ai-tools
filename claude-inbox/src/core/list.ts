@@ -31,9 +31,8 @@ function inTab(filter: Filter, t: Thread): boolean {
 }
 
 /**
- * Entries to show, across projects. « En attente » starts with the longest wait and keeps every
- * scheduled run, since each asks its own question; elsewhere the latest activity comes first and the
- * runs of a task are merged, at the place of the latest one.
+ * Entries to show, across projects, latest activity first. The runs of a scheduled task are merged at
+ * the place of the latest one, except in « En attente », where each run asks its own question.
  */
 export function listEntries(data: InboxData, { filter, query = '', projectId }: View): Entry[] {
   const q = query.trim().toLowerCase();
@@ -41,8 +40,8 @@ export function listEntries(data: InboxData, { filter, query = '', projectId }: 
     .filter((t) => inTab(filter, t))
     .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
     .filter((t) => [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q))
-    .sort(compareThreads);
-  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(data, threads.reverse());
+    .sort((a, b) => compareThreads(b, a));
+  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(data, threads);
 }
 
 /** Known as switched off. A task the web app has not listed yet counts as active. */

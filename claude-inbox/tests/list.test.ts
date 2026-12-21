@@ -7,7 +7,7 @@ import { inbox } from './helpers';
 const ids = (d: InboxData, view: View) => listEntries(d, view).map((e) => e.runs.map((t) => t.id).join('+'));
 
 describe('listEntries', () => {
-  it('lists threads across projects by date: oldest wait first, else latest first', () => {
+  it('lists threads across projects by date, latest first', () => {
     const d = inbox(
       [
         { id: 'a', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 30 },
@@ -17,7 +17,7 @@ describe('listEntries', () => {
       ],
       [{ id: 'chan_2', name: 'Side project' }],
     );
-    expect(ids(d, { filter: 'waiting' })).toEqual(['c', 'b', 'a']);
+    expect(ids(d, { filter: 'waiting' })).toEqual(['a', 'b', 'c']);
     expect(ids(d, { filter: 'active' })).toEqual(['a', 'd', 'b', 'c']);
     expect(ids(d, { filter: 'waiting', query: ' SIDE ' })).toEqual(['b']);
     expect(waitingCount(d)).toBe(3);
@@ -52,7 +52,7 @@ describe('listEntries', () => {
       { ...run, id: 'w1', updatedAt: 1 },
     ]);
     expect(ids(d, { filter: 'scheduled' })).toEqual(['w3+w1', 'daily']);
-    expect(ids(d, { filter: 'waiting' })).toEqual(['w1', 'daily', 'w3']);
+    expect(ids(d, { filter: 'waiting' })).toEqual(['w3', 'daily', 'w1']);
   });
 
   it('tells switched-off tasks by id, else by name, and counts an unknown task as active', () => {
