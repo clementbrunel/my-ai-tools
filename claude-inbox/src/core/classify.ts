@@ -10,19 +10,27 @@ export function classify(t: Thread): ThreadState {
   if (t.bucket ? /blocked/i.test(t.bucket) : WAITING.test(fields)) return 'waiting';
   if (WORKING.test(t.bucket ?? t.status ?? '')) return 'working';
   if (t.needsAction && !t.bucket) return 'waiting';
-  if (t.unread) return 'unseen';
-  if (t.updatedAt && (!t.lastVisitedAt || t.updatedAt > t.lastVisitedAt)) return 'unseen';
-  return 'done';
+  return hasUnseenActivity(t) ? 'unseen' : 'done';
 }
 
-const ORDER: Record<ThreadState, number> = { waiting: 0, unseen: 1, working: 2, done: 3, archived: 4 };
-
-/** Waiting threads oldest first (waited longest), everything else most recent first. */
-export function compareThreads(a: Thread, b: Thread): number {
-  const sa = classify(a);
-  const sb = classify(b);
-  if (sa !== sb) return ORDER[sa] - ORDER[sb];
-  const ta = a.updatedAt ?? a.seenAt;
-  const tb = b.updatedAt ?? b.seenAt;
-  return sa === 'waiting' ? ta - tb : tb - ta;
+function hasUnseenActivity(t: Thread): boolean {
+  return t.unread === true || (t.updatedAt !== undefined && (!t.lastVisitedAt || t.updatedAt > t.lastVisitedAt));
 }
+
+/** Finished, or started waiting for the user, since their last visit. A running thread is not news yet. */
+export function isNew(t: Thread): boolean {
+  const state = classify(t);
+  return state === 'unseen' || (state === 'waiting' && hasUnseenActivity(t));
+}
+
+/** Started by a scheduled task: on schedule (`scheduled_trigger`) or by hand (`force_run_trigger`). */
+export function isScheduled(t: Thread): boolean {
+  // Without an origin, fall back on the prefix claude.ai puts on the title of these runs.
+  return t.origin ? /trigger/i.test(t.origin) : /^⚡/.test(t.title ?? '');
+}
+
+/** Last known activity, else when the extension last saw the thread. */
+export const activityAt = (t: Thread): number => t.updatedAt ?? t.seenAt;
+
+/** Oldest activity first. */
+export const compareThreads = (a: Thread, b: Thread): number => activityAt(a) - activityAt(b);

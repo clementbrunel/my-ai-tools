@@ -3,7 +3,6 @@ import { classify } from '../src/core/classify';
 import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
-import { groupThreads, relativeTime } from '../src/ui/format';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
@@ -73,30 +72,5 @@ describe('url helpers', () => {
     expect(parseUrl('https://example.com/code/session_01A')).toEqual({});
     expect(cleanTitle('Mon fil - Claude')).toBe('Mon fil');
     expect(cleanTitle('Claude Code')).toBeUndefined();
-  });
-});
-
-describe('format', () => {
-  it('groups waiting threads by project, most urgent group first', () => {
-    let d = mergeExtracted(emptyInbox(), {
-      threads: [
-        { id: 'session_a', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 30, seenAt: 0 },
-        { id: 'session_b', projectId: 'chan_2', bucket: 'BLOCKED', updatedAt: 10, seenAt: 0 },
-        { id: 'session_c', projectId: 'chan_2', bucket: 'COMPLETED', updatedAt: 10, seenAt: 0 },
-      ],
-      projects: [{ id: 'chan_2', name: 'Side project', seenAt: 0 }],
-    });
-    const groups = groupThreads(d, 'waiting');
-    expect(groups.map((g) => [g.project?.id, g.threads.map((t) => t.id)])).toEqual([
-      ['chan_2', ['session_b']],
-      ['chan_1', ['session_a']],
-    ]);
-    expect(groupThreads(d, 'waiting', 'side')).toHaveLength(1);
-  });
-
-  it('writes relative times in French', () => {
-    expect(relativeTime(0, 30_000)).toBe('');
-    expect(relativeTime(1, 5 * 60_000)).toBe('il y a 5 min');
-    expect(relativeTime(1, 26 * 3_600_000)).toBe('hier');
   });
 });

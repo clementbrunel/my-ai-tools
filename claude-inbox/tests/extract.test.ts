@@ -12,6 +12,7 @@ describe('extract', () => {
           status_bucket: 'SESSION_STATUS_BUCKET_BLOCKED',
           updated_at: '2026-12-16T08:47:41Z',
           unread: true,
+          origin: 'scheduled_trigger',
           project_id: 'chan_01XYZ',
           post_turn_summary: { needs_action: 'Which option?' },
         },
@@ -26,6 +27,7 @@ describe('extract', () => {
         status: 'SESSION_STATUS_IDLE',
         bucket: 'SESSION_STATUS_BUCKET_BLOCKED',
         needsAction: 'Which option?',
+        origin: 'scheduled_trigger',
         unread: true,
         updatedAt: Date.parse('2026-12-16T08:47:41Z'),
         seenAt: 1,
@@ -87,7 +89,29 @@ describe('extract, robustness', () => {
   });
 });
 
+describe('extract, session payloads of the web app', () => {
+  it('reads the origin from config and the project from relations', () => {
+    const json = { data: [{ id: 'cse_01R', title: 'Run', trigger_id: 'trig_1', config: { origin: 'scheduled_trigger' }, relations: [{ type: 'x', target: { id: 'chan_01P' } }] }] };
+    expect(extract(json).threads[0]).toMatchObject({ origin: 'scheduled_trigger', triggerId: 'trig_1', projectId: 'chan_01P' });
+  });
+
+  it('falls back on the project named by the request URL', () => {
+    expect(extract({ data: [{ id: 'cse_01T', title: 'T' }] }, 1, 'chan_01P').threads[0].projectId).toBe('chan_01P');
+  });
+
+  it('reads project icon and colour, and tells "none" from "not sent"', () => {
+    const { projects } = extract({ data: [{ id: 'chan_1', name: 'A', icon: '🚀', color: '#aabbcc' }, { id: 'chan_2', icon: null }] }, 1);
+    expect(projects[0]).toMatchObject({ icon: '🚀', color: '#aabbcc' });
+    expect(projects[1].icon).toBe('');
+    expect(projects[1].color).toBeUndefined();
+  });
+});
+
 describe('shapeOf', () => {
+  it('masks opaque keys', () => {
+    expect(shapeOf({ 'secret:1Ab+/x': 1, 'fr-FR': 1 })).toEqual(['<id>', 'fr-FR']);
+  });
+
   it('keeps key paths and never values', () => {
     const keys = shapeOf({ data: [{ id: 'session_secret', title: 'private' }], has_more: true });
     expect(keys).toEqual(['data', 'data[].id', 'data[].title', 'has_more']);

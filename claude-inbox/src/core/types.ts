@@ -9,6 +9,10 @@ export interface Thread {
   status?: string;
   bucket?: string;
   needsAction?: string;
+  /** What started the thread, as reported by the web app (e.g. `web_claude_ai`, `scheduled_trigger`). */
+  origin?: string;
+  /** Scheduled task this thread is a run of. */
+  triggerId?: string;
   unread?: boolean;
   /** Epoch ms of the last activity reported by the web app. */
   updatedAt?: number;
@@ -23,6 +27,9 @@ export interface Thread {
 export interface Project {
   id: string;
   name?: string;
+  /** Icon and colour picked in claude.ai, as sent ('' = none). */
+  icon?: string;
+  color?: string;
   url?: string;
   seenAt: number;
 }

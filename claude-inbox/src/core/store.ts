@@ -1,4 +1,5 @@
 // Pure merge rules for what the extension remembers; chrome.storage access lives in content.ts.
+import { compareThreads } from './classify';
 import { maskId, type Extracted } from './extract';
 import type { InboxData, Thread } from './types';
 
@@ -67,6 +68,6 @@ export function recordShape(data: InboxData, url: string, keys: string[], now = 
 function prune(threads: Record<string, Thread>): Record<string, Thread> {
   const list = Object.values(threads);
   if (list.length <= MAX_THREADS) return threads;
-  list.sort((a, b) => (b.updatedAt ?? b.seenAt) - (a.updatedAt ?? a.seenAt));
+  list.sort((a, b) => compareThreads(b, a));
   return Object.fromEntries(list.slice(0, MAX_THREADS).map((t) => [t.id, t]));
 }

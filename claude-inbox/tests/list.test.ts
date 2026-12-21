@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { listEntries, newCount, NO_PROJECT, waitingCount, type View } from '../src/core/list';
+import type { InboxData } from '../src/core/types';
+import { inbox } from './helpers';
+
+/** Ids listed by a view, the runs of an entry joined with `+`. */
+const ids = (d: InboxData, view: View) => listEntries(d, view).map((e) => e.runs.map((t) => t.id).join('+'));
+
+describe('listEntries', () => {
+  it('lists threads across projects by date: oldest wait first, else latest first', () => {
+    const d = inbox(
+      [
+        { id: 'a', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 30 },
+        { id: 'b', projectId: 'chan_2', bucket: 'BLOCKED', updatedAt: 10 },
+        { id: 'c', projectId: 'chan_1', bucket: 'BLOCKED', updatedAt: 5 },
+        { id: 'd', projectId: 'chan_2', bucket: 'COMPLETED', updatedAt: 20 },
+      ],
+      [{ id: 'chan_2', name: 'Side project' }],
+    );
+    expect(ids(d, { filter: 'waiting' })).toEqual(['c', 'b', 'a']);
+    expect(ids(d, { filter: 'active' })).toEqual(['a', 'd', 'b', 'c']);
+    expect(ids(d, { filter: 'waiting', query: ' SIDE ' })).toEqual(['b']);
+    expect(waitingCount(d)).toBe(3);
+  });
+
+  it('filters by project', () => {
+    const d = inbox([{ id: 'a', projectId: 'chan_1' }, { id: 'b', projectId: 'chan_2' }, { id: 'c' }]);
+    expect(ids(d, { filter: 'active', projectId: 'chan_1' })).toEqual(['a']);
+    expect(ids(d, { filter: 'active', projectId: NO_PROJECT })).toEqual(['c']);
+    expect(ids(d, { filter: 'active', projectId: '' })).toHaveLength(3);
+  });
+
+  it('lists scheduled runs in their own tab, and in the waiting tab when blocked', () => {
+    const run = { origin: 'scheduled_trigger' };
+    const d = inbox([
+      { id: 'mine', origin: 'web_claude_ai', updatedAt: 1 },
+      { ...run, id: 'run', updatedAt: 2 },
+      { ...run, id: 'ask', bucket: 'BLOCKED', updatedAt: 3 },
+      { ...run, id: 'old', status: 'ARCHIVED', updatedAt: 4 },
+    ]);
+    expect(ids(d, { filter: 'active' })).toEqual(['mine']);
+    expect(ids(d, { filter: 'scheduled' })).toEqual(['ask', 'run']);
+    expect(ids(d, { filter: 'waiting' })).toEqual(['ask']);
+    expect(ids(d, { filter: 'archived' })).toEqual(['old']);
+  });
+
+  it('merges the runs of a scheduled task, except in the waiting tab', () => {
+    const run = { origin: 'scheduled_trigger', title: '⚡ Weekly', bucket: 'BLOCKED' };
+    const d = inbox([
+      { ...run, id: 'w3', triggerId: 'trig_1', updatedAt: 3 },
+      { ...run, id: 'daily', triggerId: 'trig_2', title: '⚡ Daily', updatedAt: 2 },
+      { ...run, id: 'w1', updatedAt: 1 },
+    ]);
+    expect(ids(d, { filter: 'scheduled' })).toEqual(['w3+w1', 'daily']);
+    expect(ids(d, { filter: 'waiting' })).toEqual(['w1', 'daily', 'w3']);
+  });
+
+  it('never merges threads that only share a title', () => {
+    expect(ids(inbox([{ id: 'a', title: 'Same' }, { id: 'b', title: 'Same' }]), { filter: 'active' })).toHaveLength(2);
+  });
+});
+
+describe('newCount', () => {
+  it('counts new entries per tab, a scheduled task once', () => {
+    const fresh = { updatedAt: 5, lastVisitedAt: 1 };
+    const run = { ...fresh, origin: 'scheduled_trigger', triggerId: 'trig_1' };
+    const d = inbox([
+      { ...run, id: 'run1' },
+      { ...run, id: 'run2' },
+      { ...fresh, id: 'ask', bucket: 'BLOCKED' },
+      { ...fresh, id: 'done' },
+      { id: 'seen', updatedAt: 5, lastVisitedAt: 9 },
+    ]);
+    expect([newCount(d, 'waiting'), newCount(d, 'active'), newCount(d, 'scheduled')]).toEqual([1, 2, 1]);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classify, compareThreads } from '../src/core/classify';
+import { classify, isNew, isScheduled } from '../src/core/classify';
 import type { Thread } from '../src/core/types';
 
 const t = (over: Partial<Thread>): Thread => ({ id: 'session_1', seenAt: 0, ...over });
@@ -28,14 +28,26 @@ describe('classify', () => {
   });
 });
 
-describe('compareThreads', () => {
-  it('puts waiting first, the longest wait on top, then the rest newest first', () => {
-    const list = [
-      t({ id: 'done-old', updatedAt: 1, lastVisitedAt: 9 }),
-      t({ id: 'wait-new', bucket: 'BLOCKED', updatedAt: 50 }),
-      t({ id: 'done-new', updatedAt: 5, lastVisitedAt: 9 }),
-      t({ id: 'wait-old', bucket: 'BLOCKED', updatedAt: 10 }),
-    ].sort(compareThreads);
-    expect(list.map((x) => x.id)).toEqual(['wait-old', 'wait-new', 'done-new', 'done-old']);
+describe('isNew', () => {
+  it('covers finished and waiting threads with activity since the last visit', () => {
+    expect(isNew(t({ updatedAt: 10, lastVisitedAt: 5 }))).toBe(true);
+    expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 5 }))).toBe(true);
+    expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 20 }))).toBe(false);
+    expect(isNew(t({ bucket: 'WORKING', updatedAt: 10, lastVisitedAt: 5 }))).toBe(false);
+    expect(isNew(t({ status: 'archived', unread: true }))).toBe(false);
+  });
+});
+
+describe('isScheduled', () => {
+  it('recognises scheduled and manually fired runs by origin', () => {
+    expect(isScheduled(t({ origin: 'scheduled_trigger' }))).toBe(true);
+    expect(isScheduled(t({ origin: 'force_run_trigger' }))).toBe(true);
+    expect(isScheduled(t({ origin: 'web_claude_ai', title: '⚡ Fast mode' }))).toBe(false);
+  });
+
+  it('falls back on the title prefix when the origin is unknown', () => {
+    expect(isScheduled(t({ title: '⚡ Weekly review' }))).toBe(true);
+    expect(isScheduled(t({ title: 'Weekly review' }))).toBe(false);
+    expect(isScheduled(t({}))).toBe(false);
   });
 });

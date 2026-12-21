@@ -30,18 +30,24 @@ function toTime(v: unknown): number | undefined {
   return undefined;
 }
 
+/** First project id in a small nested value. */
+function nestedProjectId(v: unknown, depth = 0): string | undefined {
+  if (typeof v === 'string') return PROJECT_ID.test(v) ? v : undefined;
+  if (typeof v !== 'object' || v === null || depth > 3) return undefined;
+  for (const child of Object.values(v)) {
+    const found = nestedProjectId(child, depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 function findProjectId(o: Obj): string | undefined {
   for (const k of ['project_id', 'projectId', 'channel_id', 'channelId', 'chan_id']) {
     const v = str(o[k]);
     if (v && PROJECT_ID.test(v)) return v;
   }
-  for (const k of ['project', 'channel']) {
-    const nested = o[k];
-    if (isObj(nested)) {
-      const v = firstStr(nested, ['id', 'uuid', 'project_id']);
-      if (v && PROJECT_ID.test(v)) return v;
-    }
-  }
+  const nested = nestedProjectId([o.project, o.channel, o.relations]);
+  if (nested) return nested;
   // Last resort: any shallow string value that looks like a project id.
   for (const v of Object.values(o)) {
     if (typeof v === 'string' && PROJECT_ID.test(v)) return v;
@@ -66,6 +72,8 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     status: firstStr(o, STATUS_KEYS),
     bucket: firstStr(o, BUCKET_KEYS),
     needsAction: summary ? str(summary.needs_action) : str(o.needs_action),
+    origin: str(o.origin) ?? (isObj(o.config) ? str(o.config.origin) : undefined),
+    triggerId: str(o.trigger_id),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
     updatedAt: toTime(o.updated_at ?? o.updatedAt ?? o.last_activity_at ?? o.lastActivityAt),
     seenAt: now,
@@ -87,12 +95,19 @@ function threadId(o: Obj): string | undefined {
   return sid && THREAD_ID.test(sid) && threadLike ? sid : undefined;
 }
 
+function toProject(o: Obj, id: string, now: number): Project {
+  // '' records that the project has no icon or colour any more; undefined that this payload does not say.
+  const look = (k: string) => (k in o ? (str(o[k]) ?? '') : undefined);
+  return { id, name: firstStr(o, ['name', 'title', 'project_name']), icon: look('icon'), color: look('color'), seenAt: now };
+}
+
 export interface Extracted {
   threads: ExtractedThread[];
   projects: Project[];
 }
 
-export function extract(json: unknown, now = Date.now()): Extracted {
+/** `pageProjectId`: the project the payload was requested for, when its URL names one. */
+export function extract(json: unknown, now = Date.now(), pageProjectId?: string): Extracted {
   const out: Extracted = { threads: [], projects: [] };
   let nodes = 0;
 
@@ -112,13 +127,13 @@ export function extract(json: unknown, now = Date.now()): Extracted {
       // A thread's children are its messages and events, never other threads; only pick up its project's name.
       const p = isObj(v.project) ? v.project : undefined;
       const pid = p && firstStr(p, ['id', 'uuid']);
-      if (p && pid && PROJECT_ID.test(pid)) out.projects.push({ id: pid, name: firstStr(p, ['name', 'title']), seenAt: now });
+      if (p && pid && PROJECT_ID.test(pid)) out.projects.push(toProject(p, pid, now));
       return;
     }
     const id = firstStr(v, ['id', 'uuid']);
     let projectId = parentProjectId;
     if (id && PROJECT_ID.test(id)) {
-      out.projects.push({ id, name: firstStr(v, ['name', 'title', 'project_name']), seenAt: now });
+      out.projects.push(toProject(v, id, now));
       projectId = id;
     } else {
       const pid = str(v.project_id);
@@ -130,11 +145,10 @@ export function extract(json: unknown, now = Date.now()): Extracted {
     }
   };
 
-  walk(json, 0);
+  walk(json, 0, pageProjectId);
   return out;
 }
 
-/** Top-level key names of a JSON payload, for diagnostics. Values are never kept. */
 /**
  * Replaces anything that looks like an identifier (prefixed ids, UUIDs, emails, long numbers or
  * opaque tokens) with a placeholder, so the diagnostic export never carries a value.
@@ -143,10 +157,13 @@ export function maskId(part: string): string {
   if (/^(session|cse|chan|user|org|cmsg)_/.test(part)) return part.replace(/_.*/, '_*');
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(part)) return '<uuid>';
   if (part.includes('@')) return '<email>';
+  // Field names and URL segments are plain words: anything else (`secret:Ab+/`) is data used as a key.
+  if (/[^\w.$-]/.test(part)) return '<id>';
   if (/\d{4,}/.test(part) || part.length > 32) return '<id>';
   return part;
 }
 
+/** Key names of a JSON payload, for diagnostics. Values are never kept. */
 export function shapeOf(json: unknown): string[] {
   const keys = new Set<string>();
   const visit = (v: unknown, prefix: string, depth: number): void => {

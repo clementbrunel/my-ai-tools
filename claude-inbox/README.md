@@ -9,9 +9,16 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
 - **Alt+Shift+I** (or the button) opens the panel:
-  - **En attente**: threads blocked on you, the longest wait first, grouped by project, with the question they asked;
-  - **Actifs**: every non-archived thread (waiting, new activity since your last visit, running, done);
+  - **En attente**: threads blocked on you, the longest wait first, with the question they asked;
+  - **Actifs**: every non-archived thread you started (waiting, new activity since your last visit, running, done);
+  - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
+    their number (**×12**): it opens the latest run, and the number lists them all. A run that is waiting for you also shows in **En attente**;
   - **Archivés**;
+  - a blue number on each tab but **Archivés** counts what is new in it: threads that finished or asked you something
+    since you last opened them, each marked with a blue dot;
+  - every tab is one list across projects, in chronological order (latest activity first outside **En attente**); each thread
+    shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;
+  - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
 - A click opens the thread in the current tab (Ctrl/Cmd-click: new tab).
 
@@ -24,7 +31,7 @@ claude.ai has no public API for this, so the extension is **passive**:
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
-   « Nouveau » means « activity since your last visit ».
+   the blue dot means « activity since your last visit ».
 
 So the inbox only knows threads the web app has loaded in your browser. **Open your project list (and each
 project once) to populate it.** After that it stays up to date while you browse claude.ai.
@@ -36,7 +43,8 @@ All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 The web app's internal JSON is undocumented and may change. If threads are missing or have the wrong status:
 
 1. Browse your projects for a minute, then click **Diagnostic** in the panel footer. It copies the endpoints
-   (ids masked) and **field names** the extension saw. It never copies values.
+   (ids masked) and **field names** the extension saw, plus the icons and colours of your projects
+   (without their names). It copies no other value.
 2. Paste that into a Claude Code session on this repo and ask to adjust `src/core/extract.ts` /
    `src/core/classify.ts`.
 
@@ -47,7 +55,7 @@ The extension is not on the Chrome Web Store. You build it from source and load 
 
 ### 1. Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later (`node -v` to check) and npm, which comes with it.
+- [Node.js](https://nodejs.org/) 22.18 or later (`node -v` to check) and npm, which comes with it.
 - [Git](https://git-scm.com/), or download the repository as a ZIP from GitHub (**Code → Download ZIP**).
 
 ### 2. Get the code
@@ -104,6 +112,7 @@ then delete the folder.
 
 | Symptom | Fix |
 |---|---|
+| `npm run build` fails with *Unknown file extension ".ts"* | Your Node.js is older than 22.18, which cannot run `build.ts` directly: update it. |
 | **Load unpacked** says *Manifest file is missing* | You picked `claude-inbox/` instead of `claude-inbox/dist/`, or the build was not run. |
 | No **Inbox** button on claude.ai | Refresh the tab after loading or reloading the extension. Check that the card on `chrome://extensions` is enabled and shows no **Errors** button. |
 | The button shows but the list is empty | The inbox only knows what the web app has loaded: open your project list and your projects. If it stays empty, send the **Diagnostic** export (see above). |
@@ -121,7 +130,8 @@ npm test
 | File | Role |
 |---|---|
 | `public/manifest.json` | MV3 manifest: two content scripts on `https://claude.ai/*`, `storage` permission only |
+| `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `url` |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
 | `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`) and styles |

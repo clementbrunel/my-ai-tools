@@ -7,7 +7,7 @@ rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
 cpSync('public', 'dist', { recursive: true });
 
-const options = {
+const options: esbuild.BuildOptions = {
   entryPoints: { 'page-hook': 'src/page-hook.ts', content: 'src/content.ts' },
   outdir: 'dist',
   bundle: true,

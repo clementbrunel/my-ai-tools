@@ -1,8 +1,7 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
-import { classify, compareThreads } from '../core/classify';
-import type { InboxData, Project, Thread, ThreadState } from '../core/types';
-
-export type Filter = 'waiting' | 'active' | 'archived';
+import { NO_PROJECT } from '../core/list';
+import { isEmoji, projectName, projectOf } from '../core/project';
+import type { InboxData, Project, ThreadState } from '../core/types';
 
 export function relativeTime(at: number | undefined, now = Date.now()): string {
   if (!at) return '';
@@ -15,46 +14,37 @@ export function relativeTime(at: number | undefined, now = Date.now()): string {
   return d === 1 ? 'hier' : `il y a ${d} j`;
 }
 
-export const STATE_LABEL: Record<ThreadState, string> = {
+/** No label for `unseen`: the blue dot already says it. */
+export const STATE_LABEL: Record<Exclude<ThreadState, 'unseen'>, string> = {
   waiting: 'Attend ta réponse',
-  unseen: 'Nouveau',
   working: 'En cours',
   done: 'Terminé',
   archived: 'Archivé',
 };
 
-export interface Group {
-  project?: Project;
-  threads: Thread[];
-}
+export const NO_PROJECT_LABEL = 'Hors projet';
 
-export function matches(filter: Filter, state: ThreadState): boolean {
-  if (filter === 'waiting') return state === 'waiting';
-  if (filter === 'archived') return state === 'archived';
-  return state !== 'archived';
-}
-
-/** Threads to show, grouped by project; the group holding the most urgent thread comes first. */
-export function groupThreads(data: InboxData, filter: Filter, query = ''): Group[] {
-  const q = query.trim().toLowerCase();
-  const threads = Object.values(data.threads)
-    .filter((t) => matches(filter, classify(t)))
-    .filter((t) => {
-      if (!q) return true;
-      const project = t.projectId ? data.projects[t.projectId]?.name : '';
-      return `${t.title ?? ''} ${project ?? ''} ${t.needsAction ?? ''}`.toLowerCase().includes(q);
-    })
-    .sort(compareThreads);
-  const groups = new Map<string, Group>();
-  for (const t of threads) {
-    const key = t.projectId ?? '';
-    if (!groups.has(key)) groups.set(key, { project: t.projectId ? (data.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined, threads: [] });
-    groups.get(key)!.threads.push(t);
+/** Choices of the project filter: projects with at least one known thread, by name, then « Hors projet ». */
+export function projectOptions(data: InboxData): { value: string; label: string }[] {
+  const labels = new Map<string, string>();
+  let outside = false;
+  for (const t of Object.values(data.threads)) {
+    const project = projectOf(data, t);
+    if (project) labels.set(project.id, projectName(project));
+    else outside = true;
   }
-  // Map keeps insertion order, i.e. the order of each group's most urgent thread.
-  return [...groups.values()];
+  const options = [...labels].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+  if (outside) options.push({ value: NO_PROJECT, label: NO_PROJECT_LABEL });
+  return [{ value: '', label: 'Tous les projets' }, ...options];
 }
 
-export function waitingCount(data: InboxData): number {
-  return Object.values(data.threads).filter((t) => classify(t) === 'waiting').length;
+/** Number of `.c0`…`.cN` tile colours in styles.ts. */
+export const TILE_COLORS = 8;
+
+/** Icon tile of a project: its emoji, else its initial, on a colour that stays the same for a given project. */
+export function projectTile({ id, name, icon }: Project): { symbol: string; color: number } {
+  let hash = 0;
+  for (const c of id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  const [initial = '?'] = name?.trim() ?? '';
+  return { symbol: isEmoji(icon) ? icon : initial.toUpperCase(), color: hash % TILE_COLORS };
 }
