@@ -44,6 +44,12 @@ PY
     npm run build >&2
     stage_dist dist
     ;;
+  claude-inbox)
+    cd "$root/claude-inbox"
+    [ -d node_modules ] || npm ci --silent >&2
+    PREVIEW_COMMIT=$commit PREVIEW_BUILT=$built npm run build:preview >&2
+    stage_dist dist-preview
+    ;;
   *) echo "unknown project: $tool (see $here/projects.json)" >&2; exit 2 ;;
 esac
 
