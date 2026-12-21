@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Inbox",
+  "version": "0.1.0",
+  "description": "Cross-project inbox of Claude Code threads waiting for your answer.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

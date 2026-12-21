@@ -32,6 +32,7 @@ as a result). As of the last time this skill was edited, the table has:
 - `my-house`
 - `my-money-hub`
 - `spec-merger`
+- `claude-inbox`
 
 Treat that list as an example, not the source of truth — always re-check `CLAUDE.md` itself.
 
