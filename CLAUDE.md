@@ -76,4 +76,4 @@ npm run dev       # build + run
 npm start         # run dist/index.js
 ```
 
-Tests exist in some tools (`npm test` in ai-env-manager and cbl-log, Maven/Vitest in prono-core); check each tool's own `CLAUDE.md`/README.
+Tests exist in some tools (`npm test` in ai-env-manager and cbl-log, Maven/Vitest in prono-core and my-money-hub); check each tool's own `CLAUDE.md`/README.
