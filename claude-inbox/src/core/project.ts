@@ -12,6 +12,9 @@ export function projectOf(data: InboxData, t: Thread): Project | undefined {
 
 export const projectName = (p: Project): string => p.name ?? p.id;
 
+/** Whether a thread is the main chat of its project, which is stored under the project's id. */
+export const isProjectChat = (t: Thread): boolean => t.id === t.projectId;
+
 /** Distinct project icons and colours, without their projects, for the diagnostic export. */
 export function projectLooks(data: InboxData): { icon?: string; color?: string }[] {
   // Only short tokens (`rocket`, `#aabbcc`) or an emoji: never free text or a URL.

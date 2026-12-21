@@ -3,7 +3,9 @@ import { classify, compareThreads, isNew, isScheduled } from './classify';
 import { projectOf } from './project';
 import type { InboxData, Thread } from './types';
 
-export type Filter = 'waiting' | 'active' | 'scheduled' | 'archived';
+/** The tabs, in display order. */
+export const FILTERS = ['waiting', 'active', 'scheduled', 'archived'] as const;
+export type Filter = (typeof FILTERS)[number];
 
 /** Project filter value for threads outside any project. */
 export const NO_PROJECT = 'none';

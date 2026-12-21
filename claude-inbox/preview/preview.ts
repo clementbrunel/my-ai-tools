@@ -31,6 +31,7 @@ const threads: Thread[] = [
     bucket: 'blocked', needsAction: 'Deux lignes n\u2019ont pas de catégorie, lesquelles choisir ?', updatedAt: ago(12), seenAt: now,
   },
   { id: 'session_Demo04', projectId: 'chan_DemoJardin', title: 'Planifier l\u2019arrosage du soir', bucket: 'working', updatedAt: ago(3), seenAt: now },
+  { id: 'chan_DemoJardin', projectId: 'chan_DemoJardin', updatedAt: ago(18), lastVisitedAt: ago(10), seenAt: now },
   { id: 'session_Demo05', projectId: 'chan_DemoBlog', title: 'Rédiger la recette du mois', bucket: 'done', updatedAt: ago(30), lastVisitedAt: ago(90), seenAt: now },
   { id: 'session_Demo06', projectId: 'chan_DemoCompta', title: 'Exporter le bilan annuel', bucket: 'done', updatedAt: ago(60 * 26), lastVisitedAt: ago(60 * 20), seenAt: now },
   { id: 'session_Demo07', title: 'Question rapide sur les regex', bucket: 'done', updatedAt: ago(60 * 50), lastVisitedAt: ago(60 * 49), seenAt: now },

@@ -138,5 +138,5 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
 | `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
-| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`) and styles |
+| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |
