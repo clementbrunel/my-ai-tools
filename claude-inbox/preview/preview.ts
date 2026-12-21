@@ -1,0 +1,81 @@
+// Static preview of the sidebar with fictitious data, for the "aperçu de main" artifact.
+// Mounts the real sidebar (src/ui) without chrome.* APIs: no storage, no page hook, no claude.ai.
+import type { InboxData, Project, Thread } from '../src/core/types';
+import { emptyInbox } from '../src/core/types';
+import { mountSidebar } from '../src/ui/sidebar';
+
+declare const PREVIEW_COMMIT: string;
+declare const PREVIEW_BUILT: string;
+
+const MIN = 60_000;
+const now = Date.now();
+const ago = (minutes: number) => now - minutes * MIN;
+
+const projects: Project[] = [
+  { id: 'chan_DemoJardin', name: 'Potager connecté', icon: '🌱', seenAt: now },
+  { id: 'chan_DemoBlog', name: 'Blog de recettes', color: '#c96442', seenAt: now },
+  { id: 'chan_DemoCompta', name: 'Compta associative', seenAt: now },
+];
+
+const threads: Thread[] = [
+  {
+    id: 'session_Demo01', projectId: 'chan_DemoJardin', title: 'Ajouter un capteur d\u2019humidité',
+    bucket: 'blocked', needsAction: 'Quel modèle de capteur veux-tu utiliser : capacitif ou résistif ?', updatedAt: ago(95), seenAt: now,
+  },
+  {
+    id: 'session_Demo02', projectId: 'chan_DemoBlog', title: 'Corriger la mise en page mobile',
+    bucket: 'blocked', needsAction: 'La PR est prête : je la fusionne ?', updatedAt: ago(40), seenAt: now,
+  },
+  {
+    id: 'session_Demo03', projectId: 'chan_DemoCompta', title: 'Importer les relevés de novembre',
+    bucket: 'blocked', needsAction: 'Deux lignes n\u2019ont pas de catégorie, lesquelles choisir ?', updatedAt: ago(12), seenAt: now,
+  },
+  { id: 'session_Demo04', projectId: 'chan_DemoJardin', title: 'Planifier l\u2019arrosage du soir', bucket: 'working', updatedAt: ago(3), seenAt: now },
+  { id: 'session_Demo05', projectId: 'chan_DemoBlog', title: 'Rédiger la recette du mois', bucket: 'done', updatedAt: ago(30), lastVisitedAt: ago(90), seenAt: now },
+  { id: 'session_Demo06', projectId: 'chan_DemoCompta', title: 'Exporter le bilan annuel', bucket: 'done', updatedAt: ago(60 * 26), lastVisitedAt: ago(60 * 20), seenAt: now },
+  { id: 'session_Demo07', title: 'Question rapide sur les regex', bucket: 'done', updatedAt: ago(60 * 50), lastVisitedAt: ago(60 * 49), seenAt: now },
+  // Runs of scheduled tasks: grouped per task in « Tâches planifiées »; a run waiting on the user also shows in « En attente ».
+  ...[1, 2, 3].map((day): Thread => ({
+    id: `session_DemoVeille${day}`, projectId: 'chan_DemoBlog', title: '⚡ Veille hebdo des recettes de saison', origin: 'scheduled_trigger',
+    triggerId: 'trig_DemoVeille', bucket: 'done', updatedAt: ago(60 * 24 * 7 * day), lastVisitedAt: ago(60 * 24 * 7 * day - 60), seenAt: now,
+  })),
+  {
+    id: 'session_DemoReleve', projectId: 'chan_DemoJardin', title: '⚡ Relevé quotidien des capteurs', origin: 'scheduled_trigger',
+    triggerId: 'trig_DemoReleve', bucket: 'blocked', needsAction: 'Le capteur 3 ne répond plus : je le retire du relevé ?', updatedAt: ago(25), seenAt: now,
+  },
+  {
+    id: 'session_DemoReleveHier', projectId: 'chan_DemoJardin', title: '⚡ Relevé quotidien des capteurs', origin: 'scheduled_trigger',
+    triggerId: 'trig_DemoReleve', bucket: 'done', updatedAt: ago(60 * 24), seenAt: now,
+  },
+  { id: 'session_Demo08', projectId: 'chan_DemoBlog', title: 'Ancienne refonte du thème', status: 'archived', updatedAt: ago(60 * 24 * 12), seenAt: now },
+];
+
+function demoData(): InboxData {
+  return {
+    ...emptyInbox(),
+    threads: Object.fromEntries(threads.map((t) => [t.id, t])),
+    projects: Object.fromEntries(projects.map((p) => [p.id, p])),
+  };
+}
+
+// Open on first load; afterwards the sidebar remembers the visitor's choice (when storage works).
+const ui = mountSidebar(
+  {
+    reset: () => ui.render(demoData()),
+    diagnostic: () => JSON.stringify({ version: 'preview', shapes: [] }, null, 2),
+  },
+  { defaultOpen: true },
+);
+ui.render(demoData());
+
+// Links point at fictitious claude.ai threads: keep the visitor on the preview.
+const notice = document.getElementById('notice')!;
+document.getElementById('claude-inbox-root')!.shadowRoot!.addEventListener('click', (e) => {
+  const link = (e.target as Element).closest('a');
+  if (!link) return;
+  e.preventDefault();
+  notice.textContent = `Dans l\u2019extension, ce lien ouvrirait : ${link.textContent ?? ''}`;
+});
+
+const version = document.getElementById('version')!;
+version.textContent = PREVIEW_COMMIT ? `main ${PREVIEW_COMMIT.slice(0, 7)} · ${PREVIEW_BUILT.slice(0, 10)}` : 'build local';
