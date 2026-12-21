@@ -117,6 +117,7 @@ then delete the folder.
 | `npm run build` fails with *Unknown file extension ".ts"* | Your Node.js is older than 22.18, which cannot run `build.ts` directly: update it. |
 | **Load unpacked** says *Manifest file is missing* | You picked `claude-inbox/` instead of `claude-inbox/dist/`, or the build was not run. |
 | No **Inbox** button on claude.ai | Refresh the tab after loading or reloading the extension. Check that the card on `chrome://extensions` is enabled and shows no **Errors** button. |
+| The button says **Inbox · recharger l'onglet** | The extension was reloaded or updated while the tab was open: click it to reload the tab. |
 | The button shows but the list is empty | The inbox only knows what the web app has loaded: open your project list and your projects. If it stays empty, send the **Diagnostic** export (see above). |
 | Alt+Shift+I does nothing | Another extension or the OS uses the shortcut: click the button instead. |
 | Chrome warns about developer-mode extensions at startup | This is expected for unpacked extensions. Dismiss it; the extension stays installed. |

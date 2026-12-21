@@ -7,4 +7,5 @@
 - « Tâches planifiées » tab: threads started by a scheduled task are listed there instead of « Actifs », one entry per task with its number of runs, switched-off tasks folded under « Désactivées ». Those waiting for you still show in « En attente ».
 - Floating « Inbox · n » button with the number of threads waiting for you; Alt+Shift+I toggles the panel.
 - Threads with activity since your last visit are marked with a blue dot, and each tab shows how many it holds.
+- After the extension is updated or reloaded, open claude.ai tabs offer to reload instead of failing silently.
 - « Diagnostic » button copying the field names the extension saw (no values, except project icons and colours without the project), to adjust detection.
