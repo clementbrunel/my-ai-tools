@@ -34,6 +34,26 @@ cd backend && mvn spring-boot:run   # listens on :8080
 cd frontend && npm install && npm run dev   # listens on :5173, proxies /api → localhost:8091
 ```
 
+## Tests — obligatoires pour chaque fonctionnalité
+
+**Toute nouvelle fonctionnalité ou correction de bug arrive avec ses tests dans la même PR** (pas de PR « tests plus tard »).
+La CI (`.github/workflows/my-money-hub-{backend,frontend}.yml`) les exécute sur chaque push/PR touchant le dossier.
+
+| Côté | Outils | Commande | Où |
+|---|---|---|---|
+| Backend | JUnit 5 + Mockito + AssertJ (`spring-boot-starter-test`), H2 en test | `cd backend && mvn -B verify` | `backend/src/test/java/…` (même package que la classe testée) |
+| Frontend | Vitest + Testing Library (jsdom, `user-event`, `jest-dom`) | `cd frontend && npm test` (`test:watch`, `test:coverage`) | `*.test.ts(x)` à côté du fichier testé |
+
+Quoi tester :
+- **Service / parser / connecteur** (backend) : test unitaire Mockito, sans contexte Spring — modèle `service/AccountServiceTest`.
+- **Nouvel endpoint ou changement de contrat REST** : test `@WebMvcTest` + `@MockitoBean` (mapping, JSON, validation → 400) — modèle `controller/AccountControllerTest`.
+- **Fonction utilitaire** (frontend) : test pur — modèle `utils/amount.test.ts`.
+- **Composant / page** : rendu + interactions utilisateur avec l'API mockée (`vi.mock('@/api/…')`) — modèle `components/AccountCard.test.tsx`.
+  Chercher par rôle/libellé visible (`getByRole`, `getByLabelText`), pas par classe CSS.
+- Tests sur vrais comptes (`*LiveTest`) : jamais en CI, ignorés sans leur variable d'environnement.
+
+Avant de pousser : `mvn -B verify` (backend) et `npm run lint && npm test && npm run build` (frontend).
+
 ## Structure
 
 | Dossier | Rôle |
