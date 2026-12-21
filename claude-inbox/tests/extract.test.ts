@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extract, shapeOf } from '../src/core/extract';
+import { extract, isTranscript, shapeOf } from '../src/core/extract';
 
 describe('extract', () => {
   it('finds sessions in a list payload, with status, summary and project', () => {
@@ -39,7 +39,7 @@ describe('extract', () => {
     const json = { project: { id: 'chan_01P', name: 'Cbl-log', threads: [{ id: 'cse_01T', title: 'Fix' }] } };
     const { threads, projects } = extract(json);
     expect(projects.map((p) => [p.id, p.name])).toEqual([['chan_01P', 'Cbl-log']]);
-    expect(threads[0]).toMatchObject({ id: 'cse_01T', projectId: 'chan_01P' });
+    expect(threads[0]).toMatchObject({ id: 'session_01T', projectId: 'chan_01P' });
   });
 
   it('reads project_id/project_name pairs and epoch-second timestamps', () => {
@@ -104,6 +104,22 @@ describe('extract, session payloads of the web app', () => {
     expect(projects[0]).toMatchObject({ icon: '🚀', color: '#aabbcc' });
     expect(projects[1].icon).toBe('');
     expect(projects[1].color).toBeUndefined();
+  });
+});
+
+describe('extract, scheduled tasks', () => {
+  it('reads whether a task is switched on, and not its last run as a thread', () => {
+    const json = { data: [{ id: 'trig_1', name: 'Weekly', enabled: false, last_run: { status: 'DONE', session_id: 'cse_1' } }, { id: 'trig_2' }] };
+    expect(extract(json, 1)).toEqual({ threads: [], projects: [], tasks: [{ id: 'trig_1', name: 'Weekly', enabled: false, seenAt: 1 }] });
+  });
+});
+
+describe('isTranscript', () => {
+  it('recognises a page of messages only', () => {
+    expect(isTranscript({ data: [{ event_id: 'e', event_type: 'user', payload: {} }] })).toBe(true);
+    expect(isTranscript({ data: [{ id: 'session_1', title: 'T' }] })).toBe(false);
+    expect(isTranscript({ data: [] })).toBe(false);
+    expect(isTranscript(null)).toBe(false);
   });
 });
 

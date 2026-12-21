@@ -1,9 +1,11 @@
 // Pulls thread- and project-like objects out of any JSON the web app receives.
 // The web app's internal API is undocumented, so this matches on shape, not on endpoint.
-import type { Project, Thread } from './types';
+import type { Project, Task, Thread } from './types';
+import { canonicalId } from './url';
 
 export const THREAD_ID = /^(session|cse)_[A-Za-z0-9]+$/;
 export const PROJECT_ID = /^chan_[A-Za-z0-9]+$/;
+const TASK_ID = /^trig_[A-Za-z0-9]+$/;
 
 // Counts objects only; matched threads are not walked into, so the budget goes to finding more threads.
 const MAX_NODES = 100_000;
@@ -104,11 +106,12 @@ function toProject(o: Obj, id: string, now: number): Project {
 export interface Extracted {
   threads: ExtractedThread[];
   projects: Project[];
+  tasks?: Task[];
 }
 
 /** `pageProjectId`: the project the payload was requested for, when its URL names one. */
 export function extract(json: unknown, now = Date.now(), pageProjectId?: string): Extracted {
-  const out: Extracted = { threads: [], projects: [] };
+  const out = { threads: [], projects: [], tasks: [] } as Required<Extracted>;
   let nodes = 0;
 
   const walk = (v: unknown, depth: number, parentProjectId?: string) => {
@@ -121,7 +124,7 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
 
     const tid = threadId(v);
     if (tid) {
-      const t = toThread(v, tid, now);
+      const t = toThread(v, canonicalId(tid), now);
       if (!t.projectId && parentProjectId) t.projectId = parentProjectId;
       out.threads.push(t);
       // A thread's children are its messages and events, never other threads; only pick up its project's name.
@@ -131,6 +134,10 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
       return;
     }
     const id = firstStr(v, ['id', 'uuid']);
+    if (id && TASK_ID.test(id) && typeof v.enabled === 'boolean') {
+      out.tasks.push({ id, name: str(v.name), enabled: v.enabled, seenAt: now });
+      return;
+    }
     let projectId = parentProjectId;
     if (id && PROJECT_ID.test(id)) {
       out.projects.push(toProject(v, id, now));
@@ -149,12 +156,18 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
   return out;
 }
 
+/** Whether a payload is a page of a thread's messages, which the web app loads to display that thread. */
+export function isTranscript(json: unknown): boolean {
+  const [first] = isObj(json) && Array.isArray(json.data) ? json.data : [];
+  return isObj(first) && 'event_id' in first && 'event_type' in first;
+}
+
 /**
  * Replaces anything that looks like an identifier (prefixed ids, UUIDs, emails, long numbers or
  * opaque tokens) with a placeholder, so the diagnostic export never carries a value.
  */
 export function maskId(part: string): string {
-  if (/^(session|cse|chan|user|org|cmsg)_/.test(part)) return part.replace(/_.*/, '_*');
+  if (/^(session|cse|chan|user|org|cmsg|trig)_/.test(part)) return part.replace(/_.*/, '_*');
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(part)) return '<uuid>';
   if (part.includes('@')) return '<email>';
   // Field names and URL segments are plain words: anything else (`secret:Ab+/`) is data used as a key.

@@ -2,6 +2,9 @@
 const PROJECT_IN_PATH = /\/(chan_[A-Za-z0-9]+)/;
 const THREAD_IN_PATH = /\/((?:session|cse)_[A-Za-z0-9]+)/;
 
+/** claude.ai names one session `session_X` or `cse_X` depending on the endpoint: keep a single spelling. */
+export const canonicalId = (id: string): string => id.replace(/^cse_/, 'session_');
+
 export interface Location {
   projectId?: string;
   threadId?: string;
@@ -16,10 +19,8 @@ export function parseUrl(href: string): Location {
   } catch {
     return {};
   }
-  return {
-    projectId: PROJECT_IN_PATH.exec(path)?.[1],
-    threadId: THREAD_IN_PATH.exec(path)?.[1],
-  };
+  const threadId = THREAD_IN_PATH.exec(path)?.[1];
+  return { projectId: PROJECT_IN_PATH.exec(path)?.[1], threadId: threadId && canonicalId(threadId) };
 }
 
 export function projectUrl(projectId: string): string {

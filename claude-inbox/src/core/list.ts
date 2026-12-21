@@ -19,6 +19,8 @@ export interface Entry {
   key: string;
   /** Threads behind this entry, latest first: every run of a scheduled task, else a single thread. */
   runs: Thread[];
+  /** Runs of a scheduled task that is switched off. */
+  disabled?: boolean;
 }
 
 /** Scheduled runs get their own tab instead of « Actifs », but one waiting on the user still shows in « En attente ». */
@@ -29,9 +31,8 @@ function inTab(filter: Filter, t: Thread): boolean {
 }
 
 /**
- * Entries to show, across projects. « En attente » starts with the longest wait and keeps every
- * scheduled run, since each asks its own question; elsewhere the latest activity comes first and the
- * runs of a task are merged, at the place of the latest one.
+ * Entries to show, across projects, latest activity first. The runs of a scheduled task are merged at
+ * the place of the latest one, except in « En attente », where each run asks its own question.
  */
 export function listEntries(data: InboxData, { filter, query = '', projectId }: View): Entry[] {
   const q = query.trim().toLowerCase();
@@ -39,25 +40,34 @@ export function listEntries(data: InboxData, { filter, query = '', projectId }: 
     .filter((t) => inTab(filter, t))
     .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
     .filter((t) => [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q))
-    .sort(compareThreads);
-  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(threads.reverse());
+    .sort((a, b) => compareThreads(b, a));
+  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(data, threads);
 }
 
-function groupRuns(threads: Thread[]): Entry[] {
+/** Known as switched off. A task the web app has not listed yet counts as active. */
+function isDisabled(data: InboxData, task: string): boolean {
+  const byId = data.tasks[task];
+  if (byId) return !byId.enabled;
+  const namesakes = Object.values(data.tasks).filter((t) => t.name && t.name === task.replace(/^⚡\s*/, ''));
+  return namesakes.length > 0 && namesakes.every((t) => !t.enabled);
+}
+
+function groupRuns(data: InboxData, threads: Thread[]): Entry[] {
   // Some payloads carry no task id: such a run joins the task its namesakes belong to.
   const taskByTitle = new Map(threads.filter((t) => t.triggerId && t.title).map((t) => [t.title, t.triggerId]));
   const entries = new Map<string, Entry>();
   for (const t of threads) {
-    const task = t.triggerId ?? taskByTitle.get(t.title) ?? t.title;
-    const key = isScheduled(t) && task ? `task:${task}` : t.id;
+    const task = isScheduled(t) ? (t.triggerId ?? taskByTitle.get(t.title) ?? t.title) : undefined;
+    const key = task ? `task:${task}` : t.id;
     const entry = entries.get(key);
     if (entry) entry.runs.push(t);
-    else entries.set(key, { key, runs: [t] });
+    else entries.set(key, { key, runs: [t], disabled: task !== undefined && isDisabled(data, task) });
   }
   return [...entries.values()];
 }
 
-export const hasNew = (entry: Entry): boolean => entry.runs.some(isNew);
+/** Opening a task shows its latest run: older ones are no longer news. */
+export const hasNew = (entry: Entry): boolean => !entry.disabled && isNew(entry.runs[0]);
 
 /** Entries of a tab holding something new, whatever the search and project filters. */
 export function newCount(data: InboxData, filter: Filter): number {

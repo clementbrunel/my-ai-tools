@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classify } from '../src/core/classify';
-import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
+import { extract } from '../src/core/extract';
+import { markSeen, mergeExtracted, recordShape, recordVisit, upgrade } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
@@ -50,6 +51,25 @@ describe('recordVisit', () => {
     const href = 'https://claude.ai/code/project/chan_01P';
     const d = recordVisit(emptyInbox(), { href, ...parseUrl(href), title: 'Cbl-log' });
     expect(d.projects.chan_01P).toMatchObject({ name: 'Cbl-log', url: href });
+  });
+});
+
+describe('one session under two ids', () => {
+  const seen = { session_1: { id: 'session_1', lastVisitedAt: 50, url: 'https://claude.ai/code/session_1', seenAt: 50 } };
+
+  it('applies a visit to the thread listed under the other spelling', () => {
+    const { threads } = extract({ data: [{ id: 'cse_1', title: 'T', updated_at: 1_700_000_000 }] });
+    let d = mergeExtracted(emptyInbox(), { threads, projects: [] });
+    d = recordVisit(d, { href: 'https://claude.ai/code/session_1', ...parseUrl('https://claude.ai/code/session_1') });
+    expect(Object.keys(d.threads)).toEqual(['session_1']);
+    expect(classify(d.threads.session_1)).toBe('done');
+  });
+
+  it('merges the copies already stored, keeping the last visit', () => {
+    const d = upgrade({ threads: { ...seen, cse_1: { id: 'cse_1', title: 'T', updatedAt: 40, lastVisitedAt: 10, seenAt: 40 } } });
+    expect(Object.keys(d.threads)).toEqual(['session_1']);
+    expect(d.threads.session_1).toMatchObject({ id: 'session_1', title: 'T', updatedAt: 40, lastVisitedAt: 50, url: seen.session_1.url });
+    expect(d.tasks).toEqual({});
   });
 });
 

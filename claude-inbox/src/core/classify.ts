@@ -14,7 +14,9 @@ export function classify(t: Thread): ThreadState {
 }
 
 function hasUnseenActivity(t: Thread): boolean {
-  return t.unread === true || (t.updatedAt !== undefined && (!t.lastVisitedAt || t.updatedAt > t.lastVisitedAt));
+  // claude.ai can keep `unread` set after a visit here, so the dates decide whenever both are known.
+  if (t.updatedAt && t.lastVisitedAt) return t.updatedAt > t.lastVisitedAt;
+  return t.unread === true || t.updatedAt !== undefined;
 }
 
 /** Finished, or started waiting for the user, since their last visit. A running thread is not news yet. */
