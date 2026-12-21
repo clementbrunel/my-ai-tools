@@ -12,7 +12,9 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
   - **En attente**: threads blocked on you, the longest wait first, with the question they asked;
   - **Actifs**: every non-archived thread you started (waiting, new activity since your last visit, running, done);
   - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
-    their number (**×12**): it opens the latest run, and the number lists them all. A run that is waiting for you also shows in **En attente**;
+    their number (**×12**): it opens the latest run, and the number lists them all.
+    Switched-off tasks are folded under **Désactivées** and never count as new; open claude.ai's scheduled tasks page once so
+    the extension knows which ones they are. A run that is waiting for you also shows in **En attente**;
   - **Archivés**;
   - a blue number on each tab but **Archivés** counts what is new in it: threads that finished or asked you something
     since you last opened them, each marked with a blue dot;

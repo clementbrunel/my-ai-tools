@@ -61,6 +61,7 @@ a.project:hover { color: var(--accent); border-color: var(--accent); }
 .run { display: flex; gap: 8px; align-items: center; padding: 4px 8px; color: var(--muted); font-size: 12px; text-decoration: none; }
 .run:hover { color: var(--accent); }
 .ask { color: var(--soft); font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.section { display: block; width: 100%; padding: 8px; border: 0; background: none; color: var(--soft); font-size: 12px; font-weight: 600; text-align: left; }
 .empty { padding: 16px 8px; color: var(--muted); line-height: 1.5; }
 footer { display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 12px; }
 .status { flex: 1; }

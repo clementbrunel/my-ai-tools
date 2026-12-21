@@ -55,12 +55,33 @@ describe('listEntries', () => {
     expect(ids(d, { filter: 'waiting' })).toEqual(['w1', 'daily', 'w3']);
   });
 
+  it('tells switched-off tasks by id, else by name, and counts an unknown task as active', () => {
+    const run = { origin: 'scheduled_trigger', updatedAt: 5, lastVisitedAt: 1 };
+    const d = inbox(
+      [{ ...run, id: 'off', triggerId: 'trig_1' }, { ...run, id: 'on', triggerId: 'trig_2', title: '⚡ Old' }, { ...run, id: 'named', title: '⚡ Old' }, { ...run, id: 'unknown', triggerId: 'trig_9' }],
+      [],
+      [{ id: 'trig_1', name: 'Off', enabled: false }, { id: 'trig_2', name: 'Kept', enabled: true }],
+    );
+    const disabled = listEntries(d, { filter: 'scheduled' }).filter((e) => e.disabled);
+    expect(disabled.map((e) => e.runs[0].id)).toEqual(['off']);
+    expect(ids(d, { filter: 'scheduled' })).toHaveLength(3);
+    expect(newCount(d, 'scheduled')).toBe(2);
+    const byName = inbox([{ ...run, id: 'a', title: '⚡ Old' }], [], [{ id: 'trig_1', name: 'Old', enabled: false }]);
+    expect(listEntries(byName, { filter: 'scheduled' })[0].disabled).toBe(true);
+  });
+
   it('never merges threads that only share a title', () => {
     expect(ids(inbox([{ id: 'a', title: 'Same' }, { id: 'b', title: 'Same' }]), { filter: 'active' })).toHaveLength(2);
   });
 });
 
 describe('newCount', () => {
+  it('forgets older runs once the latest one was opened', () => {
+    const run = { origin: 'scheduled_trigger', triggerId: 'trig_1' };
+    const d = inbox([{ ...run, id: 'last', updatedAt: 9, lastVisitedAt: 10 }, { ...run, id: 'first', updatedAt: 5, lastVisitedAt: 1 }]);
+    expect(newCount(d, 'scheduled')).toBe(0);
+  });
+
   it('counts new entries per tab, a scheduled task once', () => {
     const fresh = { updatedAt: 5, lastVisitedAt: 1 };
     const run = { ...fresh, origin: 'scheduled_trigger', triggerId: 'trig_1' };

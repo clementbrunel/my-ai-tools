@@ -25,6 +25,8 @@ describe('classify', () => {
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 5 }))).toBe('unseen');
     expect(classify(t({ updatedAt: 10, lastVisitedAt: 20 }))).toBe('done');
     expect(classify(t({ unread: true }))).toBe('unseen');
+    // claude.ai still says unread after the visit.
+    expect(classify(t({ unread: true, updatedAt: 10, lastVisitedAt: 20 }))).toBe('done');
   });
 });
 

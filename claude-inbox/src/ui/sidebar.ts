@@ -96,6 +96,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   let open = readOpen(defaultOpen);
   const view: View = { filter: 'waiting' };
   const expanded = new Set<string>();
+  let showDisabled = false;
 
   const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
@@ -186,7 +187,26 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   function renderList() {
     const entries = listEntries(data, view);
-    list.replaceChildren(...(entries.length ? entries.map(renderEntry) : [h('p', { class: 'empty' }, emptyMessage(view))]));
+    if (!entries.length) list.replaceChildren(h('p', { class: 'empty' }, emptyMessage(view)));
+    else if (view.filter === 'scheduled') list.replaceChildren(...renderTasks(entries));
+    else list.replaceChildren(...entries.map(renderEntry));
+  }
+
+  /** Active tasks, then the switched-off ones folded under a heading (a search unfolds them). */
+  function renderTasks(entries: Entry[]): HTMLElement[] {
+    const disabled = entries.filter((e) => e.disabled);
+    const nodes = entries.filter((e) => !e.disabled).map(renderEntry);
+    if (!Object.keys(data.tasks).length) {
+      nodes.unshift(h('p', { class: 'empty' }, 'Ouvre la page des tâches planifiées de claude.ai pour que les tâches désactivées soient rangées à part.'));
+    }
+    if (!disabled.length) return nodes;
+    const open = showDisabled || !!view.query?.trim();
+    const toggleDisabled = () => {
+      showDisabled = !open;
+      renderList();
+    };
+    nodes.push(h('button', { class: 'section', 'aria-expanded': String(open), click: toggleDisabled }, `${open ? '▾' : '▸'} Désactivées (${disabled.length})`));
+    return open ? [...nodes, ...disabled.map(renderEntry)] : nodes;
   }
 
   // The title link covers the whole card (see styles), so the project tag can be a link of its own.

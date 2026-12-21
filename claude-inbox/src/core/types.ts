@@ -34,11 +34,20 @@ export interface Project {
   seenAt: number;
 }
 
+/** A scheduled task, as listed on claude.ai's own page for them. */
+export interface Task {
+  id: string;
+  name?: string;
+  enabled: boolean;
+  seenAt: number;
+}
+
 export interface InboxData {
   threads: Record<string, Thread>;
   projects: Record<string, Project>;
+  tasks: Record<string, Task>;
   /** Key names (never values) of recent JSON responses, for the diagnostic export. */
   shapes: { url: string; keys: string[]; at: number }[];
 }
 
-export const emptyInbox = (): InboxData => ({ threads: {}, projects: {}, shapes: [] });
+export const emptyInbox = (): InboxData => ({ threads: {}, projects: {}, tasks: {}, shapes: [] });

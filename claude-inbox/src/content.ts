@@ -1,7 +1,7 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
-import { extract, shapeOf } from './core/extract';
+import { extract, isTranscript, shapeOf } from './core/extract';
 import { projectLooks } from './core/project';
-import { markSeen, mergeExtracted, recordShape, recordVisit } from './core/store';
+import { markSeen, mergeExtracted, recordShape, recordVisit, upgrade } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
@@ -33,32 +33,61 @@ function scheduleFlush(): Promise<void> {
   return flushing;
 }
 
+async function load(): Promise<InboxData> {
+  return upgrade((await chrome.storage.local.get(KEY))[KEY] as InboxData | undefined);
+}
+
 async function flush() {
   if (!pending.length) return;
-  const stored = ((await chrome.storage.local.get(KEY))[KEY] as InboxData | undefined) ?? emptyInbox();
+  const stored = await load();
   data = pending.splice(0).reduce((d, fn) => fn(d), stored);
   await chrome.storage.local.set({ [KEY]: data });
 }
 
+// Inside a project the address names a thread by another kind of id, so a thread also counts as open
+// when the page loads its messages at that address.
+let transcripts = { href: '', ids: new Set<string>() };
+
+function openThreads(href: string): string[] {
+  const inUrl = parseUrl(href).threadId;
+  return [...(inUrl ? [inUrl] : []), ...(transcripts.href === href ? transcripts.ids : [])];
+}
+
+const markAllSeen = (d: InboxData, ids: string[]): InboxData => ids.reduce((acc, id) => markSeen(acc, id), d);
+
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.data?.source !== 'claude-inbox') return;
   const { url, payload } = event.data as { url: string; payload: unknown };
-  const found = extract(payload, Date.now(), parseUrl(url).projectId);
+  const { projectId, threadId } = parseUrl(url);
+  const found = extract(payload, Date.now(), projectId);
+  if (threadId && isTranscript(payload)) {
+    if (transcripts.href !== location.href) transcripts = { href: location.href, ids: new Set() };
+    transcripts.ids.add(threadId);
+  }
   change((d) => {
     const withShape = recordShape(d, url, shapeOf(payload));
-    if (!found.threads.length && !found.projects.length) return withShape;
     const merged = mergeExtracted(withShape, found);
     // Activity on the thread open in front of the user is already seen.
-    const open = parseUrl(location.href).threadId;
-    const shown = open && document.visibilityState === 'visible' && found.threads.some((t) => t.id === open);
-    return shown ? markSeen(merged, open) : merged;
+    return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(location.href)) : merged;
   });
+});
+
+function seenAt(href: string) {
+  const ids = openThreads(href);
+  if (ids.length) change((d) => markAllSeen(d, ids));
+}
+
+// Back on the tab: whatever the open thread did meanwhile is now in front of the user.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') seenAt(location.href);
 });
 
 let lastHref = '';
 function trackLocation() {
   if (location.href === lastHref) return;
   const href = location.href;
+  // The user saw the thread they are leaving up to now.
+  if (lastHref) seenAt(lastHref);
   lastHref = href;
   const where = parseUrl(href);
   if (!where.projectId && !where.threadId) return;
@@ -72,7 +101,7 @@ function trackLocation() {
 }
 
 async function start() {
-  data = ((await chrome.storage.local.get(KEY))[KEY] as InboxData | undefined) ?? emptyInbox();
+  data = await load();
   loaded = true;
   if (pending.length) await scheduleFlush();
 
@@ -86,7 +115,7 @@ async function start() {
   ui.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[KEY]) return;
-    data = (changes[KEY].newValue as InboxData | undefined) ?? emptyInbox();
+    data = upgrade(changes[KEY].newValue as InboxData | undefined);
     ui.render(data);
   });
   trackLocation();
