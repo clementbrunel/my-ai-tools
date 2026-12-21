@@ -1,9 +1,28 @@
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// `npm run build:preview`: standalone build for the claude.ai preview artifact of `main`
+// (relative paths, hash routing, in-browser mock API — see src/preview/).
+const preview = !!process.env.VITE_PREVIEW
+const routerShim = fileURLToPath(new URL('./src/preview/router.ts', import.meta.url))
+
+/** Swaps BrowserRouter for HashRouter without touching the app code. */
+function previewRouter(): Plugin {
+  return {
+    name: 'preview-hash-router',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source === 'react-router-dom' && importer !== routerShim) return routerShim
+      return null
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
+  base: preview ? './' : '/',
+  build: preview ? { outDir: 'dist-preview', target: 'es2022' } : undefined,
+  plugins: [react(), preview && previewRouter()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

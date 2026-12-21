@@ -34,6 +34,13 @@ cd backend && mvn spring-boot:run   # listens on :8080
 cd frontend && npm install && npm run dev   # listens on :5173, proxies /api → localhost:8091
 ```
 
+### Preview (claude.ai artifact)
+```bash
+cd frontend && npm run build:preview   # dist-preview/: static build on fictitious data, no backend
+```
+Mock API in `src/preview/` — update it in the same PR as any new/changed API call. Published to the
+« aperçu de main » artifact by `.claude/skills/main-preview/`.
+
 ## Structure
 
 | Dossier | Rôle |
