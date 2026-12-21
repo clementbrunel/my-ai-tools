@@ -107,3 +107,27 @@ export interface Aspsp {
   country: string
   maxConsentDays: number | null
 }
+
+export type DataSource = 'SYNC' | 'LINXO'
+
+export interface Transaction {
+  id: number
+  accountId: number
+  accountLabel: string
+  institutionName: string
+  /** ISO date (yyyy-MM-dd). */
+  bookingDate: string
+  amount: number
+  currency: string
+  description: string | null
+  category: string | null
+  source: DataSource
+}
+
+export interface TransactionPage {
+  items: Transaction[]
+  page: number
+  size: number
+  total: number
+  hasMore: boolean
+}

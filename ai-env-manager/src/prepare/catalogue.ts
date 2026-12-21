@@ -141,7 +141,7 @@ export const CATALOGUE: CatalogueTool[] = [
   {
     id: "ecc",
     name: "ECC (Agent Harness OS)",
-    tagline: "Framework tout-en-un : 72 agents, 328 skills, hooks et règles pour Claude Code, Cursor, Codex",
+    tagline: "Framework tout-en-un : 72 agents, 329 skills, hooks et règles pour Claude Code, Cursor, Codex",
     why: "Installe d'un coup un ensemble complet de patterns de travail éprouvés (10+ mois de production). Inclut déjà une réduction de tokens similaire à Caveman. Choisir ECC OU les outils individuels — pas les deux, risque de conflits de hooks et de skills.",
     steps: [
       {
