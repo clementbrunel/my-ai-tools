@@ -92,6 +92,22 @@ export interface NetWorthPoint {
   total: number
 }
 
+export interface ConnectorStatus {
+  ready: boolean
+  message: string
+}
+
+export interface ConnectionStatus {
+  enableBanking: ConnectorStatus
+  woob: ConnectorStatus
+}
+
+export interface Aspsp {
+  name: string
+  country: string
+  maxConsentDays: number | null
+}
+
 export type DataSource = 'SYNC' | 'LINXO'
 
 export interface Transaction {

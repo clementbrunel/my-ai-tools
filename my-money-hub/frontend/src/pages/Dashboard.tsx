@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
 import { fetchNetWorth, fetchNetWorthHistory, syncAll } from '@/api/accounts'
-import { connectInstitution, fetchInstitutions } from '@/api/institutions'
+import { fetchInstitutions } from '@/api/institutions'
 import type { Institution, NetWorth, NetWorthPoint } from '@/types'
 import AccountCard from '@/components/AccountCard'
+import ConnectionsPanel from '@/components/ConnectionsPanel'
 import LinxoImportModal from '@/components/LinxoImportModal'
 import ManualAccountForm from '@/components/ManualAccountForm'
 import NetWorthChart from '@/components/NetWorthChart'
@@ -13,7 +14,7 @@ export default function Dashboard() {
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
-  const [institutions, setInstitutions] = useState<Institution[]>([])
+  const [institutions, setInstitutions] = useState<Institution[] | null>(null)
   const [manualInstitutions, setManualInstitutions] = useState<Institution[]>([])
   // Set by the Enable Banking callback redirect (?connected=… / ?connectError=…)
   const [notice] = useState(() => {
@@ -28,10 +29,10 @@ export default function Dashboard() {
 
   const load = useCallback(async () => {
     try {
-      setNetWorth(await fetchNetWorth())
-      setHistory(await fetchNetWorthHistory())
-      const all = await fetchInstitutions()
-      setInstitutions(all.filter((i) => i.connectorType === 'ENABLE_BANKING'))
+      const [worth, points, all] = await Promise.all([fetchNetWorth(), fetchNetWorthHistory(), fetchInstitutions()])
+      setNetWorth(worth)
+      setHistory(points)
+      setInstitutions(all)
       setManualInstitutions(all.filter((i) => i.connectorType === 'MANUAL'))
       setError(null)
     } catch {
@@ -53,21 +54,6 @@ export default function Dashboard() {
     }
   }
 
-  async function handleConnect(institution: Institution) {
-    try {
-      window.location.href = await connectInstitution(institution.id)
-    } catch {
-      setError(`Impossible de démarrer la connexion à ${institution.name} — Enable Banking est-il configuré ?`)
-    }
-  }
-
-  function consentLabel(institution: Institution) {
-    if (!institution.sessionValidUntil) return 'Non connecté'
-    const until = new Date(institution.sessionValidUntil)
-    if (until < new Date()) return 'Consentement expiré'
-    return `Connecté jusqu'au ${until.toLocaleDateString('fr-FR')}`
-  }
-
   const archivedAccounts = netWorth?.accounts.filter((account) => account.archived) ?? []
 
   return (
@@ -87,24 +73,7 @@ export default function Dashboard() {
       {error && <p className="text-mh-danger mb-4">{error}</p>}
       {notice && <p className={notice.ok ? 'text-green-600 mb-4' : 'text-mh-danger mb-4'}>{notice.text}</p>}
 
-      {institutions.length > 0 && (
-        <div className="card mb-6">
-          <span className="stat-label">Banques Enable Banking</span>
-          <ul className="mt-2 divide-y divide-gray-200 dark:divide-gray-700">
-            {institutions.map((institution) => (
-              <li key={institution.id} className="flex items-center justify-between py-2">
-                <span>
-                  {institution.name}{' '}
-                  <span className="text-sm text-gray-500 dark:text-gray-400">— {consentLabel(institution)}</span>
-                </span>
-                <button className="btn-primary" onClick={() => handleConnect(institution)}>
-                  {institution.sessionValidUntil ? 'Reconnecter' : 'Connecter'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ConnectionsPanel institutions={institutions} onChanged={load} />
 
       {netWorth && (
         <div className="card mb-6 flex flex-col items-center py-8">
@@ -151,7 +120,7 @@ export default function Dashboard() {
 
       {netWorth && netWorth.accounts.length === 0 && (
         <p className="text-gray-500 dark:text-gray-400 text-center mt-12">
-          Aucun compte pour l'instant — ajoute une institution puis lance une synchronisation.
+          Aucun compte pour l'instant — ajoute les organismes dans « Connexions » puis connecte-les.
         </p>
       )}
     </div>
