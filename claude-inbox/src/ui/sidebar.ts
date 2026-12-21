@@ -27,14 +27,35 @@ export interface SidebarActions {
   diagnostic: () => string;
 }
 
-export function mountSidebar(actions: SidebarActions) {
+const OPEN_KEY = 'claude-inbox:open';
+
+// localStorage can throw (sandboxed frame, storage disabled): the panel must still work.
+function readOpen(fallback: boolean): boolean {
+  try {
+    const v = localStorage.getItem(OPEN_KEY);
+    return v === null ? fallback : v === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+function saveOpen(value: boolean) {
+  try {
+    localStorage.setItem(OPEN_KEY, value ? '1' : '0');
+  } catch {
+    // Not remembered across reloads; nothing else depends on it.
+  }
+}
+
+/** `defaultOpen`: whether the panel starts open when no choice has been remembered yet. */
+export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = {}) {
   const host = h('div', { id: 'claude-inbox-root' });
   const root = host.attachShadow({ mode: 'open' });
   root.append(h('style', {}, CSS));
   document.documentElement.append(host);
 
   let data: InboxData | undefined;
-  let open = localStorage.getItem('claude-inbox:open') === '1';
+  let open = readOpen(defaultOpen);
   let filter: Filter = 'waiting';
   let query = '';
 
@@ -66,7 +87,7 @@ export function mountSidebar(actions: SidebarActions) {
 
   function setOpen(value: boolean) {
     open = value;
-    localStorage.setItem('claude-inbox:open', value ? '1' : '0');
+    saveOpen(value);
     panel.classList.toggle('open', open);
     if (open) search.focus();
   }

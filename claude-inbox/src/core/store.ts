@@ -14,7 +14,12 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     const prev = threads[t.id];
     // Older payloads (e.g. a cached list) must not overwrite fresher status.
     if (prev?.updatedAt && t.updatedAt && t.updatedAt < prev.updatedAt) continue;
-    threads[t.id] = { ...prev, ...defined(t), seenAt: t.seenAt } as Thread;
+    const { clear, ...fields } = t;
+    const next = { ...prev, ...defined(fields), seenAt: t.seenAt } as Thread;
+    for (const k of clear ?? []) delete next[k];
+    // First sight of a thread (e.g. right after install): its current activity is the baseline, not news.
+    if (!prev && next.updatedAt && next.lastVisitedAt === undefined) next.lastVisitedAt = next.updatedAt;
+    threads[t.id] = next;
   }
   const projects = { ...data.projects };
   for (const p of found.projects) projects[p.id] = { ...projects[p.id], ...defined(p), seenAt: p.seenAt } as typeof p;
@@ -42,6 +47,15 @@ export function recordVisit(
     next.projects[visit.projectId] = { ...prev, name: prev.name ?? visit.title, url: visit.href };
   }
   return next;
+}
+
+/** The user is looking at this thread: what it just reported is not news to them. */
+export function markSeen(data: InboxData, threadId: string, now = Date.now()): InboxData {
+  const t = data.threads[threadId];
+  if (!t) return data;
+  // Server time and local clock can differ: never leave lastVisitedAt behind the reported activity.
+  const seen = Math.max(now, t.updatedAt ?? 0);
+  return { ...data, threads: { ...data.threads, [threadId]: { ...t, lastVisitedAt: seen, unread: false } } };
 }
 
 export function recordShape(data: InboxData, url: string, keys: string[], now = Date.now()): InboxData {

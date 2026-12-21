@@ -5,7 +5,8 @@ import type { Project, Thread } from './types';
 export const THREAD_ID = /^(session|cse)_[A-Za-z0-9]+$/;
 export const PROJECT_ID = /^chan_[A-Za-z0-9]+$/;
 
-const MAX_NODES = 20_000;
+// Counts objects only; matched threads are not walked into, so the budget goes to finding more threads.
+const MAX_NODES = 100_000;
 const MAX_DEPTH = 12;
 
 type Obj = Record<string, unknown>;
@@ -48,23 +49,46 @@ function findProjectId(o: Obj): string | undefined {
   return undefined;
 }
 
-function toThread(o: Obj, id: string, now: number): Omit<Thread, 'lastVisitedAt' | 'url'> {
+/** Fields a fresh payload is authoritative for: present but empty in the source means "no longer set". */
+export type ClearableField = 'needsAction' | 'status' | 'bucket';
+
+const STATUS_KEYS = ['session_status', 'status', 'state'];
+const BUCKET_KEYS = ['status_bucket', 'statusBucket'];
+
+export type ExtractedThread = Omit<Thread, 'lastVisitedAt' | 'url'> & { clear?: ClearableField[] };
+
+function toThread(o: Obj, id: string, now: number): ExtractedThread {
   const summary = isObj(o.post_turn_summary) ? o.post_turn_summary : undefined;
-  return {
+  const t: ExtractedThread = {
     id,
     title: firstStr(o, ['title', 'name', 'summary']),
     projectId: findProjectId(o),
-    status: firstStr(o, ['session_status', 'status', 'state']),
-    bucket: firstStr(o, ['status_bucket', 'statusBucket']),
+    status: firstStr(o, STATUS_KEYS),
+    bucket: firstStr(o, BUCKET_KEYS),
     needsAction: summary ? str(summary.needs_action) : str(o.needs_action),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
     updatedAt: toTime(o.updated_at ?? o.updatedAt ?? o.last_activity_at ?? o.lastActivityAt),
     seenAt: now,
   };
+  const clear: ClearableField[] = [];
+  if (!t.needsAction && ('post_turn_summary' in o || 'needs_action' in o)) clear.push('needsAction');
+  if (!t.status && STATUS_KEYS.some((k) => k in o)) clear.push('status');
+  if (!t.bucket && BUCKET_KEYS.some((k) => k in o)) clear.push('bucket');
+  if (clear.length) t.clear = clear;
+  return t;
+}
+
+/** A session_id alone also sits on a thread's messages and events: only trust it on thread-like objects. */
+function threadId(o: Obj): string | undefined {
+  const id = firstStr(o, ['id', 'uuid']);
+  if (id) return THREAD_ID.test(id) ? id : undefined;
+  const sid = firstStr(o, ['session_id', 'sessionId']);
+  const threadLike = firstStr(o, ['title', 'name', ...BUCKET_KEYS]) !== undefined;
+  return sid && THREAD_ID.test(sid) && threadLike ? sid : undefined;
 }
 
 export interface Extracted {
-  threads: Omit<Thread, 'lastVisitedAt' | 'url'>[];
+  threads: ExtractedThread[];
   projects: Project[];
 }
 
@@ -73,20 +97,27 @@ export function extract(json: unknown, now = Date.now()): Extracted {
   let nodes = 0;
 
   const walk = (v: unknown, depth: number, parentProjectId?: string) => {
-    if (++nodes > MAX_NODES || depth > MAX_DEPTH) return;
+    if (depth > MAX_DEPTH) return;
     if (Array.isArray(v)) {
-      for (const item of v) walk(item, depth + 1, parentProjectId);
+      for (const item of v) if (typeof item === 'object' && item !== null) walk(item, depth + 1, parentProjectId);
       return;
     }
-    if (!isObj(v)) return;
+    if (!isObj(v) || ++nodes > MAX_NODES) return;
 
-    const id = firstStr(v, ['id', 'uuid', 'session_id', 'sessionId']);
-    let projectId = parentProjectId;
-    if (id && THREAD_ID.test(id)) {
-      const t = toThread(v, id, now);
+    const tid = threadId(v);
+    if (tid) {
+      const t = toThread(v, tid, now);
       if (!t.projectId && parentProjectId) t.projectId = parentProjectId;
       out.threads.push(t);
-    } else if (id && PROJECT_ID.test(id)) {
+      // A thread's children are its messages and events, never other threads; only pick up its project's name.
+      const p = isObj(v.project) ? v.project : undefined;
+      const pid = p && firstStr(p, ['id', 'uuid']);
+      if (p && pid && PROJECT_ID.test(pid)) out.projects.push({ id: pid, name: firstStr(p, ['name', 'title']), seenAt: now });
+      return;
+    }
+    const id = firstStr(v, ['id', 'uuid']);
+    let projectId = parentProjectId;
+    if (id && PROJECT_ID.test(id)) {
       out.projects.push({ id, name: firstStr(v, ['name', 'title', 'project_name']), seenAt: now });
       projectId = id;
     } else {

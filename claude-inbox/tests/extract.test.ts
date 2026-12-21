@@ -57,6 +57,36 @@ describe('extract', () => {
   });
 });
 
+describe('extract, robustness', () => {
+  it('does not take a thread\'s events for the thread itself', () => {
+    const json = {
+      id: 'session_01X',
+      title: 'Real title',
+      status_bucket: 'SESSION_STATUS_BUCKET_BLOCKED',
+      events: [{ session_id: 'session_01X', status: 'running', summary: 'tool call' }],
+    };
+    const { threads } = extract(json);
+    expect(threads).toHaveLength(1);
+    expect(threads[0]).toMatchObject({ title: 'Real title', bucket: 'SESSION_STATUS_BUCKET_BLOCKED' });
+  });
+
+  it('still accepts session_id on thread-like objects', () => {
+    expect(extract({ session_id: 'session_01Y', title: 'T' }).threads[0]).toMatchObject({ id: 'session_01Y' });
+  });
+
+  it('marks fields that are present but empty as cleared', () => {
+    const [t] = extract({ id: 'session_01Z', status_bucket: 'IDLE', post_turn_summary: { needs_action: '' } }).threads;
+    expect(t.needsAction).toBeUndefined();
+    expect(t.clear).toEqual(['needsAction']);
+  });
+
+  it('finds every thread of a long list with rich objects', () => {
+    const rich = () => Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`k${i}`, { a: { b: i } }]));
+    const data = Array.from({ length: 400 }, (_, i) => ({ id: `session_${i}`, title: `T${i}`, meta: rich() }));
+    expect(extract({ data }).threads).toHaveLength(400);
+  });
+});
+
 describe('shapeOf', () => {
   it('keeps key paths and never values', () => {
     const keys = shapeOf({ data: [{ id: 'session_secret', title: 'private' }], has_more: true });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mergeExtracted, recordShape, recordVisit } from '../src/core/store';
+import { classify } from '../src/core/classify';
+import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 import { groupThreads, relativeTime } from '../src/ui/format';
@@ -11,6 +12,30 @@ describe('mergeExtracted', () => {
     expect(d.threads.session_1).toMatchObject({ title: 'A', bucket: 'BLOCKED' });
     d = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'COMPLETED', updatedAt: 20, seenAt: 3 }], projects: [] });
     expect(d.threads.session_1).toMatchObject({ title: 'A', bucket: 'COMPLETED', updatedAt: 20 });
+  });
+});
+
+describe('mergeExtracted, freshness', () => {
+  it('drops a pending question once a fresh payload reports none', () => {
+    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', needsAction: 'Which option?', updatedAt: 10, seenAt: 1 }], projects: [] });
+    expect(classify(d.threads.session_1)).toBe('waiting');
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 20, seenAt: 2, clear: ['needsAction'] }], projects: [] });
+    expect(d.threads.session_1.needsAction).toBeUndefined();
+    expect(classify(d.threads.session_1)).not.toBe('waiting');
+  });
+
+  it('does not flag threads as new the first time it sees them', () => {
+    const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [] });
+    expect(classify(d.threads.session_1)).toBe('done');
+    const later = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 30, seenAt: 2 }], projects: [] });
+    expect(classify(later.threads.session_1)).toBe('unseen');
+  });
+
+  it('treats activity on the open thread as seen, even with a server clock ahead', () => {
+    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [] });
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 500, seenAt: 2 }], projects: [] });
+    d = markSeen(d, 'session_1', 100);
+    expect(classify(d.threads.session_1)).toBe('done');
   });
 });
 
