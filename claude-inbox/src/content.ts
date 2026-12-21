@@ -8,6 +8,12 @@ import { mountSidebar } from './ui/sidebar';
 
 const KEY = 'inbox';
 
+// Reloading or updating the extension leaves this script running in open tabs, cut off from every
+// chrome.* API, until the tab is reloaded: it then has to stop by itself.
+const life = new AbortController();
+const { signal } = life;
+const isOrphan = (): boolean => !chrome.runtime?.id;
+
 let data: InboxData = emptyInbox();
 let loaded = false;
 const pending: ((d: InboxData) => InboxData)[] = [];
@@ -15,6 +21,7 @@ let saveTimer: number | undefined;
 
 /** Queues a change; changes are applied on top of the freshest stored copy (other tabs write too). */
 function change(fn: (d: InboxData) => InboxData) {
+  if (signal.aborted) return;
   pending.push(fn);
   if (!loaded) return;
   window.clearTimeout(saveTimer);
@@ -29,7 +36,10 @@ function scheduleFlush(): Promise<void> {
     if (navigator.locks) await navigator.locks.request('claude-inbox:store', flush);
     else await flush();
   };
-  flushing = flushing.then(run).catch((e) => console.warn('[claude-inbox] save failed', e));
+  flushing = flushing.then(run).catch((e) => {
+    // Not a failure when the extension was reloaded meanwhile: the script stops at its next tick.
+    if (!isOrphan()) console.warn('[claude-inbox] save failed', e);
+  });
   return flushing;
 }
 
@@ -70,7 +80,7 @@ window.addEventListener('message', (event) => {
     // Activity on the thread open in front of the user is already seen.
     return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(location.href)) : merged;
   });
-});
+}, { signal });
 
 function seenAt(href: string) {
   const ids = openThreads(href);
@@ -80,7 +90,7 @@ function seenAt(href: string) {
 // Back on the tab: whatever the open thread did meanwhile is now in front of the user.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') seenAt(location.href);
-});
+}, { signal });
 
 let lastHref = '';
 function trackLocation() {
@@ -119,9 +129,13 @@ async function start() {
     ui.render(data);
   });
   trackLocation();
-  window.setInterval(trackLocation, 1000);
+  const tick = window.setInterval(() => (isOrphan() ? life.abort() : trackLocation()), 1000);
   // Relative times ("il y a 5 min") drift otherwise.
-  window.setInterval(() => ui.render(data), 60_000);
+  const refresh = window.setInterval(() => ui.render(data), 60_000);
+  signal.addEventListener('abort', () => {
+    for (const timer of [tick, refresh, saveTimer]) window.clearTimeout(timer);
+    ui.retire();
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

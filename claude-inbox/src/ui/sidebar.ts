@@ -150,6 +150,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     window.setTimeout(() => render(data), 2000);
   }
 
+  const shortcuts = new AbortController();
   document.addEventListener('keydown', (e) => {
     if (e.altKey && e.shiftKey && e.code === 'KeyI') {
       e.preventDefault();
@@ -157,7 +158,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     } else if (e.key === 'Escape' && open && e.composedPath().includes(host)) {
       setOpen(false);
     }
-  });
+  }, { signal: shortcuts.signal });
 
   function renderTabs() {
     tabs.replaceChildren(
@@ -259,6 +260,15 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     renderList();
   }
 
+  /** The extension was reloaded: this copy of the panel is dead, only a reload of the tab brings the new one. */
+  function retire() {
+    shortcuts.abort();
+    panel.remove();
+    toggle.replaceWith(
+      h('button', { class: 'toggle', title: 'L’extension a été mise à jour', click: () => location.reload() }, 'Inbox · recharger l’onglet'),
+    );
+  }
+
   setOpen(open);
-  return { render };
+  return { render, retire };
 }
