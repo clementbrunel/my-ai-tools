@@ -57,6 +57,15 @@ tier list, records what moved since the previous review (shown in the app) and o
 labelled `wow-companion` — or nothing when nothing moved. wow-companion is the only maintained copy
 of the tier list.
 
+## Main preview routine
+
+A Claude routine fires on every PR merged into `main` labelled `my-money-hub`, `wow-companion` or
+`showcase` (plus a Sunday-night catch-up) and runs `.claude/skills/main-preview/`: for each project listed in
+`.claude/skills/main-preview/projects.json` (my-money-hub, wow-companion, showcase), when `main` moved
+in its watched folder, it rebuilds the static preview bundle and updates the project's « aperçu de
+main » artifact, so progress can be checked visually. A my-money-hub PR that changes an API call also
+updates `my-money-hub/frontend/src/preview/`.
+
 ## Releasing a sub-project
 
 Tag `<tool>-vX.Y.Z` via `.claude/skills/release-tool/` so GitHub's "Source code" archive contains only

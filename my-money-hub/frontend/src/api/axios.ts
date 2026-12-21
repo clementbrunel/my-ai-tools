@@ -7,4 +7,10 @@ const apiClient = axios.create({
   },
 })
 
+// Preview build (claude.ai artifact): no backend, every call is answered by an in-browser mock.
+if (import.meta.env.VITE_PREVIEW) {
+  const { mockAdapter } = await import('@/preview/mockApi')
+  apiClient.defaults.adapter = mockAdapter
+}
+
 export default apiClient
