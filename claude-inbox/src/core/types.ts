@@ -1,0 +1,37 @@
+/** Status of a thread as shown in the inbox. */
+export type ThreadState = 'waiting' | 'working' | 'unseen' | 'done' | 'archived';
+
+export interface Thread {
+  id: string;
+  title?: string;
+  projectId?: string;
+  /** Raw status fields as seen in the web app's JSON (any naming). */
+  status?: string;
+  bucket?: string;
+  needsAction?: string;
+  unread?: boolean;
+  /** Epoch ms of the last activity reported by the web app. */
+  updatedAt?: number;
+  /** Epoch ms of the last time the user opened this thread in a tab. */
+  lastVisitedAt?: number;
+  /** Exact URL the user opened the thread at, preferred over a guessed one. */
+  url?: string;
+  /** Epoch ms when the extension last saw data about this thread. */
+  seenAt: number;
+}
+
+export interface Project {
+  id: string;
+  name?: string;
+  url?: string;
+  seenAt: number;
+}
+
+export interface InboxData {
+  threads: Record<string, Thread>;
+  projects: Record<string, Project>;
+  /** Key names (never values) of recent JSON responses, for the diagnostic export. */
+  shapes: { url: string; keys: string[]; at: number }[];
+}
+
+export const emptyInbox = (): InboxData => ({ threads: {}, projects: {}, shapes: [] });

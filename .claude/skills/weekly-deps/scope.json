@@ -122,6 +122,17 @@
         "cd wow-companion/frontend && npm ci && npm run build",
         "cd wow-companion/backend && mvn -q -B package -DskipTests"
       ]
+    },
+    {
+      "name": "claude-inbox",
+      "status": "wip",
+      "enabled": true,
+      "npm": [
+        "claude-inbox"
+      ],
+      "checks": [
+        "cd claude-inbox && npm ci && npm run typecheck && npm test && npm run build"
+      ]
     }
   ]
 }
