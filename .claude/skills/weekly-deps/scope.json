@@ -61,7 +61,7 @@
         "my-money-hub/backend"
       ],
       "checks": [
-        "cd my-money-hub/frontend && npm install && npm run lint && npm run build",
+        "cd my-money-hub/frontend && npm install && npm run lint && npm test && npm run build",
         "cd my-money-hub/backend && mvn -B -q verify"
       ]
     },
