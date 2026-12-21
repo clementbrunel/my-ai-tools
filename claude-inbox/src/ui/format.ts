@@ -1,5 +1,6 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
 import { classify, compareThreads, isScheduled } from '../core/classify';
+import { EMOJI } from '../core/store';
 import type { InboxData, Project, Thread, ThreadState } from '../core/types';
 
 export type Filter = 'waiting' | 'active' | 'scheduled' | 'archived';
@@ -62,12 +63,13 @@ export function listThreads(data: InboxData, filter: Filter, query = '', project
 /** Number of `.c0`…`.cN` tile colours in styles.ts. */
 export const TILE_COLORS = 8;
 
-/** Icon tile of a project: its initial on a colour that stays the same for a given project. */
-export function projectTile(project: Project): { initial: string; color: number } {
+/** Icon tile of a project: its emoji, else its initial, on a colour that stays the same for a given project. */
+export function projectTile(project: Project): { symbol: string; color: number } {
   let hash = 0;
   for (const c of project.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  if (project.icon && EMOJI.test(project.icon)) return { symbol: project.icon, color: hash % TILE_COLORS };
   const [first = '?'] = project.name?.trim() ?? '';
-  return { initial: first.toUpperCase(), color: hash % TILE_COLORS };
+  return { symbol: first.toUpperCase(), color: hash % TILE_COLORS };
 }
 
 export function waitingCount(data: InboxData): number {

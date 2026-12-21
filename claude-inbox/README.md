@@ -14,7 +14,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
   - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. One that is waiting for you also shows in **En attente**;
   - **Archivés**;
   - every tab is one list across projects, in chronological order (latest activity first outside **En attente**); each thread
-    shows its project as a coloured tile and a tag that links to the project;
+    shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;
   - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
 - A click opens the thread in the current tab (Ctrl/Cmd-click: new tab).
@@ -40,7 +40,8 @@ All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 The web app's internal JSON is undocumented and may change. If threads are missing or have the wrong status:
 
 1. Browse your projects for a minute, then click **Diagnostic** in the panel footer. It copies the endpoints
-   (ids masked) and **field names** the extension saw. It never copies values.
+   (ids masked) and **field names** the extension saw, plus the icons and colours of your projects
+   (without their names). It copies no other value.
 2. Paste that into a Claude Code session on this repo and ask to adjust `src/core/extract.ts` /
    `src/core/classify.ts`.
 

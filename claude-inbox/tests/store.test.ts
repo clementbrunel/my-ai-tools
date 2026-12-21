@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classify } from '../src/core/classify';
-import { markSeen, mergeExtracted, recordShape, recordVisit } from '../src/core/store';
+import { markSeen, mergeExtracted, projectLooks, recordShape, recordVisit } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 import { listThreads, NO_PROJECT, projectOptions, projectTile, relativeTime, TILE_COLORS, type Filter } from '../src/ui/format';
@@ -68,6 +68,19 @@ describe('recordShape', () => {
   });
 });
 
+describe('projectLooks', () => {
+  it('exports icons and colours only, never names or free text', () => {
+    const d = mergeExtracted(emptyInbox(), {
+      threads: [],
+      projects: [
+        { id: 'chan_1', name: 'Private', icon: 'rocket', color: '#aabbcc', seenAt: 0 },
+        { id: 'chan_2', name: 'Other', icon: 'https://example.com/x.png', color: '', seenAt: 0 },
+      ],
+    });
+    expect(projectLooks(d)).toEqual([{ icon: 'rocket', color: '#aabbcc' }, { icon: '<other>' }]);
+  });
+});
+
 describe('url helpers', () => {
   it('ignores other hosts and strips the app suffix from titles', () => {
     expect(parseUrl('https://example.com/code/session_01A')).toEqual({});
@@ -113,10 +126,12 @@ describe('format', () => {
 
   it('gives each project a stable tile', () => {
     const tile = projectTile({ id: 'chan_1', name: 'side project', seenAt: 0 });
-    expect(tile.initial).toBe('S');
+    expect(tile.symbol).toBe('S');
+    expect(projectTile({ id: 'chan_1', name: 'A', icon: '👩‍💻', seenAt: 0 }).symbol).toBe('👩‍💻');
+    expect(projectTile({ id: 'chan_1', name: 'A', icon: 'rocket', seenAt: 0 }).symbol).toBe('A');
     expect(tile.color).toBeLessThan(TILE_COLORS);
     expect(projectTile({ id: 'chan_1', name: 'Renamed', seenAt: 5 }).color).toBe(tile.color);
-    expect(projectTile({ id: 'chan_1', seenAt: 0 }).initial).toBe('?');
+    expect(projectTile({ id: 'chan_1', seenAt: 0 }).symbol).toBe('?');
   });
 
   it('lists scheduled runs in their own tab, and in the waiting tab when blocked', () => {

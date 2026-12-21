@@ -25,6 +25,9 @@ export interface Thread {
 export interface Project {
   id: string;
   name?: string;
+  /** Icon and colour picked in claude.ai, as sent ('' = none). */
+  icon?: string;
+  color?: string;
   url?: string;
   seenAt: number;
 }

@@ -87,7 +87,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       'footer',
       {},
       status,
-      h('button', { class: 'link', click: copyDiagnostic, title: 'Copie les noms de champs vus (jamais les valeurs)' }, 'Diagnostic'),
+      h('button', { class: 'link', click: copyDiagnostic, title: 'Copie les noms de champs vus, plus les icônes et couleurs de projet (aucune autre valeur)' }, 'Diagnostic'),
       h('button', { class: 'link', click: () => confirm('Oublier tous les fils mémorisés ?') && actions.reset() }, 'Réinitialiser'),
     ),
   );
@@ -160,10 +160,13 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     const state = classify(t);
     const project = t.projectId ? (data?.projects[t.projectId] ?? { id: t.projectId, seenAt: 0 }) : undefined;
     const tile = project && projectTile(project);
+    const icon = h('span', { class: tile ? `tile c${tile.color}` : 'tile', 'aria-hidden': 'true' }, tile ? tile.symbol : '–');
+    // The project's own colour wins; the browser ignores a value that is not a colour.
+    if (project?.color) icon.style.backgroundColor = project.color;
     return h(
       'article',
       { class: `thread ${state}` },
-      h('span', { class: tile ? `tile c${tile.color}` : 'tile', 'aria-hidden': 'true' }, tile ? tile.initial : '–'),
+      icon,
       h(
         'div',
         { class: 'body' },

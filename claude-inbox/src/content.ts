@@ -1,6 +1,6 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf } from './core/extract';
-import { markSeen, mergeExtracted, recordShape, recordVisit } from './core/store';
+import { markSeen, mergeExtracted, projectLooks, recordShape, recordVisit } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
@@ -42,7 +42,7 @@ async function flush() {
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.data?.source !== 'claude-inbox') return;
   const { url, payload } = event.data as { url: string; payload: unknown };
-  const found = extract(payload);
+  const found = extract(payload, Date.now(), parseUrl(url).projectId);
   change((d) => {
     const withShape = recordShape(d, url, shapeOf(payload));
     if (!found.threads.length && !found.projects.length) return withShape;
@@ -77,7 +77,7 @@ async function start() {
 
   const ui = mountSidebar({
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
-    diagnostic: () => JSON.stringify({ version: chrome.runtime.getManifest().version, shapes: data.shapes }, null, 2),
+    diagnostic: () => JSON.stringify({ version: chrome.runtime.getManifest().version, projectLooks: projectLooks(data), shapes: data.shapes }, null, 2),
   });
   ui.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {
