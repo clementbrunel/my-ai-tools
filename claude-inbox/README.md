@@ -47,7 +47,7 @@ The extension is not on the Chrome Web Store. You build it from source and load 
 
 ### 1. Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later (`node -v` to check) and npm, which comes with it.
+- [Node.js](https://nodejs.org/) 22.18 or later (`node -v` to check) and npm, which comes with it.
 - [Git](https://git-scm.com/), or download the repository as a ZIP from GitHub (**Code → Download ZIP**).
 
 ### 2. Get the code
@@ -104,6 +104,7 @@ then delete the folder.
 
 | Symptom | Fix |
 |---|---|
+| `npm run build` fails with *Unknown file extension ".ts"* | Your Node.js is older than 22.18, which cannot run `build.ts` directly: update it. |
 | **Load unpacked** says *Manifest file is missing* | You picked `claude-inbox/` instead of `claude-inbox/dist/`, or the build was not run. |
 | No **Inbox** button on claude.ai | Refresh the tab after loading or reloading the extension. Check that the card on `chrome://extensions` is enabled and shows no **Errors** button. |
 | The button shows but the list is empty | The inbox only knows what the web app has loaded: open your project list and your projects. If it stays empty, send the **Diagnostic** export (see above). |
@@ -121,6 +122,7 @@ npm test
 | File | Role |
 |---|---|
 | `public/manifest.json` | MV3 manifest: two content scripts on `https://claude.ai/*`, `storage` permission only |
+| `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
 | `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `url` |

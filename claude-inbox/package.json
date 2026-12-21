@@ -4,14 +4,18 @@
   "version": "0.1.0",
   "description": "Chrome extension adding a cross-project 'waiting for you' inbox to the Claude Code web app",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "build": "node build.mjs",
-    "watch": "node build.mjs --watch",
-    "typecheck": "tsc --noEmit",
+    "build": "node build.ts",
+    "watch": "node build.ts --watch",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
     "test": "vitest run"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.0",
+    "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
