@@ -1,5 +1,5 @@
 // Pure merge rules for what the extension remembers; chrome.storage access lives in content.ts.
-import type { Extracted } from './extract';
+import { maskId, type Extracted } from './extract';
 import type { InboxData, Thread } from './types';
 
 const MAX_SHAPES = 30;
@@ -45,7 +45,7 @@ export function recordVisit(
 }
 
 export function recordShape(data: InboxData, url: string, keys: string[], now = Date.now()): InboxData {
-  const path = url.replace(/[?#].*$/, '').replace(/(session|cse|chan)_[A-Za-z0-9]+/g, '$1_*');
+  const path = url.replace(/[?#].*$/, '').split('/').map((seg, i) => (i < 3 ? seg : maskId(seg))).join('/');
   const shapes = [{ url: path, keys, at: now }, ...data.shapes.filter((s) => s.url !== path)].slice(0, MAX_SHAPES);
   return { ...data, shapes };
 }

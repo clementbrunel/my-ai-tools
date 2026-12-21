@@ -104,6 +104,18 @@ export function extract(json: unknown, now = Date.now()): Extracted {
 }
 
 /** Top-level key names of a JSON payload, for diagnostics. Values are never kept. */
+/**
+ * Replaces anything that looks like an identifier (prefixed ids, UUIDs, emails, long numbers or
+ * opaque tokens) with a placeholder, so the diagnostic export never carries a value.
+ */
+export function maskId(part: string): string {
+  if (/^(session|cse|chan|user|org|cmsg)_/.test(part)) return part.replace(/_.*/, '_*');
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(part)) return '<uuid>';
+  if (part.includes('@')) return '<email>';
+  if (/\d{4,}/.test(part) || part.length > 32) return '<id>';
+  return part;
+}
+
 export function shapeOf(json: unknown): string[] {
   const keys = new Set<string>();
   const visit = (v: unknown, prefix: string, depth: number): void => {
@@ -114,7 +126,9 @@ export function shapeOf(json: unknown): string[] {
     }
     if (!isObj(v)) return;
     for (const [k, child] of Object.entries(v)) {
-      const path = prefix ? `${prefix}.${k}` : k;
+      // Objects keyed by id or email would otherwise leak those values as "key names".
+      const name = maskId(k);
+      const path = prefix ? `${prefix}.${name}` : name;
       keys.add(path);
       visit(child, path, depth + 1);
     }

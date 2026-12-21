@@ -36,6 +36,11 @@ describe('recordShape', () => {
     expect(d.shapes).toHaveLength(1);
     expect(d.shapes[0]).toMatchObject({ url: 'https://claude.ai/api/x/session_*', keys: ['b'] });
   });
+
+  it('masks organization UUIDs and numeric ids in the path', () => {
+    const d = recordShape(emptyInbox(), 'https://claude.ai/api/organizations/3f1c2b7e-1a2b-4c3d-8e9f-0123456789ab/items/123456', []);
+    expect(d.shapes[0].url).toBe('https://claude.ai/api/organizations/<uuid>/items/<id>');
+  });
 });
 
 describe('url helpers', () => {
@@ -54,14 +59,14 @@ describe('format', () => {
         { id: 'session_b', projectId: 'chan_2', bucket: 'BLOCKED', updatedAt: 10, seenAt: 0 },
         { id: 'session_c', projectId: 'chan_2', bucket: 'COMPLETED', updatedAt: 10, seenAt: 0 },
       ],
-      projects: [{ id: 'chan_2', name: 'Perso', seenAt: 0 }],
+      projects: [{ id: 'chan_2', name: 'Side project', seenAt: 0 }],
     });
     const groups = groupThreads(d, 'waiting');
     expect(groups.map((g) => [g.project?.id, g.threads.map((t) => t.id)])).toEqual([
       ['chan_2', ['session_b']],
       ['chan_1', ['session_a']],
     ]);
-    expect(groupThreads(d, 'waiting', 'perso')).toHaveLength(1);
+    expect(groupThreads(d, 'waiting', 'side')).toHaveLength(1);
   });
 
   it('writes relative times in French', () => {
