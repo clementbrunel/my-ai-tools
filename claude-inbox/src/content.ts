@@ -140,6 +140,7 @@ async function start() {
   if (pending.length) await scheduleFlush();
 
   const sidebar = mountSidebar({
+    open: (href) => window.postMessage({ source: 'claude-inbox:open', href }, location.origin),
     refresh: askProjects,
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
     diagnostic: () => {

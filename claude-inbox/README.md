@@ -22,7 +22,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
     shows its project as a tile (its icon and colour, or its initial when the icon is not known) and a tag that links to the project;
   - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
-- A click opens the thread in the current tab (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
+- A click opens the thread in the current tab, without reloading claude.ai (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
   project, else full page. A project's thread also opens full page until the project has been opened once.
 
 ## How it knows (and its limits)
@@ -43,6 +43,9 @@ project once) to populate it.** After that it stays up to date while you browse 
 Threads outside projects update live. claude.ai only loads the project list with the page, so the extension asks for it
 again every minute: the little Claude at the top of the panel empties until the next time, and a click on it
 refreshes at once.
+
+Links go through claude.ai's own router (TanStack Router, `window.__TSR_ROUTER__`), so only the content of the page
+changes. If claude.ai stops exposing it, links still work but load the whole page.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 
@@ -141,8 +144,8 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 |---|---|
 | `public/manifest.json` | MV3 manifest: two content scripts on `https://claude.ai/*`, `storage` permission only |
 | `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
-| `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
+| `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage`, opens the panel's links through claude.ai's router |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `navigate`, `url` |
 | `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |

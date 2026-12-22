@@ -1,5 +1,5 @@
 // What the panel remembers. Its choice open/closed is kept for good; what it shows is kept per tab, so
-// following a link (a full page load) brings the same list back, and a new tab starts fresh.
+// reloading the page brings the same list back, and a new tab starts fresh.
 import { FILTERS, type View } from '../core/list';
 
 const OPEN_KEY = 'claude-inbox:open';

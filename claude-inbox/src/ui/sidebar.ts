@@ -1,6 +1,7 @@
 // Floating button + side panel, inside a shadow root so claude.ai's CSS and ours never mix.
 import { activityAt, classify, isNew } from '../core/classify';
 import { FILTERS, hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
+import { isPlainClick } from '../core/navigate';
 import { isProjectChat, projectName, projectOf } from '../core/project';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
@@ -33,6 +34,8 @@ const TAB_LABEL: Record<Filter, string> = {
 };
 
 export interface SidebarActions {
+  /** Follows a link of the panel in this tab. */
+  open: (href: string) => void;
   reset: () => void;
   /** Asks for the project list now. */
   refresh: () => void;
@@ -154,6 +157,14 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       setOpen(false);
     }
   }, { signal: shortcuts.signal });
+
+  // One listener for every link: the page, and this panel with it, stay loaded.
+  panel.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a');
+    if (!link || !isPlainClick(e)) return;
+    e.preventDefault();
+    actions.open(link.href);
+  });
 
   function renderTabs() {
     tabs.replaceChildren(
