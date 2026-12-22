@@ -43,7 +43,10 @@ function renderTile(project: Project | undefined): HTMLElement {
   if (!project) return h('span', { class: 'tile', 'aria-hidden': 'true' }, '–');
   const { path, initial, background, color } = projectTile(project);
   const tile = h('span', { class: color === undefined ? 'tile' : `tile c${color}`, 'aria-hidden': 'true' }, path ? drawing(path, '0 0 24 24') : initial);
-  if (background) tile.style.backgroundColor = background;
+  if (background) {
+    tile.classList.add('own');
+    tile.style.backgroundColor = background;
+  }
   return tile;
 }
 
