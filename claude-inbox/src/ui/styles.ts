@@ -26,6 +26,10 @@ button { font: inherit; cursor: pointer; }
 }
 .panel.open { display: flex; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-size: 15px; }
+.sandglass { display: grid; margin: 0 auto 0 8px; }
+.sandglass[hidden] { display: none; }
+.sandglass svg { grid-area: 1 / 1; width: 24px; height: 18px; fill: var(--accent); fill-rule: evenodd; }
+.sandglass svg:first-child { opacity: .25; }
 .icon { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--soft); }
 .tabs { display: flex; gap: 4px; padding: 0 14px; }
 .tab { position: relative; flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
