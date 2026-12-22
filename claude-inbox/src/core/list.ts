@@ -4,7 +4,7 @@ import { projectOf } from './project';
 import type { InboxData, Thread } from './types';
 
 /** The tabs, in display order. */
-export const FILTERS = ['waiting', 'active', 'scheduled', 'archived'] as const;
+export const FILTERS = ['waiting', 'active', 'done', 'archived'] as const;
 export type Filter = (typeof FILTERS)[number];
 
 /** Project filter value for threads outside any project. */
@@ -21,15 +21,20 @@ export interface Entry {
   key: string;
   /** Threads behind this entry, latest first: every run of a scheduled task, else a single thread. */
   runs: Thread[];
-  /** Runs of a scheduled task that is switched off. */
+  /** Whether these are runs of a scheduled task, and whether that task is switched off. */
+  scheduled?: boolean;
   disabled?: boolean;
 }
 
-/** Scheduled runs get their own tab instead of « Actifs », but one waiting on the user still shows in « En attente ». */
+/**
+ * A finished thread leaves « Actifs » for « Terminés » once the user has seen it. A scheduled task goes
+ * on after each run, so its runs stay in « Actifs ». « En attente » is a selection of « Actifs ».
+ */
 function inTab(filter: Filter, t: Thread): boolean {
   const state = classify(t);
   if (filter === 'waiting' || filter === 'archived') return state === filter;
-  return state !== 'archived' && isScheduled(t) === (filter === 'scheduled');
+  if (state === 'archived') return false;
+  return (state === 'done' && !isScheduled(t)) === (filter === 'done');
 }
 
 /**
@@ -65,7 +70,7 @@ function groupRuns(data: InboxData, threads: Thread[]): Entry[] {
     const key = task ? `task:${task}` : t.id;
     const entry = entries.get(key);
     if (entry) entry.runs.push(t);
-    else entries.set(key, { key, runs: [t], disabled: task !== undefined && isDisabled(data, task) });
+    else entries.set(key, { key, runs: [t], scheduled: task !== undefined, disabled: task !== undefined && isDisabled(data, task) });
   }
   return [...entries.values()];
 }

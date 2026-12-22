@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activityAt, classify } from '../src/core/classify';
 import { extract } from '../src/core/extract';
-import { markSeen, mergeExtracted, recordMessages, recordShape, recordVisit, upgrade } from '../src/core/store';
+import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { chatOf, cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
@@ -50,7 +50,7 @@ describe('recordVisit', () => {
   it('names a project from its page', () => {
     const href = 'https://claude.ai/code/project/chan_01P';
     const d = recordVisit(emptyInbox(), { href, ...parseUrl(href), title: 'Cbl-log' });
-    expect(d.projects.chan_01P).toMatchObject({ name: 'Cbl-log', url: href });
+    expect(d.projects.chan_01P).toMatchObject({ name: 'Cbl-log' });
   });
 });
 
@@ -73,6 +73,24 @@ describe('one session under two ids', () => {
   });
 });
 
+describe('threads seen without a date', () => {
+  const sighting = (now: number) => extract({ id: 'session_1', title: 'T', unread: true }, now);
+
+  it('stay where they are, without a dot, however often they are seen', () => {
+    const first = mergeExtracted(emptyInbox(), sighting(1_000));
+    const again = mergeExtracted(first, sighting(9_000));
+    for (const d of [first, again]) {
+      expect(activityAt(d.threads.session_1)).toBe(0);
+      expect(classify(d.threads.session_1)).toBe('done');
+    }
+  });
+
+  it('become news once a later activity is known', () => {
+    const d = recordMessages(mergeExtracted(emptyInbox(), sighting(1_000)), 'session_1', 60_000);
+    expect(classify(d.threads.session_1)).toBe('unseen');
+  });
+});
+
 describe('resolved threads of a project', () => {
   const listed = (o: object) => extract({ threads: [{ thread_id: 'cmsg_1', session_id: 'cse_1', title: 'T', last_activity_at: '2026-01-01T10:00:05Z', ...o }] }, 1, 'chan_1');
   const session = { id: 'session_1', title: 'T', status: 'idle', updated_at: '2026-01-01T10:00:05.214Z' };
@@ -87,9 +105,36 @@ describe('resolved threads of a project', () => {
     expect(d.threads.session_1.updatedAt).toBe(Date.parse(session.updated_at));
   });
 
+  it('does not take the same date with its milliseconds for news', () => {
+    const d = mergeExtracted(mergeExtracted(emptyInbox(), listed({})), extract({ data: [session] }, 2));
+    expect(classify(d.threads.session_1)).toBe('done');
+  });
+
   it('brings it back when it is reopened', () => {
     const d = mergeExtracted(before, listed({ resolved: true }));
     expect(classify(mergeExtracted(d, listed({})).threads.session_1)).not.toBe('archived');
+  });
+});
+
+describe('threads beside the chat of their project', () => {
+  const href = 'https://claude.ai/code/project/chan_1?thread=cmsg_1';
+  const d = {
+    ...emptyInbox(),
+    threads: { session_1: { id: 'session_1', projectId: 'chan_1', seenAt: 1 }, session_2: { id: 'session_2', projectId: 'chan_1', seenAt: 1 }, session_9: { id: 'session_9', projectId: 'chan_1', seenAt: 1 } },
+    projects: { chan_1: { id: 'chan_1', sessions: ['session_9'], seenAt: 1 } },
+  };
+
+  it('links to the project once the first message is known', () => {
+    const { threads } = extract({ threads: [{ thread_id: 'cmsg_1', session_id: 'cse_1', title: 'T' }] }, 1, 'chan_1');
+    expect(threadUrl(threads[0])).toBe(href);
+    expect(threadUrl({ id: 'session_1', projectId: 'chan_1' })).toBe('https://claude.ai/code/session_1');
+  });
+
+  it('learns it from the page, only when the thread is certain', () => {
+    expect(recordRoot(d, href, ['session_9', 'session_1']).threads.session_1.rootId).toBe('cmsg_1');
+    expect(recordRoot(d, href, ['session_1', 'session_2'])).toBe(d);
+    expect(recordRoot(d, href, ['session_9'])).toBe(d);
+    expect(recordRoot(d, 'https://claude.ai/code/project/chan_1', ['session_1'])).toBe(d);
   });
 });
 

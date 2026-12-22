@@ -1,7 +1,7 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf, transcriptAt } from './core/extract';
 import { projectLooks } from './core/project';
-import { markSeen, mergeExtracted, recordMessages, recordShape, recordVisit, upgrade } from './core/store';
+import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { chatOf, cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
@@ -60,7 +60,7 @@ async function flush() {
 
 // Inside a project the address names a thread by another kind of id, so a thread also counts as open
 // when the page loads its messages at that address.
-let transcripts = { href: '', ids: new Set<string>() };
+let transcripts = { href: '', ids: new Set<string>(), before: new Set<string>() };
 
 function openThreads(href: string): string[] {
   const inUrl = parseUrl(href).threadId ?? chatOf(href);
@@ -76,7 +76,7 @@ window.addEventListener('message', (event) => {
   const found = extract(payload, Date.now(), projectId);
   const messagesAt = threadId ? transcriptAt(payload) : undefined;
   if (threadId && messagesAt !== undefined) {
-    if (transcripts.href !== location.href) transcripts = { href: location.href, ids: new Set() };
+    if (transcripts.href !== location.href) transcripts = { href: location.href, ids: new Set(), before: transcripts.ids };
     transcripts.ids.add(threadId);
   }
   change((d) => {
@@ -112,7 +112,9 @@ function trackLocation() {
   window.setTimeout(() => {
     if (location.href !== href) return;
     const visit = { href, ...where, title: cleanTitle(document.title) };
-    change((d) => recordVisit(d, visit));
+    // A thread left just before can still be sending its messages: it is not the one open here.
+    const loadedHere = transcripts.href === href ? [...transcripts.ids].filter((id) => !transcripts.before.has(id)) : [];
+    change((d) => recordRoot(recordVisit(d, visit), href, loadedHere));
   }, 1500);
 }
 

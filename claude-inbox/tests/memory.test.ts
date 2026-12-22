@@ -5,7 +5,7 @@ const DEFAULT: PanelState = { view: { filter: 'waiting', query: '', projectId: '
 
 describe('parsePanel', () => {
   it('brings back what was saved', () => {
-    const state: PanelState = { view: { filter: 'scheduled', query: 'index', projectId: 'chan_1' }, expanded: ['trig_1'], showDisabled: true, scroll: 120 };
+    const state: PanelState = { view: { filter: 'done', query: 'index', projectId: 'chan_1' }, expanded: ['trig_1'], showDisabled: true, scroll: 120 };
     expect(parsePanel(JSON.stringify(state))).toEqual(state);
   });
 

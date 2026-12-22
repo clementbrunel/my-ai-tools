@@ -2,7 +2,7 @@
 import { activityAt, compareThreads, hasUnseenActivity } from './classify';
 import { maskId, type Extracted } from './extract';
 import { emptyInbox, type InboxData, type Thread } from './types';
-import { canonicalId, chatOf } from './url';
+import { canonicalId, chatOf, parseUrl, rootOf } from './url';
 
 const MAX_SHAPES = 60;
 const MAX_THREADS = 500;
@@ -39,7 +39,8 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     if (prev?.updatedAt && t.updatedAt) next.updatedAt = Math.max(prev.updatedAt, t.updatedAt);
     for (const k of clear ?? []) delete next[k];
     // First sight of a thread (e.g. right after install): its current activity is the baseline, not news.
-    if (!prev && next.updatedAt && next.lastVisitedAt === undefined) next.lastVisitedAt = next.updatedAt;
+    // A date cut to the second can come back with its milliseconds: cover that whole second.
+    if (!prev) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
     threads[t.id] = next;
   }
   const projects = { ...data.projects };
@@ -67,10 +68,24 @@ export function recordVisit(
   }
   if (visit.projectId) {
     const prev = next.projects[visit.projectId] ?? { id: visit.projectId, seenAt: now };
-    next.projects[visit.projectId] = { ...prev, name: prev.name ?? visit.title, url: visit.href };
+    next.projects[visit.projectId] = { ...prev, name: prev.name ?? visit.title };
     return chatOf(visit.href) ? markSeen(next, visit.projectId, now) : next;
   }
   return next;
+}
+
+/**
+ * The page of a project, with a thread open beside its chat, loaded the messages of these sessions: when
+ * only one of them can be that thread, the thread is known by both names.
+ */
+export function recordRoot(data: InboxData, href: string, loaded: string[]): InboxData {
+  const rootId = rootOf(href);
+  const { projectId } = parseUrl(href);
+  if (!rootId || !projectId) return data;
+  const chat = data.projects[projectId]?.sessions ?? [];
+  const [t, ...others] = loaded.filter((id) => !chat.includes(id)).flatMap((id) => data.threads[id] ?? []);
+  if (!t || others.length || t.projectId !== projectId || t.rootId === rootId) return data;
+  return { ...data, threads: { ...data.threads, [t.id]: { ...t, rootId } } };
 }
 
 /** Messages of a known thread went by: it was active then, whatever its last listing said. */
