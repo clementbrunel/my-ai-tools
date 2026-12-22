@@ -38,7 +38,7 @@ const threads: Thread[] = [
   { id: 'session_Demo05', projectId: 'chan_DemoBlog', title: 'Rédiger la recette du mois', bucket: 'done', updatedAt: ago(30), lastVisitedAt: ago(90), seenAt: now },
   { id: 'session_Demo06', projectId: 'chan_DemoCompta', title: 'Exporter le bilan annuel', bucket: 'done', updatedAt: ago(60 * 26), lastVisitedAt: ago(60 * 20), seenAt: now },
   { id: 'session_Demo07', title: 'Question rapide sur les regex', bucket: 'done', updatedAt: ago(60 * 50), lastVisitedAt: ago(60 * 49), seenAt: now },
-  // Runs of scheduled tasks: grouped per task in « Actifs »; a run waiting on the user also shows in « En attente ».
+  // Runs of scheduled tasks: one entry per task, at the top of its tab; a run waiting on the user also shows in « En attente ».
   ...[1, 2, 3].map((day): Thread => ({
     id: `session_DemoVeille${day}`, projectId: 'chan_DemoBlog', title: '⚡ Veille hebdo des recettes de saison', origin: 'scheduled_trigger',
     triggerId: 'trig_DemoVeille', bucket: 'done', updatedAt: ago(60 * 24 * 7 * day), lastVisitedAt: ago(60 * 24 * 7 * day - 60), seenAt: now,

@@ -1,7 +1,7 @@
 // What each tab of the panel lists: filtering, order, and grouping of scheduled runs.
 import { classify, compareThreads, isNew, isScheduled } from './classify';
 import { projectOf } from './project';
-import type { InboxData, Thread } from './types';
+import type { InboxData, Thread, ThreadState } from './types';
 
 /** The tabs, in display order. */
 export const FILTERS = ['waiting', 'active', 'done', 'archived'] as const;
@@ -26,31 +26,39 @@ export interface Entry {
   disabled?: boolean;
 }
 
-/**
- * A finished thread leaves « Actifs » for « Terminés » once the user has seen it. A scheduled task goes
- * on after each run, so its runs stay in « Actifs ». « En attente » is a selection of « Actifs ».
- */
-function inTab(filter: Filter, t: Thread): boolean {
-  const state = classify(t);
-  if (filter === 'waiting' || filter === 'archived') return state === filter;
-  if (state === 'archived') return false;
-  return (state === 'done' && !isScheduled(t)) === (filter === 'done');
-}
+/** Nothing left to do or to see: no run is running or waiting, and the latest one was opened. */
+const isFinished = (entry: Entry): boolean =>
+  !hasNew(entry) && entry.runs.every((t) => !['waiting', 'working'].includes(classify(t)));
 
 /**
- * Entries to show, across projects, latest activity first. The runs of a scheduled task are merged at
- * the place of the latest one, except in « En attente », where each run asks its own question.
+ * Entries to show, across projects: scheduled tasks first, then the other threads, latest activity first
+ * in both. The runs of a task are merged at the place of the latest one, except in « En attente », where
+ * each run asks its own question. That tab is a selection of « Actifs », which an entry leaves for
+ * « Terminés » once finished.
  */
 export function listEntries(data: InboxData, { filter, query = '', projectId }: View): Entry[] {
   const q = query.trim().toLowerCase();
+  const matches = (t: Thread) =>
+    (!projectId || (t.projectId ?? NO_PROJECT) === projectId) &&
+    [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q);
+  // The search and project filters come last: the runs they hide still decide which tab a task is in.
+  const entries = entriesOf(data, filter)
+    .map((e) => ({ ...e, runs: e.runs.filter(matches) }))
+    .filter((e) => e.runs.length > 0);
+  return [...entries.filter((e) => e.scheduled), ...entries.filter((e) => !e.scheduled)];
+}
+
+/** Every entry of a tab, latest activity first. */
+function entriesOf(data: InboxData, filter: Filter): Entry[] {
   const behindChat = new Set(Object.values(data.projects).flatMap((p) => p.sessions ?? []));
   const threads = Object.values(data.threads)
     .filter((t) => !behindChat.has(t.id))
-    .filter((t) => inTab(filter, t))
-    .filter((t) => !projectId || (t.projectId ?? NO_PROJECT) === projectId)
-    .filter((t) => [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q))
     .sort((a, b) => compareThreads(b, a));
-  return filter === 'waiting' ? threads.map((t) => ({ key: t.id, runs: [t] })) : groupRuns(data, threads);
+  const inState = (state: ThreadState) => threads.filter((t) => classify(t) === state);
+  if (filter === 'waiting') return inState('waiting').map((t) => ({ key: t.id, runs: [t], scheduled: isScheduled(t) }));
+  if (filter === 'archived') return groupRuns(data, inState('archived'));
+  const current = groupRuns(data, threads.filter((t) => classify(t) !== 'archived'));
+  return current.filter((e) => isFinished(e) === (filter === 'done'));
 }
 
 /** Known as switched off. A task the web app has not listed yet counts as active. */
@@ -70,7 +78,7 @@ function groupRuns(data: InboxData, threads: Thread[]): Entry[] {
     const key = task ? `task:${task}` : t.id;
     const entry = entries.get(key);
     if (entry) entry.runs.push(t);
-    else entries.set(key, { key, runs: [t], scheduled: task !== undefined, disabled: task !== undefined && isDisabled(data, task) });
+    else entries.set(key, { key, runs: [t], scheduled: isScheduled(t), disabled: task !== undefined && isDisabled(data, task) });
   }
   return [...entries.values()];
 }
