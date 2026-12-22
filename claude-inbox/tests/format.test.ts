@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { projectLooks } from '../src/core/project';
+import type { Project } from '../src/core/types';
 import { projectOptions, projectTile, relativeTime, TILE_COLORS, threadTitle } from '../src/ui/format';
+import { COLORS, DEFAULT_ICON, ICONS } from '../src/ui/icons';
 import { inbox } from './helpers';
 
 describe('projects', () => {
@@ -21,14 +23,17 @@ describe('projects', () => {
     expect(projectOptions(d).map((o) => o.label)).toEqual(['Tous les projets', 'École', 'Zoo', 'Hors projet']);
   });
 
-  it('gives each project a stable tile', () => {
-    const tile = (over: { name?: string; icon?: string }) => projectTile({ id: 'chan_1', seenAt: 0, ...over });
-    expect(tile({ name: 'side project' }).symbol).toBe('S');
-    expect(tile({ name: 'A', icon: '👩‍💻' }).symbol).toBe('👩‍💻');
-    expect(tile({ name: 'A', icon: 'rocket' }).symbol).toBe('A');
-    expect(tile({}).symbol).toBe('?');
+  it('shows the icon and colour of a project', () => {
+    const tile = (over: Partial<Project>) => projectTile({ id: 'chan_1', name: 'side project', seenAt: 0, ...over });
+    expect(tile({ icon: 'Mailbox', color: 'blue' })).toEqual({ path: ICONS.Mailbox, initial: 'S', background: COLORS.blue });
+    expect(tile({ icon: '', color: '' })).toEqual({ path: DEFAULT_ICON, initial: 'S' });
+  });
+
+  it('falls back on the initial and a stable colour', () => {
+    const tile = (over: Partial<Project>) => projectTile({ id: 'chan_1', seenAt: 0, ...over });
+    expect(tile({}).initial).toBe('?');
+    expect(tile({ name: 'A', icon: 'NewOne', color: 'newone' })).toEqual({ path: undefined, initial: 'A', color: tile({}).color });
     expect(tile({}).color).toBeLessThan(TILE_COLORS);
-    expect(tile({ name: 'Renamed' }).color).toBe(tile({ name: 'A' }).color);
   });
 });
 

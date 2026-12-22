@@ -121,9 +121,9 @@ function toProject(o: Obj, id: string, now: number): Project {
   };
 }
 
-/** The project's own chat as a thread, once it holds a message. */
+/** The project's own chat as a thread, once something happened in the project. It stands for all its threads. */
 function toChat(o: Obj, id: string, now: number): ExtractedThread | undefined {
-  const updatedAt = toTime(o.last_message_at);
+  const updatedAt = latest(o.last_message_at, o.last_activity_at);
   if (!updatedAt) return undefined;
   const archived = str(o.archived_at) !== undefined;
   return {

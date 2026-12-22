@@ -1,6 +1,7 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf, transcriptAt } from './core/extract';
 import { projectLooks } from './core/project';
+import { createRefresh, PROJECT_LIST, REFRESH_MS } from './core/refresh';
 import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { chatOf, cleanTitle, parseUrl } from './core/url';
@@ -18,6 +19,8 @@ let data: InboxData = emptyInbox();
 let loaded = false;
 const pending: ((d: InboxData) => InboxData)[] = [];
 let saveTimer: number | undefined;
+const refresh = createRefresh();
+let ui: ReturnType<typeof mountSidebar> | undefined;
 
 /** Queues a change; changes are applied on top of the freshest stored copy (other tabs write too). */
 function change(fn: (d: InboxData) => InboxData) {
@@ -72,6 +75,10 @@ const markAllSeen = (d: InboxData, ids: string[]): InboxData => ids.reduce((acc,
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.data?.source !== 'claude-inbox') return;
   const { url, payload } = event.data as { url: string; payload: unknown };
+  if (new URL(url, location.href).pathname === PROJECT_LIST) {
+    refresh.received();
+    ui?.countDown(REFRESH_MS);
+  }
   const { projectId, threadId } = parseUrl(url);
   const found = extract(payload, Date.now(), projectId);
   const messagesAt = threadId ? transcriptAt(payload) : undefined;
@@ -118,31 +125,45 @@ function trackLocation() {
   }, 1500);
 }
 
+/** Asks the page for the project list again, once a minute while the user has the panel in front of them. */
+function refreshProjects() {
+  const watching = document.visibilityState === 'visible' && !!ui?.isOpen();
+  if (refresh.isDue(watching)) window.postMessage({ source: 'claude-inbox:refresh' }, location.origin);
+}
+
 async function start() {
   data = await load();
   loaded = true;
   if (pending.length) await scheduleFlush();
 
-  const ui = mountSidebar({
+  const sidebar = mountSidebar({
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
     diagnostic: () => {
       const { version } = chrome.runtime.getManifest();
       return JSON.stringify({ version, projectLooks: projectLooks(data), shapes: data.shapes }, null, 2);
     },
   });
-  ui.render(data);
+  ui = sidebar;
+  // The list can come in before the panel exists.
+  const remaining = refresh.remaining();
+  if (remaining !== undefined) sidebar.countDown(remaining);
+  sidebar.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes[KEY]) return;
     data = upgrade(changes[KEY].newValue as InboxData | undefined);
-    ui.render(data);
+    sidebar.render(data);
   });
   trackLocation();
-  const tick = window.setInterval(() => (isOrphan() ? life.abort() : trackLocation()), 1000);
+  const tick = window.setInterval(() => {
+    if (isOrphan()) return life.abort();
+    trackLocation();
+    refreshProjects();
+  }, 1000);
   // Relative times ("il y a 5 min") drift otherwise.
-  const refresh = window.setInterval(() => ui.render(data), 60_000);
+  const redraw = window.setInterval(() => sidebar.render(data), 60_000);
   signal.addEventListener('abort', () => {
-    for (const timer of [tick, refresh, saveTimer]) window.clearTimeout(timer);
-    ui.retire();
+    for (const timer of [tick, redraw, saveTimer]) window.clearTimeout(timer);
+    sidebar.retire();
   });
 }
 

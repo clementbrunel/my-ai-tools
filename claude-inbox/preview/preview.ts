@@ -2,6 +2,7 @@
 // Mounts the real sidebar (src/ui) without chrome.* APIs: no storage, no page hook, no claude.ai.
 import type { InboxData, Project, Thread } from '../src/core/types';
 import { emptyInbox } from '../src/core/types';
+import { REFRESH_MS } from '../src/core/refresh';
 import { mountSidebar } from '../src/ui/sidebar';
 
 declare const PREVIEW_COMMIT: string;
@@ -12,9 +13,9 @@ const now = Date.now();
 const ago = (minutes: number) => now - minutes * MIN;
 
 const projects: Project[] = [
-  { id: 'chan_DemoJardin', name: 'Potager connecté', icon: '🌱', seenAt: now },
-  { id: 'chan_DemoBlog', name: 'Blog de recettes', color: '#c96442', seenAt: now },
-  { id: 'chan_DemoCompta', name: 'Compta associative', seenAt: now },
+  { id: 'chan_DemoJardin', name: 'Potager connecté', icon: 'Atom', color: 'green', seenAt: now },
+  { id: 'chan_DemoBlog', name: 'Blog de recettes', icon: 'CoffeeCup', color: 'red', seenAt: now },
+  { id: 'chan_DemoCompta', name: 'Compta associative', icon: 'Chart', color: 'blue', seenAt: now },
 ];
 
 const threads: Thread[] = [
@@ -68,6 +69,10 @@ const ui = mountSidebar(
   { defaultOpen: true },
 );
 ui.render(demoData());
+
+// The extension refills it at each refresh of the projects.
+ui.countDown(REFRESH_MS);
+setInterval(() => ui.countDown(REFRESH_MS), REFRESH_MS);
 
 // Links point at fictitious claude.ai threads: keep the visitor on the preview.
 const notice = document.getElementById('notice')!;

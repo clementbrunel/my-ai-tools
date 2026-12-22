@@ -4,8 +4,10 @@ import { FILTERS, hasNew, listEntries, newCount, waitingCount, type Entry, type 
 import { isProjectChat, projectName, projectOf } from '../core/project';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
+import { drawing } from './drawing';
 import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL, threadTitle } from './format';
 import { readOpen, readPanel, saveOpen, savePanel } from './memory';
+import { createSandglass } from './sandglass';
 import { CSS } from './styles';
 
 type Child = Node | string | false | undefined;
@@ -37,10 +39,9 @@ export interface SidebarActions {
 
 function renderTile(project: Project | undefined): HTMLElement {
   if (!project) return h('span', { class: 'tile', 'aria-hidden': 'true' }, '–');
-  const { symbol, color } = projectTile(project);
-  const tile = h('span', { class: `tile c${color}`, 'aria-hidden': 'true' }, symbol);
-  // The project's own colour wins; the browser ignores a value that is not a colour.
-  if (project.color) tile.style.backgroundColor = project.color;
+  const { path, initial, background, color } = projectTile(project);
+  const tile = h('span', { class: color === undefined ? 'tile' : `tile c${color}`, 'aria-hidden': 'true' }, path ? drawing(path, '0 0 24 24') : initial);
+  if (background) tile.style.backgroundColor = background;
   return tile;
 }
 
@@ -103,12 +104,13 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       renderList();
     },
   });
+  const sandglass = createSandglass();
   const tabs = h('nav', { class: 'tabs' });
   let scroll = saved.scroll;
   const list = h('div', { class: 'list', scroll: () => (scroll = list.scrollTop) });
   const status = h('span', { class: 'status' });
   panel.append(
-    h('header', {}, h('strong', {}, 'Claude Inbox'), h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
+    h('header', {}, h('strong', {}, 'Claude Inbox'), sandglass.element, h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
     tabs,
     h('div', { class: 'filters' }, search, projectSelect),
     list,
@@ -267,5 +269,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       restored = true;
     },
     retire,
+    isOpen: () => open,
+    countDown: sandglass.start,
   };
 }

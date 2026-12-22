@@ -1,5 +1,7 @@
 // Runs in the page's own JS world: copies the JSON responses the web app already receives
-// to the extension. It sends no request of its own and never alters a response.
+// to the extension. It never alters a response, and sends one request of its own (see the end).
+import { PROJECT_LIST } from './core/refresh';
+
 const SOURCE = 'claude-inbox';
 const MAX_BYTES = 5_000_000;
 
@@ -49,9 +51,23 @@ async function forwardStream(response: Response) {
   }
 }
 
+/** The web app's last request for its project list, kept in memory only, to send the same one again. */
+let projectList: { url: string; headers: Headers } | undefined;
+
+function rememberProjectList(...args: Parameters<typeof fetch>) {
+  const { method, url, headers } = new Request(...args);
+  if (method === 'GET' && isSameOrigin(url) && new URL(url).pathname === PROJECT_LIST) projectList = { url, headers };
+}
+
 const originalFetch = window.fetch;
 window.fetch = async function (...args: Parameters<typeof fetch>) {
   const response = await originalFetch.apply(this, args);
+  try {
+    // An address or a request without a body: reading it again consumes nothing.
+    if (response.url.includes(PROJECT_LIST)) rememberProjectList(...args);
+  } catch {
+    // Not refreshed, then.
+  }
   try {
     if (isSameOriginJson(response.url, response.headers.get('content-type'), response.headers.get('content-length'))) {
       response
@@ -114,3 +130,14 @@ function listening<T extends typeof WebSocket | typeof EventSource>(Original: T)
 }
 window.WebSocket = listening(window.WebSocket);
 window.EventSource = listening(window.EventSource);
+
+// The only request the extension ever makes, at the content script's demand.
+window.addEventListener('message', (event) => {
+  if (event.source !== window || event.data?.source !== `${SOURCE}:refresh` || !projectList) return;
+  const { url, headers } = projectList;
+  originalFetch(url, { headers })
+    .then(async (response) => {
+      if (response.ok) forward(response.url, await response.json());
+    })
+    .catch(() => {});
+});

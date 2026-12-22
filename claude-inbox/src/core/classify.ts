@@ -1,3 +1,4 @@
+import { isProjectChat } from './project';
 import type { Thread, ThreadState } from './types';
 
 const WAITING = /blocked|requires?_?action|waiting|needs?_?input|awaiting/i;
@@ -14,7 +15,9 @@ export function classify(t: Thread): ThreadState {
 }
 
 export function hasUnseenActivity(t: Thread): boolean {
-  // claude.ai can keep `unread` set after a visit here, so the dates decide.
+  // A project is unread as long as claude.ai says so in its own list, even for a message in one of its threads.
+  if (isProjectChat(t) && t.unread !== undefined) return t.unread;
+  // On a session, claude.ai can keep `unread` set after a visit here, so the dates decide.
   // Without a date, `unread` alone cannot tell old from new.
   if (t.lastVisitedAt) return activityAt(t) > t.lastVisitedAt;
   return t.unread === true || activityAt(t) > 0;

@@ -26,6 +26,10 @@ button { font: inherit; cursor: pointer; }
 }
 .panel.open { display: flex; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-size: 15px; }
+.sandglass { display: grid; margin: 0 auto 0 8px; }
+.sandglass[hidden] { display: none; }
+.sandglass svg { grid-area: 1 / 1; width: 24px; height: 18px; fill: var(--accent); fill-rule: evenodd; }
+.sandglass svg:first-child { opacity: .25; }
 .icon { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--soft); }
 .tabs { display: flex; gap: 4px; padding: 0 14px; }
 .tab { position: relative; flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
@@ -42,6 +46,7 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .thread.waiting { border-left-color: var(--accent); }
 .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .tile { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: #8a8270; color: #fff; }
+.tile svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .c0 { background: #2f6fb0; } .c1 { background: #3f7a3a; } .c2 { background: #7a4fb0; } .c3 { background: #a3521f; }
 .c4 { background: #1f7a78; } .c5 { background: #b03a6b; } .c6 { background: #7a6a14; } .c7 { background: #4a5568; }
 .title { color: inherit; text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

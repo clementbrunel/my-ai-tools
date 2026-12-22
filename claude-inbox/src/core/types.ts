@@ -33,7 +33,7 @@ export interface Thread {
 export interface Project {
   id: string;
   name?: string;
-  /** Icon and colour picked in claude.ai, as sent ('' = none). */
+  /** Icon and colour picked in claude.ai, by name, as sent ('' = none). */
   icon?: string;
   color?: string;
   /** Sessions behind the project's own chat, which is listed as one thread under the project's id. */

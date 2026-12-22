@@ -1,7 +1,8 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
 import { NO_PROJECT } from '../core/list';
-import { isEmoji, isProjectChat, projectName, projectOf } from '../core/project';
+import { isProjectChat, projectName, projectOf } from '../core/project';
 import type { InboxData, Project, Thread, ThreadState } from '../core/types';
+import { COLORS, DEFAULT_ICON, ICONS } from './icons';
 
 export function relativeTime(at: number | undefined, now = Date.now()): string {
   if (!at) return '';
@@ -45,10 +46,22 @@ export function projectOptions(data: InboxData): { value: string; label: string 
 /** Number of `.c0`…`.cN` tile colours in styles.ts. */
 export const TILE_COLORS = 8;
 
-/** Icon tile of a project: its emoji, else its initial, on a colour that stays the same for a given project. */
-export function projectTile({ id, name, icon }: Project): { symbol: string; color: number } {
+export interface Tile {
+  /** Outline of the project's icon, or its initial when the icon is not known. */
+  path?: string;
+  initial: string;
+  /** The project's colour. */
+  background?: string;
+  /** Stand-in colour while the project's own is unknown: always the same for a given project. */
+  color?: number;
+}
+
+export function projectTile({ id, name, icon, color }: Project): Tile {
+  const [initial = '?'] = name?.trim() ?? '';
+  const tile: Tile = { path: icon === '' ? DEFAULT_ICON : ICONS[icon ?? ''], initial: initial.toUpperCase() };
+  if (color === '') return tile;
+  if (color && COLORS[color]) return { ...tile, background: COLORS[color] };
   let hash = 0;
   for (const c of id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
-  const [initial = '?'] = name?.trim() ?? '';
-  return { symbol: isEmoji(icon) ? icon : initial.toUpperCase(), color: hash % TILE_COLORS };
+  return { ...tile, color: hash % TILE_COLORS };
 }
