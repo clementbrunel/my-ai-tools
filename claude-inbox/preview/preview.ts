@@ -1,6 +1,6 @@
 // Static preview of the sidebar with fictitious data, for the "aperçu de main" artifact.
 // Mounts the real sidebar (src/ui) without chrome.* APIs: no storage, no page hook, no claude.ai.
-import type { InboxData, Project, Thread } from '../src/core/types';
+import type { InboxData, Project, Task, Thread } from '../src/core/types';
 import { emptyInbox } from '../src/core/types';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings';
 import { mountSidebar } from '../src/ui/sidebar';
@@ -49,7 +49,18 @@ const threads: Thread[] = [
     id: 'session_DemoReleveHier', projectId: 'chan_DemoJardin', title: '⚡ Relevé quotidien des capteurs', origin: 'scheduled_trigger',
     triggerId: 'trig_DemoReleve', bucket: 'done', updatedAt: ago(60 * 24), seenAt: now,
   },
+  // Its task is switched off below: folded under « Tâches désactivées ».
+  {
+    id: 'session_DemoRappel', projectId: 'chan_DemoCompta', title: '⚡ Rappel mensuel des cotisations', origin: 'scheduled_trigger',
+    triggerId: 'trig_DemoRappel', bucket: 'done', updatedAt: ago(60 * 24 * 20), lastVisitedAt: ago(60 * 24 * 19), seenAt: now,
+  },
   { id: 'session_Demo08', projectId: 'chan_DemoBlog', title: 'Ancienne refonte du thème', status: 'archived', updatedAt: ago(60 * 24 * 12), seenAt: now },
+];
+
+const tasks: Task[] = [
+  { id: 'trig_DemoVeille', name: 'Veille hebdo des recettes de saison', enabled: true, seenAt: now },
+  { id: 'trig_DemoReleve', name: 'Relevé quotidien des capteurs', enabled: true, seenAt: now },
+  { id: 'trig_DemoRappel', name: 'Rappel mensuel des cotisations', enabled: false, seenAt: now },
 ];
 
 function demoData(): InboxData {
@@ -57,6 +68,7 @@ function demoData(): InboxData {
     ...emptyInbox(),
     threads: Object.fromEntries(threads.map((t) => [t.id, t])),
     projects: Object.fromEntries(projects.map((p) => [p.id, p])),
+    tasks: Object.fromEntries(tasks.map((t) => [t.id, t])),
   };
 }
 
