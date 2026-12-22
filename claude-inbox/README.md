@@ -14,9 +14,8 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
     runs of a task are one entry with their number (**×12**): it opens the latest run, and the number lists them all.
     Switched-off tasks are folded under **Tâches désactivées** and never count as new; open claude.ai's scheduled tasks
     page once so the extension knows which ones they are;
-  - **Terminés**: finished threads you have seen, and those marked as resolved in their project. New activity brings them back to **Actifs**;
-  - **Archivés**: archived threads. claude.ai also archives a thread when you resolve it, so a resolved thread can show
-    here until its project has been opened;
+  - **Terminés**: finished threads you have seen. New activity brings them back to **Actifs**;
+  - **Archivés**: archived threads, and those marked as resolved in their project;
   - a blue number on **En attente** and **Actifs** counts what is new in it: threads that finished or asked you something
     since you last opened them, each marked with a blue dot;
   - every tab is one list across projects, latest activity first; each thread

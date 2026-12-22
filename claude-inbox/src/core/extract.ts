@@ -61,14 +61,13 @@ function findProjectId(o: Obj): string | undefined {
 }
 
 /** Fields a fresh payload is authoritative for: present but empty in the source means "no longer set". */
-export type ClearableField = 'needsAction' | 'status' | 'bucket' | 'resolved' | 'archived';
+export type ClearableField = 'needsAction' | 'status' | 'bucket' | 'resolved';
 
 const STATUS_KEYS = ['session_status', 'status', 'state'];
 const BUCKET_KEYS = ['status_bucket', 'statusBucket'];
 // A project lists its threads with a `thread_id`, and leaves `resolved` out of the open ones.
-const RESOLVED_KEYS = ['resolved', 'resolved_at'];
+const RESOLVED_KEYS = ['resolved', 'resolved_at', 'is_archived', 'archived_at'];
 const RESOLVABLE_KEYS = [...RESOLVED_KEYS, 'thread_id'];
-const ARCHIVED_KEYS = ['is_archived', 'archived_at'];
 
 export type ExtractedThread = Omit<Thread, 'lastVisitedAt' | 'url'> & { clear?: ClearableField[] };
 
@@ -83,7 +82,6 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     bucket: firstStr(o, BUCKET_KEYS),
     needsAction: summary ? str(summary.needs_action) : str(o.needs_action),
     resolved: RESOLVED_KEYS.some((k) => o[k]) || undefined,
-    archived: ARCHIVED_KEYS.some((k) => o[k]) || undefined,
     origin: str(o.origin) ?? (isObj(o.config) ? str(o.config.origin) : undefined),
     triggerId: str(o.trigger_id),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
@@ -95,7 +93,6 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
   if (!t.status && STATUS_KEYS.some((k) => k in o)) clear.push('status');
   if (!t.bucket && BUCKET_KEYS.some((k) => k in o)) clear.push('bucket');
   if (!t.resolved && RESOLVABLE_KEYS.some((k) => k in o)) clear.push('resolved');
-  if (!t.archived && ARCHIVED_KEYS.some((k) => k in o)) clear.push('archived');
   if (clear.length) t.clear = clear;
   return t;
 }

@@ -11,10 +11,8 @@ export interface Thread {
   status?: string;
   bucket?: string;
   needsAction?: string;
-  /** Marked as resolved in its project. */
+  /** Marked as resolved in its project, or archived, by a field of its own rather than by its status. */
   resolved?: boolean;
-  /** Archived, as told by a field of its own rather than by its status. */
-  archived?: boolean;
   /** What started the thread, as reported by the web app (e.g. `web_claude_ai`, `scheduled_trigger`). */
   origin?: string;
   /** Scheduled task this thread is a run of. */
