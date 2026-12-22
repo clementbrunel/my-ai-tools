@@ -10,13 +10,13 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
 - **Alt+Shift+I** (or the button) opens the panel:
   - **En attente**: threads blocked on you, with the question they asked;
-  - **Actifs**: every non-archived thread you started, and the main chat of each project (waiting, new activity since your last visit, running, done);
-  - **Tâches planifiées**: threads started by a scheduled task, kept out of **Actifs**. The runs of a task are one entry with
-    their number (**×12**): it opens the latest run, and the number lists them all.
-    Switched-off tasks are folded under **Désactivées** and never count as new; open claude.ai's scheduled tasks page once so
-    the extension knows which ones they are. A run that is waiting for you also shows in **En attente**;
+  - **Actifs**: threads waiting for you, running, or with new activity since your last visit, and your scheduled tasks. The
+    runs of a task are one entry with their number (**×12**): it opens the latest run, and the number lists them all.
+    Switched-off tasks are folded under **Tâches désactivées** and never count as new; open claude.ai's scheduled tasks
+    page once so the extension knows which ones they are;
+  - **Terminés**: finished threads you have seen. New activity brings them back to **Actifs**;
   - **Archivés**: archived threads, and those marked as resolved in their project;
-  - a blue number on each tab but **Archivés** counts what is new in it: threads that finished or asked you something
+  - a blue number on **En attente** and **Actifs** counts what is new in it: threads that finished or asked you something
     since you last opened them, each marked with a blue dot;
   - every tab is one list across projects, latest activity first; each thread
     shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;

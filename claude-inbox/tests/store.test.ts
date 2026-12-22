@@ -105,6 +105,11 @@ describe('resolved threads of a project', () => {
     expect(d.threads.session_1.updatedAt).toBe(Date.parse(session.updated_at));
   });
 
+  it('does not take the same date with its milliseconds for news', () => {
+    const d = mergeExtracted(mergeExtracted(emptyInbox(), listed({})), extract({ data: [session] }, 2));
+    expect(classify(d.threads.session_1)).toBe('done');
+  });
+
   it('brings it back when it is reopened', () => {
     const d = mergeExtracted(before, listed({ resolved: true }));
     expect(classify(mergeExtracted(d, listed({})).threads.session_1)).not.toBe('archived');
