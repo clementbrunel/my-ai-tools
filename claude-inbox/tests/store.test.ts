@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { activityAt, classify } from '../src/core/classify';
 import { extract } from '../src/core/extract';
 import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from '../src/core/store';
+import { newCount } from '../src/core/list';
 import { emptyInbox } from '../src/core/types';
 import { chatOf, cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
@@ -29,6 +30,15 @@ describe('mergeExtracted, freshness', () => {
     expect(classify(d.threads.session_1)).toBe('done');
     const later = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 30, seenAt: 2 }], projects: [] });
     expect(classify(later.threads.session_1)).toBe('unseen');
+  });
+
+  it('counts running and waiting threads it discovers, until they are opened', () => {
+    const found = ['WORKING', 'BLOCKED'].map((bucket, i) => ({ id: `session_${i}`, bucket, updatedAt: 10, seenAt: 1 }));
+    let d = mergeExtracted(emptyInbox(), { threads: found, projects: [] });
+    expect([newCount(d, 'active'), newCount(d, 'waiting')]).toEqual([2, 1]);
+    d = markSeen(markSeen(d, 'session_0', 20), 'session_1', 20);
+    d = mergeExtracted(d, { threads: [{ ...found[0], updatedAt: 60_000 }], projects: [] });
+    expect([newCount(d, 'active'), newCount(d, 'waiting')]).toEqual([0, 0]);
   });
 
   it('treats activity on the open thread as seen, even with a server clock ahead', () => {

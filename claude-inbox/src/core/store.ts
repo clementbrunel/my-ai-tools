@@ -1,5 +1,5 @@
 // Pure merge rules for what the extension remembers; chrome.storage access lives in content.ts.
-import { activityAt, compareThreads, hasUnseenActivity } from './classify';
+import { activityAt, classify, compareThreads, hasUnseenActivity } from './classify';
 import { maskId, type Extracted } from './extract';
 import { emptyInbox, type InboxData, type Thread } from './types';
 import { canonicalId, chatOf, parseUrl, rootOf } from './url';
@@ -38,9 +38,11 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     const next = { ...prev, ...defined(fields), seenAt: t.seenAt } as Thread;
     if (prev?.updatedAt && t.updatedAt) next.updatedAt = Math.max(prev.updatedAt, t.updatedAt);
     for (const k of clear ?? []) delete next[k];
-    // First sight of a thread (e.g. right after install): its current activity is the baseline, not news.
+    // First sight of a thread (e.g. right after install): its current activity is the baseline, not news,
+    // unless it is running or waiting for the user, who then has yet to open it.
     // A date cut to the second can come back with its milliseconds: cover that whole second.
-    if (!prev) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
+    const ongoing = next.updatedAt !== undefined && ['working', 'waiting'].includes(classify(next));
+    if (!prev && !ongoing) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
     threads[t.id] = next;
   }
   const projects = { ...data.projects };

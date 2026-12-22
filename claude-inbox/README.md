@@ -17,7 +17,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
   - **Terminés**: finished threads you have seen. New activity brings them back to **Actifs**;
   - **Archivés**: archived threads, and those marked as resolved in their project;
   - a blue number on **En attente** and **Actifs** counts what is new in it: threads that finished or asked you something
-    since you last opened them, each marked with a blue dot;
+    since you last opened them, and running threads you have not opened yet, each marked with a blue dot;
   - every tab is one list across projects, latest activity first; each thread
     shows its project as a tile (its icon and colour, or its initial when the icon is not known) and a tag that links to the project;
   - a drop-down that filters every tab by project;
