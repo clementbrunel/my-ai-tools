@@ -106,9 +106,16 @@ ui.render(demoData());
 
 refill();
 
+const root = document.getElementById('claude-inbox-root')!.shadowRoot!;
+
+// On claude.ai the installed extension draws its own button over this page, at the bottom right: keep the demo's clear of it.
+const style = document.createElement('style');
+style.textContent = '.toggle { right: auto; left: 16px; }';
+root.append(style);
+
 // Links point at fictitious claude.ai threads: keep the visitor on the preview.
 const notice = document.getElementById('notice')!;
-document.getElementById('claude-inbox-root')!.shadowRoot!.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const link = (e.target as Element).closest('a');
   if (!link) return;
   e.preventDefault();
