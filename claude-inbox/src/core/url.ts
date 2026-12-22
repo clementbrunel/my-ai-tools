@@ -28,10 +28,10 @@ export function projectUrl(projectId: string): string {
   return `https://claude.ai/code/project/${projectId}`;
 }
 
-/** The project whose own chat a page shows: a project address that names no thread. */
+/** The project whose own chat a page shows, alone or with a thread open beside it. */
 export function chatOf(href: string): string | undefined {
   const { projectId, threadId } = parseUrl(href);
-  return projectId && !threadId && !new URL(href).searchParams.has('thread') ? projectId : undefined;
+  return threadId ? undefined : projectId;
 }
 
 /** The thread open beside its project's chat, as the project's address names it. */

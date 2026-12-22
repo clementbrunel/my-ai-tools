@@ -12,9 +12,9 @@ const now = Date.now();
 const ago = (minutes: number) => now - minutes * MIN;
 
 const projects: Project[] = [
-  { id: 'chan_DemoJardin', name: 'Potager connecté', icon: '🌱', seenAt: now },
-  { id: 'chan_DemoBlog', name: 'Blog de recettes', color: '#c96442', seenAt: now },
-  { id: 'chan_DemoCompta', name: 'Compta associative', seenAt: now },
+  { id: 'chan_DemoJardin', name: 'Potager connecté', icon: 'Atom', color: 'green', seenAt: now },
+  { id: 'chan_DemoBlog', name: 'Blog de recettes', icon: 'CoffeeCup', color: 'red', seenAt: now },
+  { id: 'chan_DemoCompta', name: 'Compta associative', icon: 'Chart', color: 'blue', seenAt: now },
 ];
 
 const threads: Thread[] = [

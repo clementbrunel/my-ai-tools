@@ -19,7 +19,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
   - a blue number on **En attente** and **Actifs** counts what is new in it: threads that finished or asked you something
     since you last opened them, each marked with a blue dot;
   - every tab is one list across projects, latest activity first; each thread
-    shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;
+    shows its project as a tile (its icon and colour, or its initial when the icon is not known) and a tag that links to the project;
   - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
 - A click opens the thread in the current tab (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
@@ -38,6 +38,7 @@ claude.ai has no public API for this, so the extension is **passive**:
 
 So the inbox only knows threads the web app has loaded in your browser. **Open your project list (and each
 project once) to populate it.** After that it stays up to date while you browse claude.ai.
+Threads outside projects update live; projects only when claude.ai reloads its project list, which it does with the page.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 
@@ -139,5 +140,5 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
 | `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
-| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`), what it remembers (`memory.ts`) and styles |
+| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |

@@ -73,6 +73,19 @@ describe('one session under two ids', () => {
   });
 });
 
+describe('a project with something unread', () => {
+  const listed = (over: object) => extract({ data: [{ id: 'chan_1', name: 'P', last_message_at: '2026-01-01T10:00:00Z', ...over }] }, 1);
+  const visited = markSeen(mergeExtracted(emptyInbox(), listed({ has_unread: false })), 'chan_1', Date.parse('2026-01-01T12:00:00Z'));
+
+  it('comes back when claude.ai flags it, and leaves when visited', () => {
+    expect(classify(visited.threads.chan_1)).toBe('done');
+    const d = mergeExtracted(visited, listed({ has_unread: true, last_activity_at: '2026-01-01T11:00:00Z' }));
+    expect(classify(d.threads.chan_1)).toBe('unseen');
+    expect(activityAt(d.threads.chan_1)).toBe(Date.parse('2026-01-01T11:00:00Z'));
+    expect(classify(markSeen(d, 'chan_1', Date.parse('2026-01-01T12:00:01Z')).threads.chan_1)).toBe('done');
+  });
+});
+
 describe('threads seen without a date', () => {
   const sighting = (now: number) => extract({ id: 'session_1', title: 'T', unread: true }, now);
 
@@ -171,7 +184,7 @@ describe('recordShape', () => {
 describe('url helpers', () => {
   it('tells the chat of a project from its threads', () => {
     expect(chatOf('https://claude.ai/code/project/chan_1')).toBe('chan_1');
-    expect(chatOf('https://claude.ai/code/project/chan_1?thread=cmsg_1')).toBeUndefined();
+    expect(chatOf('https://claude.ai/code/project/chan_1?thread=cmsg_1')).toBe('chan_1');
     expect(chatOf('https://claude.ai/code/session_1')).toBeUndefined();
     expect(threadUrl({ id: 'chan_1', projectId: 'chan_1' })).toBe('https://claude.ai/code/project/chan_1');
   });
