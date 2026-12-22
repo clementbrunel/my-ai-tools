@@ -1,0 +1,36 @@
+name: claude-inbox – CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "claude-inbox/**"
+      - ".github/workflows/claude-inbox.yml"
+  pull_request:
+    paths:
+      - "claude-inbox/**"
+      - ".github/workflows/claude-inbox.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: claude-inbox
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Latest 22.x: build.ts is run directly by Node, which needs >= 22.18.
+          node-version: 22
+          cache: npm
+          cache-dependency-path: claude-inbox/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
