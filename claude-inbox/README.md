@@ -8,7 +8,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 ## What it does
 
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
-- **Alt+Shift+I** (or the button) opens the panel:
+- **Alt+Shift+I** (or the button; you can change the shortcut in the settings) opens the panel:
   - **En attente**: threads blocked on you, with the question they asked;
   - **Actifs**: threads waiting for you, running, or with new activity since your last visit, and your scheduled tasks. The
     runs of a task are one entry with their number (**×12**): it opens the latest run, and the number lists them all.
@@ -22,6 +22,9 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
     shows its project as a tile (its icon and colour, or its initial when the icon is not known) and a tag that links to the project;
   - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
+- The sliders button in the panel's header opens the settings, which apply at once in every claude.ai tab:
+  - how often projects are refreshed: every 30 seconds, 1 (default), 2, 5 or 10 minutes, or only when you click the little Claude;
+  - the shortcut that opens and closes the panel: click it, then type the new one (Alt + a key, or Ctrl/Cmd + Shift + a key).
 - A click opens the thread in the current tab (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
   project, else full page. A project's thread also opens full page until the project has been opened once.
 
@@ -31,7 +34,7 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 
 1. `page-hook.js` runs in the page and copies the JSON responses **the web app already receives**
    (same origin, JSON, live streams included). It never changes a response. It sends a single
-   request of its own: the web app's request for your project list, again, once a minute while the panel is open in a
+   request of its own: the web app's request for your project list, again, once a minute (see the settings) while the panel is open in a
    visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again.
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
@@ -41,7 +44,7 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 So the inbox only knows threads the web app has loaded in your browser. **Open your project list (and each
 project once) to populate it.** After that it stays up to date while you browse claude.ai.
 Threads outside projects update live. claude.ai only loads the project list with the page, so the extension asks for it
-again every minute: the little Claude at the top of the panel empties until the next time, and a click on it
+again every minute, or as often as you set it: the little Claude at the top of the panel empties until the next time, and a click on it
 refreshes at once.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
@@ -125,7 +128,7 @@ then delete the folder.
 | No **Inbox** button on claude.ai | Refresh the tab after loading or reloading the extension. Check that the card on `chrome://extensions` is enabled and shows no **Errors** button. |
 | The button says **Inbox · recharger l'onglet** | The extension was reloaded or updated while the tab was open: click it to reload the tab. |
 | The button shows but the list is empty | The inbox only knows what the web app has loaded: open your project list and your projects. If it stays empty, send the **Diagnostic** export (see above). |
-| Alt+Shift+I does nothing | Another extension or the OS uses the shortcut: click the button instead. |
+| Alt+Shift+I does nothing | Another extension or the OS uses the shortcut: click the button instead, and choose another shortcut in the settings. |
 | Chrome warns about developer-mode extensions at startup | This is expected for unpacked extensions. Dismiss it; the extension stays installed. |
 
 ## Development
@@ -143,6 +146,6 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 | `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `project`, `url` |
-| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `refresh`, `settings`, `project`, `url` |
+| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its settings (`settings.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |

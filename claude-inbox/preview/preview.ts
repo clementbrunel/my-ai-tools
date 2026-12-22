@@ -2,7 +2,7 @@
 // Mounts the real sidebar (src/ui) without chrome.* APIs: no storage, no page hook, no claude.ai.
 import type { InboxData, Project, Thread } from '../src/core/types';
 import { emptyInbox } from '../src/core/types';
-import { REFRESH_MS } from '../src/core/refresh';
+import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings';
 import { mountSidebar } from '../src/ui/sidebar';
 
 declare const PREVIEW_COMMIT: string;
@@ -60,20 +60,35 @@ function demoData(): InboxData {
   };
 }
 
+// The extension refills the little Claude at each refresh of the projects.
+let { refreshMs } = DEFAULT_SETTINGS;
+let timer: number | undefined;
+function refill() {
+  window.clearTimeout(timer);
+  ui.countDown(refreshMs || Infinity);
+  if (refreshMs) timer = window.setTimeout(refill, refreshMs);
+}
+
+// Forgotten with the page: there is no storage here.
+function configure(settings: Settings) {
+  ({ refreshMs } = settings);
+  ui.configure(settings);
+  refill();
+}
+
 // Open on first load; afterwards the sidebar remembers the visitor's choice (when storage works).
 const ui = mountSidebar(
   {
     reset: () => ui.render(demoData()),
-    refresh: () => ui.countDown(REFRESH_MS),
+    refresh: refill,
+    saveSettings: configure,
     diagnostic: () => JSON.stringify({ version: 'preview', shapes: [] }, null, 2),
   },
   { defaultOpen: true },
 );
 ui.render(demoData());
 
-// The extension refills it at each refresh of the projects.
-ui.countDown(REFRESH_MS);
-setInterval(() => ui.countDown(REFRESH_MS), REFRESH_MS);
+refill();
 
 // Links point at fictitious claude.ai threads: keep the visitor on the preview.
 const notice = document.getElementById('notice')!;
