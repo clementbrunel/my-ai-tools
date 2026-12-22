@@ -22,7 +22,8 @@ export interface Thread {
   updatedAt?: number;
   /** Epoch ms of the last message seen in the thread itself, which can be ahead of `updatedAt`. */
   messageAt?: number;
-  /** Epoch ms of the last time the user opened this thread in a tab, or of what it had done when first seen. */
+  /** Epoch ms of the last time the user opened this thread in a tab. Also set when a thread is
+   *  discovered with nothing new to show; undefined until opened otherwise. */
   lastVisitedAt?: number;
   /** Exact URL the user opened the thread at, preferred over a guessed one. */
   url?: string;

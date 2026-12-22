@@ -27,6 +27,16 @@ export function upgrade(stored: Partial<InboxData> | undefined): InboxData {
 /** Some payloads cut their dates to the second: such a date is not older than another in that second. */
 const isOlder = (a: number, b: number): boolean => a < (a % 1000 ? b : Math.floor(b / 1000) * 1000);
 
+/**
+ * Whether a thread just discovered is still to be opened: running, or waiting for the user unless claude.ai
+ * says they have read it. Without a date, it could be of any age.
+ */
+function isUnopened(t: Thread): boolean {
+  if (!t.updatedAt) return false;
+  const state = classify(t);
+  return state === 'working' || (state === 'waiting' && t.unread !== false);
+}
+
 export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
   if (!found.threads.length && !found.projects.length && !found.tasks?.length) return data;
   const threads = { ...data.threads };
@@ -39,10 +49,8 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     if (prev?.updatedAt && t.updatedAt) next.updatedAt = Math.max(prev.updatedAt, t.updatedAt);
     for (const k of clear ?? []) delete next[k];
     // First sight of a thread (e.g. right after install): its current activity is the baseline, not news,
-    // unless it is running or waiting for the user, who then has yet to open it.
-    // A date cut to the second can come back with its milliseconds: cover that whole second.
-    const ongoing = next.updatedAt !== undefined && ['working', 'waiting'].includes(classify(next));
-    if (!prev && !ongoing) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
+    // unless `isUnopened`. A date cut to the second can come back with its milliseconds: cover that whole second.
+    if (!prev && !isUnopened(next)) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
     threads[t.id] = next;
   }
   const projects = { ...data.projects };
