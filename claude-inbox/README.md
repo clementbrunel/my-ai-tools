@@ -32,7 +32,7 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 1. `page-hook.js` runs in the page and copies the JSON responses **the web app already receives**
    (same origin, JSON, live streams included). It never changes a response. It sends a single
    request of its own: the web app's request for your project list, again, once a minute while the panel is open in a
-   visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again.
+   visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again or you follow a link of the panel.
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
@@ -45,7 +45,7 @@ again every minute: the little Claude at the top of the panel empties until the 
 refreshes at once.
 
 Links go through claude.ai's own router (TanStack Router, `window.__TSR_ROUTER__`), so only the content of the page
-changes. If claude.ai stops exposing it, links still work but load the whole page.
+changes. If claude.ai stops exposing it, or it does not know the page, links still work but load the whole page.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 

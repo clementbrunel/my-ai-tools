@@ -19,4 +19,13 @@ describe('createRefresh', () => {
     refresh.received(REFRESH_MS * 6);
     expect(refresh.isDue(true, REFRESH_MS * 7)).toBe(true);
   });
+
+  it('asks again after giving up once the user follows a link', () => {
+    const refresh = createRefresh();
+    refresh.received(0);
+    for (const n of [1, 2, 3]) refresh.isDue(true, REFRESH_MS * n);
+    refresh.resume();
+    expect(refresh.isDue(true, REFRESH_MS * 3 + 1)).toBe(false);
+    expect(refresh.isDue(true, REFRESH_MS * 4)).toBe(true);
+  });
 });

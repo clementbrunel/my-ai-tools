@@ -88,6 +88,29 @@ export function recordRoot(data: InboxData, href: string, loaded: string[]): Inb
   return { ...data, threads: { ...data.threads, [t.id]: { ...t, rootId } } };
 }
 
+/** The sessions whose messages were loaded at an address, and at the one before it. */
+export interface Transcripts {
+  href: string;
+  ids: Set<string>;
+  before: Set<string>;
+}
+
+/**
+ * The sessions loaded at this address for the first time: a thread left just before can still be sending its
+ * messages, without being the one open here.
+ */
+export const loadedAt = (href: string, { href: at, ids, before }: Transcripts): string[] =>
+  at === href ? [...ids].filter((id) => !before.has(id)) : [];
+
+/** The threads the user has in front of them at this address: those it names, and those whose messages it loaded. */
+export function openThreads(data: InboxData, href: string, transcripts: Transcripts): string[] {
+  const rootId = rootOf(href);
+  // The web app can show a thread it already has without loading its messages again.
+  const beside = rootId && Object.values(data.threads).find((t) => t.rootId === rootId)?.id;
+  const named = [parseUrl(href).threadId ?? chatOf(href), beside].filter((id) => !!id) as string[];
+  return [...new Set([...named, ...loadedAt(href, transcripts)])];
+}
+
 /** Messages of a known thread went by: it was active then, whatever its last listing said. */
 export function recordMessages(data: InboxData, threadId: string, at: number): InboxData {
   const t = data.threads[threadId];

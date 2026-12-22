@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activityAt, classify } from '../src/core/classify';
 import { extract } from '../src/core/extract';
-import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from '../src/core/store';
+import { markSeen, mergeExtracted, openThreads, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from '../src/core/store';
 import { emptyInbox } from '../src/core/types';
 import { chatOf, cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
@@ -193,5 +193,20 @@ describe('url helpers', () => {
     expect(parseUrl('https://example.com/code/session_01A')).toEqual({});
     expect(cleanTitle('Mon fil - Claude')).toBe('Mon fil');
     expect(cleanTitle('Claude Code')).toBeUndefined();
+  });
+});
+
+describe('openThreads', () => {
+  const href = 'https://claude.ai/code/project/chan_01P?thread=cmsg_01B';
+  const data = { ...emptyInbox(), threads: { session_B: { id: 'session_B', projectId: 'chan_01P', rootId: 'cmsg_01B', seenAt: 1 } } };
+
+  it('knows the thread beside a chat even when its messages are not loaded again', () => {
+    expect(openThreads(data, href, { href: '', ids: new Set(), before: new Set() })).toEqual(['chan_01P', 'session_B']);
+  });
+
+  it('leaves out the thread just left, whose messages can still come in', () => {
+    const at = { href, ids: new Set(['session_A', 'session_C']), before: new Set(['session_A']) };
+    expect(openThreads(emptyInbox(), href, at)).toEqual(['chan_01P', 'session_C']);
+    expect(openThreads(emptyInbox(), 'https://claude.ai/code/session_A', at)).toEqual(['session_A']);
   });
 });
