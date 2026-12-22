@@ -35,7 +35,7 @@ describe('listEntries', () => {
     expect(ids(d, { filter: 'active', projectId: '' })).toHaveLength(3);
   });
 
-  it('moves finished threads to their own tab once seen, but keeps scheduled tasks active', () => {
+  it('moves finished threads to their own tab once seen, scheduled tasks included', () => {
     const run = { origin: 'scheduled_trigger' };
     const seen = { bucket: 'COMPLETED', lastVisitedAt: 9 };
     const d = inbox([
@@ -45,8 +45,8 @@ describe('listEntries', () => {
       { ...run, id: 'ask', bucket: 'BLOCKED', updatedAt: 3 },
       { ...run, id: 'old', status: 'ARCHIVED', updatedAt: 4 },
     ]);
-    expect(ids(d, { filter: 'active' })).toEqual(['news', 'ask', 'run']);
-    expect(ids(d, { filter: 'done' })).toEqual(['seen']);
+    expect(ids(d, { filter: 'active' })).toEqual(['ask', 'news']);
+    expect(ids(d, { filter: 'done' })).toEqual(['run', 'seen']);
     expect(ids(d, { filter: 'waiting' })).toEqual(['ask']);
     expect(ids(d, { filter: 'archived' })).toEqual(['old']);
   });
@@ -69,12 +69,46 @@ describe('listEntries', () => {
       [],
       [{ id: 'trig_1', name: 'Off', enabled: false }, { id: 'trig_2', name: 'Kept', enabled: true }],
     );
-    const disabled = listEntries(d, { filter: 'active' }).filter((e) => e.disabled);
+    const disabled = listEntries(d, { filter: 'done' }).filter((e) => e.disabled);
     expect(disabled.map((e) => e.runs[0].id)).toEqual(['off']);
-    expect(ids(d, { filter: 'active' })).toHaveLength(3);
+    expect(ids(d, { filter: 'active' })).toHaveLength(2);
     expect(newCount(d, 'active')).toBe(2);
     const byName = inbox([{ ...run, id: 'a', title: '⚡ Old' }], [], [{ id: 'trig_1', name: 'Old', enabled: false }]);
-    expect(listEntries(byName, { filter: 'active' })[0].disabled).toBe(true);
+    expect(listEntries(byName, { filter: 'done' })[0].disabled).toBe(true);
+  });
+
+  it('puts a scheduled task in « Terminés » only once none of its runs is pending and the latest was opened', () => {
+    const run = { origin: 'scheduled_trigger', triggerId: 'trig_1', bucket: 'COMPLETED' };
+    const last = { ...run, id: 'last', updatedAt: 9, lastVisitedAt: 10 };
+    const tabOf = (...runs: Parameters<typeof inbox>[0]) => (['active', 'done'] as const).filter((filter) => ids(inbox(runs), { filter }).length);
+    expect(tabOf(last, { ...run, id: 'first', updatedAt: 5, lastVisitedAt: 6 })).toEqual(['done']);
+    expect(tabOf(last, { ...run, id: 'neverOpened', updatedAt: 5 })).toEqual(['done']);
+    expect(tabOf(last, { ...run, id: 'working', bucket: 'WORKING', updatedAt: 5 })).toEqual(['active']);
+    expect(tabOf(last, { ...run, id: 'waiting', bucket: 'BLOCKED', updatedAt: 5 })).toEqual(['active']);
+    expect(tabOf({ ...last, lastVisitedAt: 1 })).toEqual(['active']);
+  });
+
+  it('keeps a task in its tab when the search hides the run that is pending', () => {
+    const run = { origin: 'scheduled_trigger', triggerId: 'trig_1', lastVisitedAt: 9 };
+    const d = inbox([{ ...run, id: 'a', title: '⚡ New name', updatedAt: 2 }, { ...run, id: 'b', title: '⚡ Old name', bucket: 'WORKING', updatedAt: 1 }]);
+    expect(ids(d, { filter: 'active', query: 'new' })).toEqual(['a']);
+    expect(ids(d, { filter: 'done', query: 'new' })).toEqual([]);
+  });
+
+  it('pins scheduled tasks at the top of every tab, whatever their date', () => {
+    const both = (name: string, fields: object) => [
+      { ...fields, id: name, updatedAt: 8 },
+      { ...fields, id: `${name}Run`, origin: 'scheduled_trigger', title: `⚡ ${name}`, updatedAt: 2 },
+    ];
+    const d = inbox([
+      ...both('ask', { bucket: 'BLOCKED' }),
+      ...both('done', { bucket: 'COMPLETED', lastVisitedAt: 9 }),
+      ...both('old', { status: 'ARCHIVED' }),
+    ]);
+    expect(ids(d, { filter: 'waiting' })).toEqual(['askRun', 'ask']);
+    expect(ids(d, { filter: 'active' })).toEqual(['askRun', 'ask']);
+    expect(ids(d, { filter: 'done' })).toEqual(['doneRun', 'done']);
+    expect(ids(d, { filter: 'archived' })).toEqual(['oldRun', 'old']);
   });
 
   it('never merges threads that only share a title', () => {

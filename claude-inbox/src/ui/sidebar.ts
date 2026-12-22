@@ -213,11 +213,21 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     else list.replaceChildren(...renderEntries(entries));
   }
 
-  /** The entries, then those of switched-off scheduled tasks folded under a heading (a search unfolds them). */
+  /**
+   * Scheduled tasks under a heading, the other threads, then switched-off tasks folded under a heading of
+   * their own (a search unfolds them).
+   */
   function renderEntries(entries: Entry[]): HTMLElement[] {
     const disabled = entries.filter((e) => e.disabled);
-    const nodes = entries.filter((e) => !e.disabled).map(renderEntry);
-    if (view.filter === 'active' && entries.some((e) => e.scheduled) && !Object.keys(data.tasks).length) {
+    const pinned = entries.filter((e) => e.scheduled && !e.disabled);
+    const others = entries.filter((e) => !e.scheduled);
+    const nodes = others.map(renderEntry);
+    if (pinned.length) {
+      nodes.unshift(
+        h('section', { class: 'pinned', 'aria-label': 'Tâches planifiées' }, h('div', { class: 'section' }, `Tâches planifiées (${pinned.length})`), ...pinned.map(renderEntry)),
+      );
+    }
+    if ((view.filter === 'active' || view.filter === 'done') && pinned.length && !Object.keys(data.tasks).length) {
       nodes.push(h('p', { class: 'empty' }, 'Ouvre la page des tâches planifiées de claude.ai pour que les tâches désactivées soient rangées à part.'));
     }
     if (!disabled.length) return nodes;
