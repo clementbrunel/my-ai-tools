@@ -44,9 +44,10 @@ describe('listEntries', () => {
       { ...seen, ...run, id: 'run', updatedAt: 2 },
       { ...run, id: 'ask', bucket: 'BLOCKED', updatedAt: 3 },
       { ...run, id: 'old', status: 'ARCHIVED', updatedAt: 4 },
+      { ...run, id: 'resolved', resolved: true, status: 'ARCHIVED', updatedAt: 11 },
     ]);
     expect(ids(d, { filter: 'active' })).toEqual(['news', 'ask', 'run']);
-    expect(ids(d, { filter: 'done' })).toEqual(['seen']);
+    expect(ids(d, { filter: 'done' })).toEqual(['resolved', 'seen']);
     expect(ids(d, { filter: 'waiting' })).toEqual(['ask']);
     expect(ids(d, { filter: 'archived' })).toEqual(['old']);
   });

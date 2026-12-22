@@ -27,14 +27,14 @@ export interface Entry {
 }
 
 /**
- * A finished thread leaves « Actifs » for « Terminés » once the user has seen it. A scheduled task goes
- * on after each run, so its runs stay in « Actifs ». « En attente » is a selection of « Actifs ».
+ * A finished thread leaves « Actifs » for « Terminés » once the user has seen it, or resolved it. A
+ * scheduled task goes on after each run, so its runs stay in « Actifs » until resolved. « En attente » is a selection of « Actifs ».
  */
 function inTab(filter: Filter, t: Thread): boolean {
   const state = classify(t);
   if (filter === 'waiting' || filter === 'archived') return state === filter;
   if (state === 'archived') return false;
-  return (state === 'done' && !isScheduled(t)) === (filter === 'done');
+  return (state === 'done' && (t.resolved || !isScheduled(t))) === (filter === 'done');
 }
 
 /**

@@ -6,7 +6,9 @@ const ARCHIVED = /archived|deleted/i;
 
 export function classify(t: Thread): ThreadState {
   const fields = `${t.status ?? ''} ${t.bucket ?? ''}`;
-  if (t.resolved || ARCHIVED.test(fields)) return 'archived';
+  // claude.ai archives the session of a thread when it is resolved: to the user it is only finished.
+  if (t.resolved) return 'done';
+  if (t.archived || ARCHIVED.test(fields)) return 'archived';
   if (t.bucket ? /blocked/i.test(t.bucket) : WAITING.test(fields)) return 'waiting';
   if (WORKING.test(t.bucket ?? t.status ?? '')) return 'working';
   if (t.needsAction && !t.bucket) return 'waiting';

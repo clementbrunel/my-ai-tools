@@ -96,12 +96,13 @@ describe('resolved threads of a project', () => {
   const session = { id: 'session_1', title: 'T', status: 'idle', updated_at: '2026-01-01T10:00:05.214Z' };
   const before = mergeExtracted(emptyInbox(), extract({ data: [session] }, 1));
 
-  it('archives a thread once it is resolved, though its date is cut to the second', () => {
+  it('are finished, though their session is archived and their date cut to the second', () => {
     const d = mergeExtracted(before, listed({ resolved: true, resolved_at: '2026-01-01T10:00:00Z' }));
-    expect(classify(before.threads.session_1)).not.toBe('archived');
-    expect(classify(d.threads.session_1)).toBe('archived');
+    expect(d.threads.session_1.resolved).toBe(true);
     // The session itself does not say whether it is resolved.
-    expect(classify(mergeExtracted(d, extract({ data: [session] }, 2)).threads.session_1)).toBe('archived');
+    const archived = extract({ data: [{ ...session, status: 'archived', updated_at: '2026-01-01T10:00:09Z' }] }, 2);
+    expect(classify(mergeExtracted(d, archived).threads.session_1)).toBe('done');
+    expect(classify(mergeExtracted(before, archived).threads.session_1)).toBe('archived');
     expect(d.threads.session_1.updatedAt).toBe(Date.parse(session.updated_at));
   });
 
@@ -112,7 +113,7 @@ describe('resolved threads of a project', () => {
 
   it('brings it back when it is reopened', () => {
     const d = mergeExtracted(before, listed({ resolved: true }));
-    expect(classify(mergeExtracted(d, listed({})).threads.session_1)).not.toBe('archived');
+    expect(mergeExtracted(d, listed({})).threads.session_1.resolved).toBeUndefined();
   });
 });
 
