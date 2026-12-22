@@ -146,6 +146,10 @@ describe('extract, project chat', () => {
 });
 
 describe('shapeOf', () => {
+  it('masks ids of kinds it does not know, and keeps field names', () => {
+    expect(shapeOf({ env_01AbCdEfGhIjKl: 1, last_event_at: 1, overviewSessionId: 1 })).toEqual(['<id>', 'last_event_at', 'overviewSessionId']);
+  });
+
   it('masks opaque keys', () => {
     expect(shapeOf({ 'secret:1Ab+/x': 1, 'fr-FR': 1 })).toEqual(['<id>', 'fr-FR']);
   });

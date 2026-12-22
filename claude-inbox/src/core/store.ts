@@ -5,6 +5,8 @@ import { emptyInbox, type InboxData, type Thread } from './types';
 import { canonicalId, chatOf, parseUrl, rootOf } from './url';
 
 const MAX_SHAPES = 60;
+/** Field names kept for one address. */
+const MAX_KEYS = 200;
 const MAX_THREADS = 500;
 // Live messages come in bursts: smaller steps than this are not worth a write.
 const STEP = 10_000;
@@ -37,9 +39,18 @@ function isUnopened(t: Thread): boolean {
   return state === 'working' || (state === 'waiting' && t.unread !== false);
 }
 
+/** The same but for the time of the sighting. */
+const isSame = (a: { seenAt: number } | undefined, b: { seenAt: number }): boolean =>
+  !!a && JSON.stringify({ ...a, seenAt: 0 }) === JSON.stringify({ ...b, seenAt: 0 });
+
+/** Puts an item in place, unless it says nothing new: live updates repeat themselves, and each write redraws every tab. */
+function put<T extends { id: string; seenAt: number }>(items: Record<string, T>, item: T): Record<string, T> {
+  return isSame(items[item.id], item) ? items : { ...items, [item.id]: item };
+}
+
 export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
-  if (!found.threads.length && !found.projects.length && !found.tasks?.length) return data;
-  const threads = { ...data.threads };
+  if (!found.threads.length && !found.projects.length && !found.tasks.length) return data;
+  let { threads, projects, tasks } = data;
   for (const t of found.threads) {
     const prev = threads[t.id];
     // Older payloads (e.g. a cached list) must not overwrite fresher status.
@@ -51,12 +62,11 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     // First sight of a thread (e.g. right after install): its current activity is the baseline, not news,
     // unless `isUnopened`. A date cut to the second can come back with its milliseconds: cover that whole second.
     if (!prev && !isUnopened(next)) next.lastVisitedAt = next.updatedAt ? next.updatedAt + (next.updatedAt % 1000 ? 0 : 999) : t.seenAt;
-    threads[t.id] = next;
+    threads = put(threads, next);
   }
-  const projects = { ...data.projects };
-  for (const p of found.projects) projects[p.id] = { ...projects[p.id], ...defined(p), seenAt: p.seenAt } as typeof p;
-  const tasks = { ...data.tasks };
-  for (const t of found.tasks ?? []) tasks[t.id] = { ...tasks[t.id], ...defined(t) } as typeof t;
+  for (const p of found.projects) projects = put(projects, { ...projects[p.id], ...defined(p), id: p.id, seenAt: p.seenAt });
+  for (const t of found.tasks) tasks = put(tasks, { ...tasks[t.id], ...defined(t), id: t.id, enabled: t.enabled, seenAt: t.seenAt });
+  if (threads === data.threads && projects === data.projects && tasks === data.tasks) return data;
   return { ...data, threads: prune(threads), projects, tasks };
 }
 
@@ -140,8 +150,11 @@ export function markSeen(data: InboxData, threadId: string, now = Date.now()): I
 
 export function recordShape(data: InboxData, url: string, keys: string[], now = Date.now()): InboxData {
   const path = url.replace(/[?#].*$/, '').split('/').map((seg, i) => (i < 3 ? seg : maskId(seg))).join('/');
-  if (data.shapes.some((s) => s.url === path && s.keys.join() === keys.join())) return data;
-  const shapes = [{ url: path, keys, at: now }, ...data.shapes.filter((s) => s.url !== path)].slice(0, MAX_SHAPES);
+  // One address can send several kinds of messages: their field names add up.
+  const known = data.shapes.find((s) => s.url === path)?.keys;
+  const all = [...new Set([...(known ?? []), ...keys])].slice(0, MAX_KEYS);
+  if (known?.length === all.length) return data;
+  const shapes = [{ url: path, keys: all, at: now }, ...data.shapes.filter((s) => s.url !== path)].slice(0, MAX_SHAPES);
   return { ...data, shapes };
 }
 

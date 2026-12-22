@@ -19,11 +19,13 @@ export interface View {
 
 export interface Entry {
   key: string;
+  /** The thread this entry shows and opens. */
+  latest: Thread;
   /** Threads behind this entry, latest first: every run of a scheduled task, else a single thread. */
   runs: Thread[];
   /** Whether these are runs of a scheduled task, and whether that task is switched off. */
-  scheduled?: boolean;
-  disabled?: boolean;
+  scheduled: boolean;
+  disabled: boolean;
 }
 
 /** Nothing left to do or to see: no run is running or waiting, and the latest one was opened. */
@@ -43,8 +45,10 @@ export function listEntries(data: InboxData, { filter, query = '', projectId }: 
     [t.title, projectOf(data, t)?.name, t.needsAction].join(' ').toLowerCase().includes(q);
   // The search and project filters come last: the runs they hide still decide which tab a task is in.
   const entries = entriesOf(data, filter)
-    .map((e) => ({ ...e, runs: e.runs.filter(matches) }))
-    .filter((e) => e.runs.length > 0);
+    .flatMap((e) => {
+      const runs = e.runs.filter(matches);
+      return runs[0] ? [{ ...e, latest: runs[0], runs }] : [];
+    });
   return [...entries.filter((e) => e.scheduled), ...entries.filter((e) => !e.scheduled)];
 }
 
@@ -55,7 +59,7 @@ function entriesOf(data: InboxData, filter: Filter): Entry[] {
     .filter((t) => !behindChat.has(t.id))
     .sort((a, b) => compareThreads(b, a));
   const inState = (state: ThreadState) => threads.filter((t) => classify(t) === state);
-  if (filter === 'waiting') return inState('waiting').map((t) => ({ key: t.id, runs: [t], scheduled: isScheduled(t) }));
+  if (filter === 'waiting') return inState('waiting').map((t) => ({ key: t.id, latest: t, runs: [t], scheduled: isScheduled(t), disabled: false }));
   if (filter === 'archived') return groupRuns(data, inState('archived'));
   const current = groupRuns(data, threads.filter((t) => classify(t) !== 'archived'));
   return current.filter((e) => isFinished(e) === (filter === 'done'));
@@ -78,13 +82,13 @@ function groupRuns(data: InboxData, threads: Thread[]): Entry[] {
     const key = task ? `task:${task}` : t.id;
     const entry = entries.get(key);
     if (entry) entry.runs.push(t);
-    else entries.set(key, { key, runs: [t], scheduled: isScheduled(t), disabled: task !== undefined && isDisabled(data, task) });
+    else entries.set(key, { key, latest: t, runs: [t], scheduled: isScheduled(t), disabled: task !== undefined && isDisabled(data, task) });
   }
   return [...entries.values()];
 }
 
 /** Opening a task shows its latest run: older ones are no longer news. */
-export const hasNew = (entry: Entry): boolean => !entry.disabled && isNew(entry.runs[0]);
+export const hasNew = (entry: Entry): boolean => !entry.disabled && isNew(entry.latest);
 
 /** Entries of a tab holding something new, whatever the search and project filters. */
 export function newCount(data: InboxData, filter: Filter): number {

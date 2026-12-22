@@ -8,51 +8,76 @@ import { chatOf, cleanTitle, parseUrl, threadUrl } from '../src/core/url';
 
 describe('mergeExtracted', () => {
   it('keeps known fields and ignores stale payloads', () => {
-    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', title: 'A', bucket: 'BLOCKED', updatedAt: 10, seenAt: 1 }], projects: [] });
-    d = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'COMPLETED', updatedAt: 5, seenAt: 2 }], projects: [] });
+    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', title: 'A', bucket: 'BLOCKED', updatedAt: 10, seenAt: 1 }], projects: [], tasks: [] });
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'COMPLETED', updatedAt: 5, seenAt: 2 }], projects: [], tasks: [] });
     expect(d.threads.session_1).toMatchObject({ title: 'A', bucket: 'BLOCKED' });
-    d = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'COMPLETED', updatedAt: 20, seenAt: 3 }], projects: [] });
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'COMPLETED', updatedAt: 20, seenAt: 3 }], projects: [], tasks: [] });
     expect(d.threads.session_1).toMatchObject({ title: 'A', bucket: 'COMPLETED', updatedAt: 20 });
   });
 });
 
 describe('mergeExtracted, freshness', () => {
   it('drops a pending question once a fresh payload reports none', () => {
-    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', needsAction: 'Which option?', updatedAt: 10, seenAt: 1 }], projects: [] });
+    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', needsAction: 'Which option?', updatedAt: 10, seenAt: 1 }], projects: [], tasks: [] });
     expect(classify(d.threads.session_1)).toBe('waiting');
-    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 20, seenAt: 2, clear: ['needsAction'] }], projects: [] });
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 20, seenAt: 2, clear: ['needsAction'] }], projects: [], tasks: [] });
     expect(d.threads.session_1.needsAction).toBeUndefined();
     expect(classify(d.threads.session_1)).not.toBe('waiting');
   });
 
   it('does not flag threads as new the first time it sees them', () => {
-    const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [] });
+    const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [], tasks: [] });
     expect(classify(d.threads.session_1)).toBe('done');
-    const later = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 30, seenAt: 2 }], projects: [] });
+    const later = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 30, seenAt: 2 }], projects: [], tasks: [] });
     expect(classify(later.threads.session_1)).toBe('unseen');
   });
 
   it('counts running and waiting threads it discovers, until they are opened', () => {
     const found = ['WORKING', 'BLOCKED'].map((bucket, i) => ({ id: `session_${i}`, bucket, updatedAt: 10, seenAt: 1 }));
-    let d = mergeExtracted(emptyInbox(), { threads: found, projects: [] });
+    let d = mergeExtracted(emptyInbox(), { threads: found, projects: [], tasks: [] });
     expect([newCount(d, 'active'), newCount(d, 'waiting')]).toEqual([2, 1]);
     d = markSeen(markSeen(d, 'session_0', 20), 'session_1', 20);
-    d = mergeExtracted(d, { threads: [{ ...found[0], updatedAt: 60_000 }], projects: [] });
+    d = mergeExtracted(d, { threads: [{ ...found[0], updatedAt: 60_000 }], projects: [], tasks: [] });
     expect([newCount(d, 'active'), newCount(d, 'waiting')]).toEqual([0, 0]);
   });
 
   it('does not count a question already read on claude.ai when it discovers it', () => {
-    const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', bucket: 'BLOCKED', unread: false, updatedAt: 10, seenAt: 1 }], projects: [] });
+    const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', bucket: 'BLOCKED', unread: false, updatedAt: 10, seenAt: 1 }], projects: [], tasks: [] });
     expect(newCount(d, 'waiting')).toBe(0);
-    const asked = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'BLOCKED', updatedAt: 60_000, seenAt: 2 }], projects: [] });
+    const asked = mergeExtracted(d, { threads: [{ id: 'session_1', bucket: 'BLOCKED', updatedAt: 60_000, seenAt: 2 }], projects: [], tasks: [] });
     expect(newCount(asked, 'waiting')).toBe(1);
   });
 
   it('treats activity on the open thread as seen, even with a server clock ahead', () => {
-    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [] });
-    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 500, seenAt: 2 }], projects: [] });
+    let d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 10, seenAt: 1 }], projects: [], tasks: [] });
+    d = mergeExtracted(d, { threads: [{ id: 'session_1', updatedAt: 500, seenAt: 2 }], projects: [], tasks: [] });
     d = markSeen(d, 'session_1', 100);
     expect(classify(d.threads.session_1)).toBe('done');
+  });
+});
+
+describe('mergeExtracted, repeated payloads', () => {
+  const payload = (over: object = {}) => ({
+    data: [{ id: 'session_1', title: 'T', status_bucket: 'WORKING', updated_at: '2026-01-01T10:00:00Z', ...over }, { id: 'chan_1', name: 'P', channel_session_id: 'cse_9' }, { id: 'trig_1', enabled: true }],
+  });
+  const d = mergeExtracted(emptyInbox(), extract(payload(), 1));
+
+  it('changes nothing when they say nothing new', () => {
+    expect(mergeExtracted(d, extract(payload(), 2))).toBe(d);
+  });
+
+  it('still takes in any difference', () => {
+    const next = mergeExtracted(d, extract(payload({ status_bucket: 'BLOCKED' }), 2));
+    expect(classify(next.threads.session_1)).toBe('waiting');
+    expect(next.projects).toBe(d.projects);
+  });
+
+  it('forgets the oldest threads beyond 500', () => {
+    const data = Array.from({ length: 510 }, (_, i) => ({ id: `session_${i}`, title: 'T', updated_at: 1_700_000_000 + i }));
+    const { threads } = mergeExtracted(emptyInbox(), extract({ data }, 1));
+    expect(Object.keys(threads)).toHaveLength(500);
+    expect(threads.session_9).toBeUndefined();
+    expect(threads.session_10).toBeDefined();
   });
 });
 
@@ -76,7 +101,7 @@ describe('one session under two ids', () => {
 
   it('applies a visit to the thread listed under the other spelling', () => {
     const { threads } = extract({ data: [{ id: 'cse_1', title: 'T', updated_at: 1_700_000_000 }] });
-    let d = mergeExtracted(emptyInbox(), { threads, projects: [] });
+    let d = mergeExtracted(emptyInbox(), { threads, projects: [], tasks: [] });
     d = recordVisit(d, { href: 'https://claude.ai/code/session_1', ...parseUrl('https://claude.ai/code/session_1') });
     expect(Object.keys(d.threads)).toEqual(['session_1']);
     expect(classify(d.threads.session_1)).toBe('done');
@@ -169,7 +194,7 @@ describe('threads beside the chat of their project', () => {
 });
 
 describe('recordMessages', () => {
-  const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 1_000, seenAt: 1 }], projects: [] });
+  const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 1_000, seenAt: 1 }], projects: [], tasks: [] });
 
   it('moves a known thread forward, and only forward', () => {
     expect(activityAt(recordMessages(d, 'session_1', 60_000).threads.session_1)).toBe(60_000);
@@ -179,7 +204,7 @@ describe('recordMessages', () => {
 
   it('does not hide a later status behind the message date', () => {
     const bumped = recordMessages(d, 'session_1', 60_000);
-    const next = mergeExtracted(bumped, { threads: [{ id: 'session_1', bucket: 'BLOCKED', updatedAt: 50_000, seenAt: 2 }], projects: [] });
+    const next = mergeExtracted(bumped, { threads: [{ id: 'session_1', bucket: 'BLOCKED', updatedAt: 50_000, seenAt: 2 }], projects: [], tasks: [] });
     expect(next.threads.session_1.bucket).toBe('BLOCKED');
   });
 });
@@ -189,7 +214,13 @@ describe('recordShape', () => {
     let d = recordShape(emptyInbox(), 'https://claude.ai/api/x/session_01A?y=1', ['a']);
     d = recordShape(d, 'https://claude.ai/api/x/session_01B', ['b']);
     expect(d.shapes).toHaveLength(1);
-    expect(d.shapes[0]).toMatchObject({ url: 'https://claude.ai/api/x/session_*', keys: ['b'] });
+    expect(d.shapes[0]).toMatchObject({ url: 'https://claude.ai/api/x/session_*', keys: ['a', 'b'] });
+  });
+
+  it('changes nothing once every kind of message of an address was seen', () => {
+    const url = 'https://claude.ai/v1/watch';
+    const d = recordShape(recordShape(emptyInbox(), url, ['a']), url, ['b']);
+    expect(recordShape(recordShape(d, url, ['a']), url, ['b'])).toBe(d);
   });
 
   it('masks organization UUIDs and numeric ids in the path', () => {

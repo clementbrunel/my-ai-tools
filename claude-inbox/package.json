@@ -11,7 +11,7 @@
     "build": "node build.ts",
     "watch": "node build.ts --watch",
     "build:preview": "node build.ts --preview",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json && tsc -p tsconfig.tests.json",
     "test": "vitest run"
   },
   "devDependencies": {

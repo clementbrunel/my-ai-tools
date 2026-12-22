@@ -1,14 +1,15 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf, transcriptAt } from './core/extract';
+import { onMessage, send } from './core/messages';
 import { projectLooks } from './core/project';
 import { createRefresh, PROJECT_LIST } from './core/refresh';
 import { parseSettings, type Settings } from './core/settings';
-import { loadedAt, markSeen, mergeExtracted, openThreads, recordMessages, recordRoot, recordShape, recordVisit, upgrade, type Transcripts } from './core/store';
+import { loadedAt, markSeen, mergeExtracted, openThreads, recordMessages, recordRoot, recordShape, recordVisit, type Transcripts } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { cleanTitle, parseUrl } from './core/url';
+import { createStore } from './storage';
 import { mountSidebar } from './ui/sidebar';
 
-const KEY = 'inbox';
 const SETTINGS_KEY = 'settings';
 
 // Reloading or updating the extension leaves this script running in open tabs, cut off from every
@@ -17,51 +18,10 @@ const life = new AbortController();
 const { signal } = life;
 const isOrphan = (): boolean => !chrome.runtime?.id;
 
-let data: InboxData = emptyInbox();
-let loaded = false;
-const pending: ((d: InboxData) => InboxData)[] = [];
-let saveTimer: number | undefined;
+const store = createStore(signal, isOrphan);
+const { change } = store;
 const refresh = createRefresh();
 let ui: ReturnType<typeof mountSidebar> | undefined;
-
-/** Queues a change; changes are applied on top of the freshest stored copy (other tabs write too). */
-function change(fn: (d: InboxData) => InboxData) {
-  if (signal.aborted) return;
-  pending.push(fn);
-  if (!loaded) return;
-  // Not pushed back by later changes: live updates never pause long enough.
-  saveTimer ??= window.setTimeout(() => {
-    saveTimer = undefined;
-    void scheduleFlush();
-  }, 400);
-}
-
-// Read-modify-write of the stored copy must not interleave: one flush at a time in this tab, and
-// across claude.ai tabs through a Web Lock (content scripts share the page's origin).
-let flushing: Promise<void> = Promise.resolve();
-function scheduleFlush(): Promise<void> {
-  const run = async (): Promise<void> => {
-    if (navigator.locks) await navigator.locks.request('claude-inbox:store', flush);
-    else await flush();
-  };
-  flushing = flushing.then(run).catch((e) => {
-    // Not a failure when the extension was reloaded meanwhile: the script stops at its next tick.
-    if (!isOrphan()) console.warn('[claude-inbox] save failed', e);
-  });
-  return flushing;
-}
-
-async function load(): Promise<InboxData> {
-  return upgrade((await chrome.storage.local.get(KEY))[KEY] as InboxData | undefined);
-}
-
-async function flush() {
-  if (!pending.length) return;
-  const stored = await load();
-  data = pending.splice(0).reduce((d, fn) => fn(d), stored);
-  if (data === stored) return;
-  await chrome.storage.local.set({ [KEY]: data });
-}
 
 // Inside a project the address names a thread by another kind of id, so a thread also counts as open
 // when the page loads its messages at that address.
@@ -69,9 +29,7 @@ let transcripts: Transcripts = { href: '', ids: new Set(), before: new Set() };
 
 const markAllSeen = (d: InboxData, ids: string[]): InboxData => ids.reduce((acc, id) => markSeen(acc, id), d);
 
-window.addEventListener('message', (event) => {
-  if (event.source !== window || event.data?.source !== 'claude-inbox') return;
-  const { url, payload } = event.data as { url: string; payload: unknown };
+onMessage('payload', ({ url, payload }) => {
   if (new URL(url, location.href).pathname === PROJECT_LIST) {
     refresh.received();
     countDown();
@@ -90,7 +48,7 @@ window.addEventListener('message', (event) => {
     // Activity on the thread open in front of the user is already seen.
     return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(merged, location.href, transcripts)) : merged;
   });
-}, { signal });
+}, signal);
 
 function seenAt(href: string) {
   const at = transcripts;
@@ -128,7 +86,7 @@ function trackLocation() {
 }
 
 /** Asks the page for the project list again. */
-const askProjects = () => window.postMessage({ source: 'claude-inbox:refresh' }, location.origin);
+const askProjects = () => send({ type: 'refresh' });
 
 /** As often as the settings say, while the user has the panel in front of them. */
 function refreshProjects() {
@@ -149,33 +107,30 @@ function applySettings(settings: Settings) {
 }
 
 async function start() {
-  data = await load();
-  loaded = true;
-  if (pending.length) await scheduleFlush();
+  await store.open();
 
   const sidebar = mountSidebar({
     open: (href) => {
-      window.postMessage({ source: 'claude-inbox:open', href }, location.origin);
+      send({ type: 'open', href });
       refresh.resume();
     },
     refresh: askProjects,
     saveSettings: (next) => chrome.storage.local.set({ [SETTINGS_KEY]: next }),
-    reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
+    // Queued like any other change: a save under way in another tab would bring the threads back.
+    reset: () => change(emptyInbox),
     diagnostic: () => {
       const { version } = chrome.runtime.getManifest();
-      return JSON.stringify({ version, projectLooks: projectLooks(data), shapes: data.shapes }, null, 2);
+      return JSON.stringify({ version, projectLooks: projectLooks(store.data()), shapes: store.data().shapes }, null, 2);
     },
   });
   ui = sidebar;
   // The list can come in before the panel exists.
   countDown();
-  sidebar.render(data);
+  const render = () => sidebar.render(store.data());
+  render();
+  store.onChange(render);
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return;
-    if (changes[SETTINGS_KEY]) applySettings(parseSettings(changes[SETTINGS_KEY].newValue));
-    if (!changes[KEY]) return;
-    data = upgrade(changes[KEY].newValue as InboxData | undefined);
-    sidebar.render(data);
+    if (area === 'local' && changes[SETTINGS_KEY]) applySettings(parseSettings(changes[SETTINGS_KEY].newValue));
   });
   trackLocation();
   const tick = window.setInterval(() => {
@@ -184,9 +139,9 @@ async function start() {
     refreshProjects();
   }, 1000);
   // Relative times ("il y a 5 min") drift otherwise.
-  const redraw = window.setInterval(() => sidebar.render(data), 60_000);
+  const redraw = window.setInterval(render, 60_000);
   signal.addEventListener('abort', () => {
-    for (const timer of [tick, redraw, saveTimer]) window.clearTimeout(timer);
+    for (const timer of [tick, redraw]) window.clearInterval(timer);
     sidebar.retire();
   });
   // Read once changes are listened to, so that none made in another tab meanwhile is missed.
