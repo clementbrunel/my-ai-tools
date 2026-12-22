@@ -113,18 +113,15 @@ export const ICONS: Record<string, string> = {
   Bug: 'M12 20v-9M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4zM14.12 3.88 16 2M21 21a4 4 0 0 0-3.81-4M21 5a4 4 0 0 1-3.55 3.97M22 13h-4M3 21a4 4 0 0 1 3.81-4M3 5a4 4 0 0 0 3.55 3.97M6 13H2M8 2l1.88 1.88M9 7.13V6a3 3 0 1 1 6 0v1.13',
 };
 
-/** Dark enough for a white drawing on top. */
+/** Every colour of claude.ai's project picker (2026-12-22), in our own shades: dark enough for a white drawing on top. */
 export const COLORS: Record<string, string> = {
+  aqua: '#1f7a78',
   blue: '#2f6fb0',
-  cyan: '#1f7a8c',
   gray: '#6b6555',
   green: '#3f7a3a',
   magenta: '#b03a6b',
   orange: '#b0561a',
-  pink: '#b03a6b',
-  purple: '#7a4fb0',
   red: '#b23a34',
-  teal: '#1f7a78',
   violet: '#7a4fb0',
   yellow: '#7a6a14',
 };
