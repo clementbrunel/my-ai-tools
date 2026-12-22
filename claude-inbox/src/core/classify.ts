@@ -14,9 +14,10 @@ export function classify(t: Thread): ThreadState {
 }
 
 export function hasUnseenActivity(t: Thread): boolean {
-  // claude.ai can keep `unread` set after a visit here, so the dates decide whenever both are known.
-  if (t.updatedAt && t.lastVisitedAt) return activityAt(t) > t.lastVisitedAt;
-  return t.unread === true || t.updatedAt !== undefined;
+  // claude.ai can keep `unread` set after a visit here, so the dates decide.
+  // Without a date, `unread` alone cannot tell old from new.
+  if (t.lastVisitedAt) return activityAt(t) > t.lastVisitedAt;
+  return t.unread === true || activityAt(t) > 0;
 }
 
 /** Finished, or started waiting for the user, since their last visit. A running thread is not news yet. */
@@ -31,8 +32,8 @@ export function isScheduled(t: Thread): boolean {
   return t.origin ? /trigger/i.test(t.origin) : /^⚡/.test(t.title ?? '');
 }
 
-/** Last known activity, else when the extension last saw the thread. */
-export const activityAt = (t: Thread): number => Math.max(t.updatedAt ?? 0, t.messageAt ?? 0) || t.seenAt;
+/** Last known activity, 0 if unknown: having just come across a thread again says nothing about it. */
+export const activityAt = (t: Thread): number => Math.max(t.updatedAt ?? 0, t.messageAt ?? 0);
 
 /** Oldest activity first. */
 export const compareThreads = (a: Thread, b: Thread): number => activityAt(a) - activityAt(b);

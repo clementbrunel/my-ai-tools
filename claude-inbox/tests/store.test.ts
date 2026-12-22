@@ -73,6 +73,24 @@ describe('one session under two ids', () => {
   });
 });
 
+describe('threads seen without a date', () => {
+  const sighting = (now: number) => extract({ id: 'session_1', title: 'T', unread: true }, now);
+
+  it('stay where they are, without a dot, however often they are seen', () => {
+    const first = mergeExtracted(emptyInbox(), sighting(1_000));
+    const again = mergeExtracted(first, sighting(9_000));
+    for (const d of [first, again]) {
+      expect(activityAt(d.threads.session_1)).toBe(0);
+      expect(classify(d.threads.session_1)).toBe('done');
+    }
+  });
+
+  it('become news once a later activity is known', () => {
+    const d = recordMessages(mergeExtracted(emptyInbox(), sighting(1_000)), 'session_1', 60_000);
+    expect(classify(d.threads.session_1)).toBe('unseen');
+  });
+});
+
 describe('resolved threads of a project', () => {
   const listed = (o: object) => extract({ threads: [{ thread_id: 'cmsg_1', session_id: 'cse_1', title: 'T', last_activity_at: '2026-01-01T10:00:05Z', ...o }] }, 1, 'chan_1');
   const session = { id: 'session_1', title: 'T', status: 'idle', updated_at: '2026-01-01T10:00:05.214Z' };

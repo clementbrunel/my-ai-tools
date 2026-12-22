@@ -39,7 +39,7 @@ export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
     if (prev?.updatedAt && t.updatedAt) next.updatedAt = Math.max(prev.updatedAt, t.updatedAt);
     for (const k of clear ?? []) delete next[k];
     // First sight of a thread (e.g. right after install): its current activity is the baseline, not news.
-    if (!prev && next.updatedAt && next.lastVisitedAt === undefined) next.lastVisitedAt = next.updatedAt;
+    if (!prev) next.lastVisitedAt = next.updatedAt ?? t.seenAt;
     threads[t.id] = next;
   }
   const projects = { ...data.projects };

@@ -85,7 +85,7 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     origin: str(o.origin) ?? (isObj(o.config) ? str(o.config.origin) : undefined),
     triggerId: str(o.trigger_id),
     unread: typeof o.unread === 'boolean' ? o.unread : undefined,
-    updatedAt: latest(o.updated_at, o.updatedAt, o.last_activity_at, o.lastActivityAt, o.last_event_at),
+    updatedAt: latest(o.updated_at, o.updatedAt, o.last_activity_at, o.lastActivityAt, o.last_event_at, o.last_message_at),
     seenAt: now,
   };
   const clear: ClearableField[] = [];
