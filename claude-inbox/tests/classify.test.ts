@@ -36,6 +36,8 @@ describe('isNew', () => {
     expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 5 }))).toBe(true);
     expect(isNew(t({ bucket: 'BLOCKED', updatedAt: 10, lastVisitedAt: 20 }))).toBe(false);
     expect(isNew(t({ bucket: 'WORKING', updatedAt: 10, lastVisitedAt: 5 }))).toBe(false);
+    // Never opened yet.
+    expect(isNew(t({ bucket: 'WORKING', updatedAt: 10 }))).toBe(true);
     expect(isNew(t({ status: 'archived', unread: true }))).toBe(false);
   });
 });

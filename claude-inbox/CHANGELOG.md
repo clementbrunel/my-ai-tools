@@ -13,6 +13,6 @@
 - Following a link keeps the panel as it was: tab, search, project filter, unfolded entries and scroll position.
 - Floating « Inbox · n » button with the number of threads waiting for you; Alt+Shift+I toggles the panel.
 - Threads marked as resolved in a project are listed under « Archivés ».
-- Threads with activity since your last visit are marked with a blue dot, and « En attente » and « Actifs » show how many they hold.
+- Threads with activity since your last visit, and running or waiting threads you have not opened yet, are marked with a blue dot, and « En attente » and « Actifs » show how many they hold.
 - After the extension is updated or reloaded, open claude.ai tabs offer to reload instead of failing silently.
 - « Diagnostic » button copying the field names the extension saw (no values, except project icons and colours without the project), to adjust detection.
