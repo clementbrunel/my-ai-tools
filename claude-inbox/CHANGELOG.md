@@ -8,6 +8,7 @@
 - The main chat of each project is listed too, under the project's name with a « Fil principal » label, and threads move up as soon as a message goes by.
 - A project's thread opens beside its project's chat instead of full page.
 - A project flagged as unread by claude.ai, main chat or threads, shows in « Actifs ».
+- Settings, from a button in the panel's header: how often projects are refreshed (or only on a click), and the shortcut that opens the panel.
 - Projects are refreshed every minute while the panel is open; a little Claude empties like a sandglass until the next time, and refreshes at once when clicked.
 - Every icon and colour claude.ai offers for a project is known, instead of the project's initial for most icons.
 - Following a link keeps the panel as it was: tab, search, project filter, unfolded entries and scroll position.

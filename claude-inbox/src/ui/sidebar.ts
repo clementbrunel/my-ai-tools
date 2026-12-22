@@ -2,28 +2,16 @@
 import { activityAt, classify, isNew } from '../core/classify';
 import { FILTERS, hasNew, listEntries, newCount, waitingCount, type Entry, type Filter, type View } from '../core/list';
 import { isProjectChat, projectName, projectOf } from '../core/project';
+import { DEFAULT_SETTINGS, matches, type Settings } from '../core/settings';
 import { emptyInbox, type InboxData, type Project, type Thread } from '../core/types';
 import { projectUrl, threadUrl } from '../core/url';
+import { h } from './dom';
 import { drawing } from './drawing';
-import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, STATE_LABEL, threadTitle } from './format';
+import { NO_PROJECT_LABEL, projectOptions, projectTile, relativeTime, shortcutLabel, STATE_LABEL, threadTitle } from './format';
 import { readOpen, readPanel, saveOpen, savePanel } from './memory';
 import { createSandglass } from './sandglass';
+import { createSettings } from './settings';
 import { CSS } from './styles';
-
-type Child = Node | string | false | undefined;
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string | ((e: Event) => void)> = {},
-  ...children: Child[]
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (typeof v === 'function') el.addEventListener(k, v);
-    else el.setAttribute(k, v);
-  }
-  for (const c of children) if (c) el.append(c);
-  return el;
-}
 
 const TAB_LABEL: Record<Filter, string> = {
   waiting: 'En attente',
@@ -32,11 +20,16 @@ const TAB_LABEL: Record<Filter, string> = {
   archived: 'Archivés',
 };
 
+/** Two sliders. */
+const SETTINGS_ICON = 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0';
+
 export interface SidebarActions {
   reset: () => void;
   /** Asks for the project list now. */
   refresh: () => void;
   diagnostic: () => string;
+  /** Keeps the settings; the panel follows them once `configure` brings them back. */
+  saveSettings: (settings: Settings) => void;
 }
 
 function renderTile(project: Project | undefined): HTMLElement {
@@ -86,7 +79,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   const expanded = new Set(saved.expanded);
   let showDisabled = saved.showDisabled;
 
-  const toggle = h('button', { class: 'toggle', title: 'Claude Inbox (Alt+Shift+I)', click: () => setOpen(!open) });
+  const toggle = h('button', { class: 'toggle', click: () => setOpen(!open) });
   const panel = h('aside', { class: 'panel' });
   root.append(toggle, panel);
 
@@ -110,12 +103,19 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     },
   });
   const sandglass = createSandglass(actions.refresh);
+  const settingsPanel = createSettings(actions.saveSettings);
+  const settingsButton = h(
+    'button',
+    { class: 'icon', title: 'Réglages', 'aria-label': 'Réglages', 'aria-expanded': 'false', 'aria-controls': 'settings', click: toggleSettings },
+    drawing(SETTINGS_ICON, '0 0 24 24'),
+  );
   const tabs = h('nav', { class: 'tabs' });
   let scroll = saved.scroll;
   const list = h('div', { class: 'list', scroll: () => (scroll = list.scrollTop) });
   const status = h('span', { class: 'status' });
   panel.append(
-    h('header', {}, h('strong', {}, 'Claude Inbox'), sandglass.element, h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
+    h('header', {}, h('strong', {}, 'Claude Inbox'), sandglass.element, settingsButton, h('button', { class: 'icon', title: 'Fermer', click: () => setOpen(false) }, '×')),
+    settingsPanel.element,
     tabs,
     h('div', { class: 'filters' }, search, projectSelect),
     list,
@@ -137,6 +137,20 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
     if (open) search.focus();
   }
 
+  function toggleSettings() {
+    const { element } = settingsPanel;
+    element.hidden = !element.hidden;
+    settingsButton.setAttribute('aria-expanded', String(!element.hidden));
+  }
+
+  let settings = DEFAULT_SETTINGS;
+  function configure(next: Settings) {
+    settings = next;
+    toggle.title = `Claude Inbox (${shortcutLabel(next.shortcut)})`;
+    sandglass.describe(next.refreshMs);
+    settingsPanel.show(next);
+  }
+
   async function copyDiagnostic() {
     await navigator.clipboard.writeText(actions.diagnostic());
     status.textContent = 'Diagnostic copié';
@@ -147,7 +161,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
 
   const shortcuts = new AbortController();
   document.addEventListener('keydown', (e) => {
-    if (e.altKey && e.shiftKey && e.code === 'KeyI') {
+    if (matches(e, settings.shortcut)) {
       e.preventDefault();
       setOpen(!open);
     } else if (e.key === 'Escape' && open && e.composedPath().includes(host)) {
@@ -265,6 +279,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   }
 
   panel.classList.toggle('open', open);
+  configure(settings);
   let restored = false;
   return {
     render(next: InboxData) {
@@ -273,6 +288,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       if (!restored) list.scrollTop = saved.scroll;
       restored = true;
     },
+    configure,
     retire,
     isOpen: () => open,
     countDown: sandglass.start,
