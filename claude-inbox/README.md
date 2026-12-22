@@ -10,14 +10,16 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - A floating **Inbox · n** button (bottom right) shows how many threads are waiting for you.
 - **Alt+Shift+I** (or the button; you can change the shortcut in the settings) opens the panel:
   - **En attente**: threads blocked on you, with the question they asked;
-  - **Actifs**: threads waiting for you, running, or with new activity since your last visit, and your scheduled tasks. The
-    runs of a task are one entry with their number (**×12**): it opens the latest run, and the number lists them all.
-    Switched-off tasks are folded under **Tâches désactivées** and never count as new; open claude.ai's scheduled tasks
-    page once so the extension knows which ones they are;
+  - **Actifs**: threads waiting for you, running, or with new activity since your last visit;
   - **Terminés**: finished threads you have seen. New activity brings them back to **Actifs**;
   - **Archivés**: archived threads, and those marked as resolved in their project;
   - a blue number on **En attente** and **Actifs** counts what is new in it: threads that finished or asked you something
     since you last opened them, and running threads you have not opened yet, each marked with a blue dot;
+  - **Tâches planifiées**, at the top of each tab: your scheduled tasks. The runs of a task are one entry with their number
+    (**×12**): it opens the latest run, and the number lists them all (in **En attente**, each waiting run is listed on its own).
+    A task is in **Terminés** when all its runs are finished and you have opened the latest one, else in **Actifs**.
+    Switched-off tasks are folded under **Tâches désactivées**, at the bottom of the tab, and never count as new; open claude.ai's
+    scheduled tasks page once so the extension knows which ones they are;
   - every tab is one list across projects, latest activity first; each thread
     shows its project as a tile (its icon and colour, or its initial when the icon is not known) and a tag that links to the project;
   - a drop-down that filters every tab by project;
