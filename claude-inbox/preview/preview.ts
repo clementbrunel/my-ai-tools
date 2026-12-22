@@ -113,6 +113,15 @@ const style = document.createElement('style');
 style.textContent = '.toggle { right: auto; left: 16px; }';
 root.append(style);
 
+// And name it apart from the real one. The sidebar rewrites the label at each render, hence the observer.
+const toggle = root.querySelector('.toggle')!;
+function markAsMock() {
+  const label = toggle.textContent ?? '';
+  if (!label.includes('(Mock)')) toggle.textContent = label.replace('Inbox', 'Inbox (Mock)');
+}
+new MutationObserver(markAsMock).observe(toggle, { childList: true });
+markAsMock();
+
 // Links point at fictitious claude.ai threads: keep the visitor on the preview.
 const notice = document.getElementById('notice')!;
 root.addEventListener('click', (e) => {
