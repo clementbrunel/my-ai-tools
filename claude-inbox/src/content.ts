@@ -149,7 +149,6 @@ function applySettings(settings: Settings) {
 }
 
 async function start() {
-  const settings = parseSettings((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
   data = await load();
   loaded = true;
   if (pending.length) await scheduleFlush();
@@ -165,7 +164,7 @@ async function start() {
   });
   ui = sidebar;
   // The list can come in before the panel exists.
-  applySettings(settings);
+  countDown();
   sidebar.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
@@ -186,6 +185,8 @@ async function start() {
     for (const timer of [tick, redraw, saveTimer]) window.clearTimeout(timer);
     sidebar.retire();
   });
+  // Read once changes are listened to, so that none made in another tab meanwhile is missed.
+  applySettings(parseSettings((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]));
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

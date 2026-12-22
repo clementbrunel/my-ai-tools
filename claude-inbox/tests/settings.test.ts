@@ -39,6 +39,15 @@ describe('shortcuts', () => {
     expect(label('Digit1', '&', 'ctrl shift')).toBe('Ctrl+Maj+1');
   });
 
+  it('names the other keys after the keyboard layout when it is known', () => {
+    const azerty = new Map([['KeyM', ','], ['KeyQ', 'a'], ['Digit1', '&']]);
+    const key = (...args: Parameters<typeof press>) => shortcutFrom(press(...args), azerty)?.key;
+    expect(key('KeyM', ',', 'alt')).toBe(',');
+    expect(key('KeyQ', 'æ', 'alt')).toBe('A');
+    expect(key('Digit1', '1', 'alt shift')).toBe('1');
+    expect(key('F2', 'F2', 'alt')).toBe('F2');
+  });
+
   it('refuses modifiers alone, plain keys, the page\'s own shortcuts and AltGr', () => {
     expect(shortcutFrom(press('AltLeft', 'Alt', 'alt'))).toBeUndefined();
     expect(shortcutFrom(press('KeyI', 'I', 'shift'))).toBeUndefined();

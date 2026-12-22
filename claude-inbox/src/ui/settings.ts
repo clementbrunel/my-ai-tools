@@ -5,9 +5,16 @@ import { refreshLabel, shortcutLabel } from './format';
 
 const HINT = 'Clique sur le raccourci pour le changer.';
 
+/** The user's keyboard, when the browser can tell (Chromium only, missing from TypeScript's types). */
+async function readLayout(): Promise<ReadonlyMap<string, string> | undefined> {
+  const { keyboard } = navigator as { keyboard?: { getLayoutMap(): Promise<ReadonlyMap<string, string>> } };
+  return keyboard?.getLayoutMap().catch(() => undefined);
+}
+
 export function createSettings(save: (settings: Settings) => void) {
   let settings = DEFAULT_SETTINGS;
   let recording = false;
+  let layout: ReadonlyMap<string, string> | undefined;
 
   const interval = h(
     'select',
@@ -17,7 +24,10 @@ export function createSettings(save: (settings: Settings) => void) {
   const shortcut = h('button', {
     id: 'shortcut',
     class: 'shortcut',
-    click: () => record(true),
+    click: () => {
+      record(true);
+      void readLayout().then((map) => (layout = map));
+    },
     blur: () => record(false),
     keydown: (e) => onKey(e as KeyboardEvent),
   });
@@ -49,7 +59,7 @@ export function createSettings(save: (settings: Settings) => void) {
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Escape') return record(false);
-    const typed = shortcutFrom(e);
+    const typed = shortcutFrom(e, layout);
     if (!typed) return;
     record(false);
     save({ ...settings, shortcut: typed });

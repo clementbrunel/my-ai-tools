@@ -163,7 +163,8 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
   document.addEventListener('keydown', (e) => {
     if (matches(e, settings.shortcut)) {
       e.preventDefault();
-      setOpen(!open);
+      // Held down, the keys must not open and close it over and over.
+      if (!e.repeat) setOpen(!open);
     } else if (e.key === 'Escape' && open && e.composedPath().includes(host)) {
       setOpen(false);
     }

@@ -41,12 +41,14 @@ type KeyPress = Pick<KeyboardEvent, 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey
 
 const MODIFIER = /^(Control|Alt|Shift|Meta|OS)(Left|Right)?$/;
 
-/** The shortcut a key press makes, undefined when it cannot be one. */
-export function shortcutFrom(e: KeyPress): Shortcut | undefined {
+/** The shortcut a key press makes, undefined when it cannot be one; `layout`: what each physical key types alone. */
+export function shortcutFrom(e: KeyPress, layout?: ReadonlyMap<string, string>): Shortcut | undefined {
   // AltGr types characters (@, #, €…), and Windows also reports it as Ctrl+Alt.
   if (!e.code || MODIFIER.test(e.code) || e.getModifierState('AltGraph')) return undefined;
   // With Alt or Shift held, a key can type something else than its name: only a plain letter is trusted.
-  const key = /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : e.code.replace(/^(Key|Digit)/, '');
+  // `code` names keys as on a US keyboard, which is right everywhere for digits only.
+  const typed = /^[a-z]$/i.test(e.key) ? e.key : !e.code.startsWith('Digit') && layout?.get(e.code);
+  const key = typed ? typed.toUpperCase() : e.code.replace(/^(Key|Digit)/, '');
   const shortcut = { ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, meta: e.metaKey, code: e.code, key };
   return isAllowed(shortcut) ? shortcut : undefined;
 }
