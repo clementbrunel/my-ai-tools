@@ -33,6 +33,17 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .sandglass svg { grid-area: 1 / 1; width: 24px; height: 18px; fill: var(--accent); fill-rule: evenodd; }
 .sandglass svg:first-child { opacity: .25; }
 .icon { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--soft); }
+.icon svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.icon[aria-expanded=true] { color: var(--accent); }
+.settings {
+  display: grid; grid-template-columns: 1fr 170px; gap: 8px 10px; align-items: center;
+  margin: 0 14px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px;
+}
+.settings[hidden], .settings [hidden] { display: none; }
+.settings select, .shortcut { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; font: inherit; }
+.shortcut.recording { border-color: var(--accent); color: var(--accent); }
+.hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12px; }
+.settings .link { grid-column: 1 / -1; justify-self: start; }
 .tabs { display: flex; gap: 4px; padding: 0 14px; }
 .tab { position: relative; flex: 1 1 auto; padding: 6px; white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
 .tab.active { background: var(--fg); border-color: var(--fg); color: var(--on-fg); }

@@ -1,13 +1,15 @@
 // Isolated content script: turns what the page sees into inbox data and mounts the sidebar.
 import { extract, shapeOf, transcriptAt } from './core/extract';
 import { projectLooks } from './core/project';
-import { createRefresh, PROJECT_LIST, REFRESH_MS } from './core/refresh';
+import { createRefresh, PROJECT_LIST } from './core/refresh';
+import { parseSettings, type Settings } from './core/settings';
 import { loadedAt, markSeen, mergeExtracted, openThreads, recordMessages, recordRoot, recordShape, recordVisit, upgrade, type Transcripts } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
 import { cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
 
 const KEY = 'inbox';
+const SETTINGS_KEY = 'settings';
 
 // Reloading or updating the extension leaves this script running in open tabs, cut off from every
 // chrome.* API, until the tab is reloaded: it then has to stop by itself.
@@ -72,7 +74,7 @@ window.addEventListener('message', (event) => {
   const { url, payload } = event.data as { url: string; payload: unknown };
   if (new URL(url, location.href).pathname === PROJECT_LIST) {
     refresh.received();
-    ui?.countDown(REFRESH_MS);
+    countDown();
   }
   const { projectId, threadId } = parseUrl(url);
   const found = extract(payload, Date.now(), projectId);
@@ -128,10 +130,22 @@ function trackLocation() {
 /** Asks the page for the project list again. */
 const askProjects = () => window.postMessage({ source: 'claude-inbox:refresh' }, location.origin);
 
-/** Once a minute, while the user has the panel in front of them. */
+/** As often as the settings say, while the user has the panel in front of them. */
 function refreshProjects() {
   const watching = document.visibilityState === 'visible' && !!ui?.isOpen();
   if (refresh.isDue(watching)) askProjects();
+}
+
+/** Shows the time left before the next refresh, once there is a panel and a list to refresh. */
+function countDown() {
+  const remaining = refresh.remaining();
+  if (remaining !== undefined) ui?.countDown(remaining);
+}
+
+function applySettings(settings: Settings) {
+  refresh.every(settings.refreshMs);
+  ui?.configure(settings);
+  countDown();
 }
 
 async function start() {
@@ -145,6 +159,7 @@ async function start() {
       refresh.resume();
     },
     refresh: askProjects,
+    saveSettings: (next) => chrome.storage.local.set({ [SETTINGS_KEY]: next }),
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
     diagnostic: () => {
       const { version } = chrome.runtime.getManifest();
@@ -153,11 +168,12 @@ async function start() {
   });
   ui = sidebar;
   // The list can come in before the panel exists.
-  const remaining = refresh.remaining();
-  if (remaining !== undefined) sidebar.countDown(remaining);
+  countDown();
   sidebar.render(data);
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes[KEY]) return;
+    if (area !== 'local') return;
+    if (changes[SETTINGS_KEY]) applySettings(parseSettings(changes[SETTINGS_KEY].newValue));
+    if (!changes[KEY]) return;
     data = upgrade(changes[KEY].newValue as InboxData | undefined);
     sidebar.render(data);
   });
@@ -173,6 +189,8 @@ async function start() {
     for (const timer of [tick, redraw, saveTimer]) window.clearTimeout(timer);
     sidebar.retire();
   });
+  // Read once changes are listened to, so that none made in another tab meanwhile is missed.
+  applySettings(parseSettings((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]));
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

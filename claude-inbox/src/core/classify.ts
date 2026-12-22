@@ -23,9 +23,13 @@ export function hasUnseenActivity(t: Thread): boolean {
   return t.unread === true || activityAt(t) > 0;
 }
 
-/** Finished, or started waiting for the user, since their last visit. A running thread is not news yet. */
+/**
+ * Finished, or started waiting for the user, since their last visit. A running thread is news only until
+ * it is first opened: after that, its progress is not.
+ */
 export function isNew(t: Thread): boolean {
   const state = classify(t);
+  if (state === 'working') return t.lastVisitedAt === undefined && activityAt(t) > 0;
   return state === 'unseen' || (state === 'waiting' && hasUnseenActivity(t));
 }
 

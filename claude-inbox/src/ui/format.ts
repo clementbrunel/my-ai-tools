@@ -1,6 +1,7 @@
 // Pure helpers for the sidebar (kept apart from the DOM so they can be unit-tested).
 import { NO_PROJECT } from '../core/list';
 import { isProjectChat, projectName, projectOf } from '../core/project';
+import type { Shortcut } from '../core/settings';
 import type { InboxData, Project, Thread, ThreadState } from '../core/types';
 import { COLORS, DEFAULT_ICON, ICONS } from './icons';
 
@@ -14,6 +15,15 @@ export function relativeTime(at: number | undefined, now = Date.now()): string {
   const d = Math.round(h / 24);
   return d === 1 ? 'hier' : `il y a ${d} j`;
 }
+
+export function refreshLabel(ms: number): string {
+  if (!ms) return 'Seulement au clic';
+  if (ms < 60_000) return `Toutes les ${ms / 1000} secondes`;
+  return ms === 60_000 ? 'Chaque minute' : `Toutes les ${ms / 60_000} minutes`;
+}
+
+export const shortcutLabel = ({ ctrl, alt, shift, meta, key }: Shortcut): string =>
+  [ctrl && 'Ctrl', alt && 'Alt', shift && 'Maj', meta && 'Cmd', key].filter(Boolean).join('+');
 
 /** No label for `unseen`: the blue dot already says it. */
 export const STATE_LABEL: Record<Exclude<ThreadState, 'unseen'>, string> = {

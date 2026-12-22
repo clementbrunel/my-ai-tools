@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createRefresh, REFRESH_MS } from '../src/core/refresh';
+import { createRefresh } from '../src/core/refresh';
+import { DEFAULT_SETTINGS } from '../src/core/settings';
+
+const REFRESH_MS = DEFAULT_SETTINGS.refreshMs;
 
 describe('createRefresh', () => {
   it('asks once a minute after the list came in, only while the panel is watched', () => {
@@ -27,5 +30,19 @@ describe('createRefresh', () => {
     refresh.resume();
     expect(refresh.isDue(true, REFRESH_MS * 3 + 1)).toBe(false);
     expect(refresh.isDue(true, REFRESH_MS * 4)).toBe(true);
+  });
+
+  it('follows a new interval from the last refresh on, and never asks when it is 0', () => {
+    const refresh = createRefresh();
+    expect(refresh.remaining(0)).toBeUndefined();
+    refresh.received(0);
+    refresh.every(300_000);
+    expect(refresh.remaining(100_000)).toBe(200_000);
+    expect(refresh.isDue(true, 299_999)).toBe(false);
+    refresh.every(0);
+    expect(refresh.remaining(100_000)).toBe(Infinity);
+    expect(refresh.isDue(true, 1e12)).toBe(false);
+    refresh.every(30_000);
+    expect(refresh.isDue(true, 100_000)).toBe(true);
   });
 });
