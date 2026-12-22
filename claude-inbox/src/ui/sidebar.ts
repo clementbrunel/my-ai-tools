@@ -34,6 +34,8 @@ const TAB_LABEL: Record<Filter, string> = {
 
 export interface SidebarActions {
   reset: () => void;
+  /** Asks for the project list now. */
+  refresh: () => void;
   diagnostic: () => string;
 }
 
@@ -104,7 +106,7 @@ export function mountSidebar(actions: SidebarActions, { defaultOpen = false } = 
       renderList();
     },
   });
-  const sandglass = createSandglass();
+  const sandglass = createSandglass(actions.refresh);
   const tabs = h('nav', { class: 'tabs' });
   let scroll = saved.scroll;
   const list = h('div', { class: 'list', scroll: () => (scroll = list.scrollTop) });

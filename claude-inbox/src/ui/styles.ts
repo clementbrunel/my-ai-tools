@@ -26,7 +26,9 @@ button { font: inherit; cursor: pointer; }
 }
 .panel.open { display: flex; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; font-size: 15px; }
-.sandglass { display: grid; margin: 0 auto 0 8px; }
+.sandglass { display: grid; margin: 0 auto 0 4px; padding: 4px; border: 0; border-radius: 6px; background: none; }
+.sandglass:hover { background: var(--hover); }
+.sandglass:disabled { cursor: progress; }
 .sandglass[hidden] { display: none; }
 .sandglass svg { grid-area: 1 / 1; width: 24px; height: 18px; fill: var(--accent); fill-rule: evenodd; }
 .sandglass svg:first-child { opacity: .25; }

@@ -125,10 +125,13 @@ function trackLocation() {
   }, 1500);
 }
 
-/** Asks the page for the project list again, once a minute while the user has the panel in front of them. */
+/** Asks the page for the project list again. */
+const askProjects = () => window.postMessage({ source: 'claude-inbox:refresh' }, location.origin);
+
+/** Once a minute, while the user has the panel in front of them. */
 function refreshProjects() {
   const watching = document.visibilityState === 'visible' && !!ui?.isOpen();
-  if (refresh.isDue(watching)) window.postMessage({ source: 'claude-inbox:refresh' }, location.origin);
+  if (refresh.isDue(watching)) askProjects();
 }
 
 async function start() {
@@ -137,6 +140,7 @@ async function start() {
   if (pending.length) await scheduleFlush();
 
   const sidebar = mountSidebar({
+    refresh: askProjects,
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
     diagnostic: () => {
       const { version } = chrome.runtime.getManifest();

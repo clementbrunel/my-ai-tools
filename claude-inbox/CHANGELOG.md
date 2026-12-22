@@ -8,7 +8,7 @@
 - The main chat of each project is listed too, under the project's name with a « Fil principal » label, and threads move up as soon as a message goes by.
 - A project's thread opens beside its project's chat instead of full page.
 - A project flagged as unread by claude.ai, main chat or threads, shows in « Actifs ».
-- Projects are refreshed every minute while the panel is open; a little Claude empties like a sandglass until the next time.
+- Projects are refreshed every minute while the panel is open; a little Claude empties like a sandglass until the next time, and refreshes at once when clicked.
 - Following a link keeps the panel as it was: tab, search, project filter, unfolded entries and scroll position.
 - Floating « Inbox · n » button with the number of threads waiting for you; Alt+Shift+I toggles the panel.
 - Threads marked as resolved in a project are listed under « Archivés ».

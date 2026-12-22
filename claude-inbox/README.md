@@ -32,7 +32,7 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 1. `page-hook.js` runs in the page and copies the JSON responses **the web app already receives**
    (same origin, JSON, live streams included). It never changes a response. It sends a single
    request of its own: the web app's request for your project list, again, once a minute while the panel is open in a
-   visible tab. It gives up after three failures, until claude.ai loads the list again.
+   visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again.
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
@@ -41,7 +41,8 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 So the inbox only knows threads the web app has loaded in your browser. **Open your project list (and each
 project once) to populate it.** After that it stays up to date while you browse claude.ai.
 Threads outside projects update live. claude.ai only loads the project list with the page, so the extension asks for it
-again every minute: the little Claude at the top of the panel empties until the next time.
+again every minute: the little Claude at the top of the panel empties until the next time, and a click on it
+refreshes at once.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 

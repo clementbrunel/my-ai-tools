@@ -64,6 +64,7 @@ function demoData(): InboxData {
 const ui = mountSidebar(
   {
     reset: () => ui.render(demoData()),
+    refresh: () => ui.countDown(REFRESH_MS),
     diagnostic: () => JSON.stringify({ version: 'preview', shapes: [] }, null, 2),
   },
   { defaultOpen: true },
