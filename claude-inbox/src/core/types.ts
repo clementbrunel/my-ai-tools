@@ -5,6 +5,8 @@ export interface Thread {
   id: string;
   title?: string;
   projectId?: string;
+  /** The thread's first message (`cmsg_…`), by which its project's address names it. */
+  rootId?: string;
   /** Raw status fields as seen in the web app's JSON (any naming). */
   status?: string;
   bucket?: string;
@@ -36,7 +38,6 @@ export interface Project {
   color?: string;
   /** Sessions behind the project's own chat, which is listed as one thread under the project's id. */
   sessions?: string[];
-  url?: string;
   seenAt: number;
 }
 

@@ -1,5 +1,6 @@
 // Reads which project and thread a claude.ai URL points at.
 const PROJECT_IN_PATH = /\/(chan_[A-Za-z0-9]+)/;
+export const MESSAGE_ID = /^cmsg_[A-Za-z0-9]+$/;
 const THREAD_IN_PATH = /\/((?:session|cse)_[A-Za-z0-9]+)/;
 
 /** claude.ai names one session `session_X` or `cse_X` depending on the endpoint: keep a single spelling. */
@@ -33,9 +34,16 @@ export function chatOf(href: string): string | undefined {
   return projectId && !threadId && !new URL(href).searchParams.has('thread') ? projectId : undefined;
 }
 
-/** Best-known link to a thread: where the user last opened it, else its plain URL. */
-export function threadUrl(t: { id: string; projectId?: string; url?: string }): string {
+/** The thread open beside its project's chat, as the project's address names it. */
+export function rootOf(href: string): string | undefined {
+  const root = parseUrl(href).projectId && new URL(href).searchParams.get('thread');
+  return root && MESSAGE_ID.test(root) ? root : undefined;
+}
+
+/** Best-known link to a thread: beside its project's chat, else where the user last opened it, else its plain URL. */
+export function threadUrl(t: { id: string; projectId?: string; rootId?: string; url?: string }): string {
   if (t.id === t.projectId) return projectUrl(t.id);
+  if (t.projectId && t.rootId) return `${projectUrl(t.projectId)}?thread=${t.rootId}`;
   return t.url ?? `https://claude.ai/code/${t.id}`;
 }
 

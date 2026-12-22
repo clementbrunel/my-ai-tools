@@ -1,11 +1,10 @@
 // Pulls thread- and project-like objects out of any JSON the web app receives.
 // The web app's internal API is undocumented, so this matches on shape, not on endpoint.
 import type { Project, Task, Thread } from './types';
-import { canonicalId } from './url';
+import { canonicalId, MESSAGE_ID } from './url';
 
 export const THREAD_ID = /^(session|cse)_[A-Za-z0-9]+$/;
 export const PROJECT_ID = /^chan_[A-Za-z0-9]+$/;
-const MESSAGE_ID = /^cmsg_[A-Za-z0-9]+$/;
 const TASK_ID = /^trig_[A-Za-z0-9]+$/;
 
 // Counts objects only; matched threads are not walked into, so the budget goes to finding more threads.
@@ -78,6 +77,7 @@ function toThread(o: Obj, id: string, now: number): ExtractedThread {
     id,
     title: firstStr(o, ['title', 'name', 'summary']),
     projectId: findProjectId(o),
+    rootId: [str(o.thread_id), str(o.id)].find((v) => v && MESSAGE_ID.test(v)),
     status: firstStr(o, STATUS_KEYS),
     bucket: firstStr(o, BUCKET_KEYS),
     needsAction: summary ? str(summary.needs_action) : str(o.needs_action),

@@ -22,7 +22,8 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
     shows its project as a tile (its emoji if it has one, else its initial) and a tag that links to the project;
   - a drop-down that filters every tab by project;
   - a search box over thread titles, project names and pending questions.
-- A click opens the thread in the current tab (Ctrl/Cmd-click: new tab).
+- A click opens the thread in the current tab (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
+  project, else full page. A project's thread also opens full page until the project has been opened once.
 
 ## How it knows (and its limits)
 

@@ -46,7 +46,7 @@ function renderTile(project: Project | undefined): HTMLElement {
 
 function renderProjectTag(project: Project | undefined): HTMLElement {
   if (!project) return h('span', { class: 'project' }, NO_PROJECT_LABEL);
-  return h('a', { class: 'project', href: project.url ?? projectUrl(project.id), title: 'Ouvrir le projet' }, projectName(project));
+  return h('a', { class: 'project', href: projectUrl(project.id), title: 'Ouvrir le projet' }, projectName(project));
 }
 
 /** State and age of a thread, shown on its card and on each run of a scheduled task. */
