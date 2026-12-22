@@ -73,6 +73,26 @@ describe('one session under two ids', () => {
   });
 });
 
+describe('resolved threads of a project', () => {
+  const listed = (o: object) => extract({ threads: [{ thread_id: 'cmsg_1', session_id: 'cse_1', title: 'T', last_activity_at: '2026-01-01T10:00:05Z', ...o }] }, 1, 'chan_1');
+  const session = { id: 'session_1', title: 'T', status: 'idle', updated_at: '2026-01-01T10:00:05.214Z' };
+  const before = mergeExtracted(emptyInbox(), extract({ data: [session] }, 1));
+
+  it('archives a thread once it is resolved, though its date is cut to the second', () => {
+    const d = mergeExtracted(before, listed({ resolved: true, resolved_at: '2026-01-01T10:00:00Z' }));
+    expect(classify(before.threads.session_1)).not.toBe('archived');
+    expect(classify(d.threads.session_1)).toBe('archived');
+    // The session itself does not say whether it is resolved.
+    expect(classify(mergeExtracted(d, extract({ data: [session] }, 2)).threads.session_1)).toBe('archived');
+    expect(d.threads.session_1.updatedAt).toBe(Date.parse(session.updated_at));
+  });
+
+  it('brings it back when it is reopened', () => {
+    const d = mergeExtracted(before, listed({ resolved: true }));
+    expect(classify(mergeExtracted(d, listed({})).threads.session_1)).not.toBe('archived');
+  });
+});
+
 describe('recordMessages', () => {
   const d = mergeExtracted(emptyInbox(), { threads: [{ id: 'session_1', updatedAt: 1_000, seenAt: 1 }], projects: [] });
 

@@ -24,15 +24,19 @@ export function upgrade(stored: Partial<InboxData> | undefined): InboxData {
   return { ...data, threads };
 }
 
+/** Some payloads cut their dates to the second: such a date is not older than another in that second. */
+const isOlder = (a: number, b: number): boolean => a < (a % 1000 ? b : Math.floor(b / 1000) * 1000);
+
 export function mergeExtracted(data: InboxData, found: Extracted): InboxData {
   if (!found.threads.length && !found.projects.length && !found.tasks?.length) return data;
   const threads = { ...data.threads };
   for (const t of found.threads) {
     const prev = threads[t.id];
     // Older payloads (e.g. a cached list) must not overwrite fresher status.
-    if (prev?.updatedAt && t.updatedAt && t.updatedAt < prev.updatedAt) continue;
+    if (prev?.updatedAt && t.updatedAt && isOlder(t.updatedAt, prev.updatedAt)) continue;
     const { clear, ...fields } = t;
     const next = { ...prev, ...defined(fields), seenAt: t.seenAt } as Thread;
+    if (prev?.updatedAt && t.updatedAt) next.updatedAt = Math.max(prev.updatedAt, t.updatedAt);
     for (const k of clear ?? []) delete next[k];
     // First sight of a thread (e.g. right after install): its current activity is the baseline, not news.
     if (!prev && next.updatedAt && next.lastVisitedAt === undefined) next.lastVisitedAt = next.updatedAt;
