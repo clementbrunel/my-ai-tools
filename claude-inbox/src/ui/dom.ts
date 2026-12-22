@@ -14,3 +14,16 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   for (const c of children) if (c) el.append(c);
   return el;
 }
+
+/**
+ * Replaces what an element shows, keeping the keyboard focus where it was: on the same control (`data-focus`)
+ * if it is still there, else on the element itself. Without it, Escape would no longer reach the panel.
+ */
+export function refill(parent: HTMLElement, ...children: HTMLElement[]) {
+  const focused = (parent.getRootNode() as Document | ShadowRoot).activeElement;
+  const inside = focused instanceof HTMLElement && parent.contains(focused);
+  parent.replaceChildren(...children);
+  if (!inside) return;
+  const same = [...parent.querySelectorAll<HTMLElement>('[data-focus]')].find((el) => el.dataset.focus === focused.dataset.focus);
+  (same ?? parent).focus({ preventScroll: true });
+}

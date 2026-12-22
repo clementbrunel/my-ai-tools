@@ -148,9 +148,10 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 | File | Role |
 |---|---|
 | `public/manifest.json` | MV3 manifest: two content scripts on `https://claude.ai/*`, `storage` permission only |
-| `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
+| `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`); puts the version of `package.json` in the manifest |
 | `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage`, opens the panel's links through claude.ai's router |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `refresh`, `settings`, `project`, `navigate`, `url` |
-| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its settings (`settings.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
+| `src/storage.ts` | The only reader and writer of the stored inbox, shared by all tabs |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `messages` (what the two scripts tell each other), `refresh`, `settings`, `project`, `navigate`, `url` |
+| `src/ui/` | Panel in a shadow root (`sidebar.ts`), its tabs (`tabs.ts`), filters (`filters.ts`) and list (`entries.ts`), its settings (`settings.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |

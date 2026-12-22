@@ -1,7 +1,6 @@
 {
   "manifest_version": 3,
   "name": "Claude Inbox",
-  "version": "0.1.0",
   "description": "Cross-project inbox of Claude Code threads waiting for your answer.",
   "permissions": ["storage"],
   "content_scripts": [

@@ -53,6 +53,7 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 }
 .filters { display: flex; gap: 6px; margin: 10px 14px; }
 .search, .projects { flex: 1 1 0; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; font: inherit; }
+.list:focus, .tabs:focus { outline: none; }
 .list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
 .thread { position: relative; display: flex; gap: 10px; padding: 8px; margin-bottom: 4px; border-radius: 6px; border-left: 3px solid transparent; }
 .thread:hover { background: var(--hover); }

@@ -27,7 +27,7 @@ export interface Thread {
   lastVisitedAt?: number;
   /** Exact URL the user opened the thread at, preferred over a guessed one. */
   url?: string;
-  /** Epoch ms when the extension last saw data about this thread. */
+  /** Epoch ms when the extension last learned something about this thread. */
   seenAt: number;
 }
 

@@ -6,12 +6,13 @@ const THREAD_IN_PATH = /\/((?:session|cse)_[A-Za-z0-9]+)/;
 /** claude.ai names one session `session_X` or `cse_X` depending on the endpoint: keep a single spelling. */
 export const canonicalId = (id: string): string => id.replace(/^cse_/, 'session_');
 
-export interface Location {
+/** What an address points at. */
+export interface Place {
   projectId?: string;
   threadId?: string;
 }
 
-export function parseUrl(href: string): Location {
+export function parseUrl(href: string): Place {
   let path: string;
   try {
     const u = new URL(href);

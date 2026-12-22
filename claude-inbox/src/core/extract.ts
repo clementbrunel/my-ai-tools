@@ -140,12 +140,12 @@ function toChat(o: Obj, id: string, now: number): ExtractedThread | undefined {
 export interface Extracted {
   threads: ExtractedThread[];
   projects: Project[];
-  tasks?: Task[];
+  tasks: Task[];
 }
 
 /** `pageProjectId`: the project the payload was requested for, when its URL names one. */
 export function extract(json: unknown, now = Date.now(), pageProjectId?: string): Extracted {
-  const out = { threads: [], projects: [], tasks: [] } as Required<Extracted>;
+  const out: Extracted = { threads: [], projects: [], tasks: [] };
   let nodes = 0;
 
   const walk = (v: unknown, depth: number, parentProjectId?: string) => {
@@ -199,7 +199,8 @@ export function extract(json: unknown, now = Date.now(), pageProjectId?: string)
 export function transcriptAt(json: unknown): number | undefined {
   if (!isObj(json)) return undefined;
   const events = (Array.isArray(json.data) ? json.data : [json]).filter(isObj);
-  if (!events.length || !('event_id' in events[0] && 'event_type' in events[0])) return undefined;
+  const [first] = events;
+  if (!first || !('event_id' in first && 'event_type' in first)) return undefined;
   return latest(...events.map((e) => e.created_at)) ?? 0;
 }
 
@@ -214,6 +215,8 @@ export function maskId(part: string): string {
   // Field names and URL segments are plain words: anything else (`secret:Ab+/`) is data used as a key.
   if (/[^\w.$-]/.test(part)) return '<id>';
   if (/\d{4,}/.test(part) || part.length > 32) return '<id>';
+  // Ids of any other kind (`env_01AbC…`): a long run mixing digits and capitals is no field name.
+  if (/[A-Za-z0-9]{12,}/.test(part) && /\d/.test(part) && /[A-Z]/.test(part)) return '<id>';
   return part;
 }
 

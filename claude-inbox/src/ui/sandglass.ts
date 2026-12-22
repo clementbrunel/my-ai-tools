@@ -1,5 +1,6 @@
 // A little Claude that empties like a sandglass until the next refresh of the projects. A click refreshes now.
 import { drawing } from './drawing';
+import { h } from './dom';
 import { refreshLabel } from './format';
 
 // Body, arms and legs, then the eyes as holes.
@@ -10,18 +11,15 @@ const REST_MS = 2000;
 
 /** Hidden until the first `start`, which fills it up again each time. */
 export function createSandglass(refresh: () => void) {
-  const element = document.createElement('button');
-  element.className = 'sandglass';
-  element.setAttribute('aria-label', 'Actualiser les projets');
-  element.hidden = true;
   const sand = drawing(CLAUDE, VIEW);
-  element.append(drawing(CLAUDE, VIEW), sand);
-  let running: Animation | undefined;
-  element.addEventListener('click', () => {
+  const click = () => {
     element.disabled = true;
     window.setTimeout(() => (element.disabled = false), REST_MS);
     refresh();
-  });
+  };
+  const element = h('button', { class: 'sandglass', 'aria-label': 'Actualiser les projets', click }, drawing(CLAUDE, VIEW), sand);
+  element.hidden = true;
+  let running: Animation | undefined;
 
   return {
     element,

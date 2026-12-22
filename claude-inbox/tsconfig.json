@@ -5,10 +5,15 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
     "types": ["chrome"]
   },
-  "include": ["src", "tests", "preview"]
+  "include": ["src", "preview"]
 }
