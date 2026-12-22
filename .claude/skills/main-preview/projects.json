@@ -28,7 +28,7 @@
       "watch": "claude-inbox",
       "artifact": { "slug": "d8a149f6-f12a-4429-a1b9-b18e3cd53ff6", "url": "https://claude.ai/artifact/TkXM6QUZ4gnhv6Vs5orpbX", "title": "Claude Inbox — aperçu de main" },
       "publish_mode": "replace",
-      "smoke": ["the panel is open and « En attente » lists 4 demo threads", "« Tâches planifiées » lists 2 tasks (×2 and ×3 runs)"],
+      "smoke": ["the panel is open and « En attente » lists 4 demo threads", "« Actifs » lists 2 scheduled tasks (×2 and ×3 runs)", "« Actifs » ends with « Tâches désactivées (1) », which unfolds 1 task"],
       "note": "Chrome extension: the preview mounts the real sidebar (src/ui) on fictitious data from claude-inbox/preview/, no chrome.* API. Needs Node >= 22.18 (build.ts runs under plain node)."
     }
   ],
