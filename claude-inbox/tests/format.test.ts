@@ -29,6 +29,15 @@ describe('projects', () => {
     expect(tile({ icon: '', color: '' })).toEqual({ path: DEFAULT_ICON, initial: 'S' });
   });
 
+  it('draws every icon as a single path', () => {
+    for (const [name, path] of Object.entries(ICONS)) expect(path, name).toMatch(/^M[-\d.\sa-z]+$/i);
+    expect(ICONS.Projects).toBe(DEFAULT_ICON);
+  });
+
+  it('knows every colour claude.ai offers', () => {
+    expect(Object.keys(COLORS).sort()).toEqual(['aqua', 'blue', 'gray', 'green', 'magenta', 'orange', 'red', 'violet', 'yellow']);
+  });
+
   it('falls back on the initial and a stable colour', () => {
     const tile = (over: Partial<Project>) => projectTile({ id: 'chan_1', seenAt: 0, ...over });
     expect(tile({}).initial).toBe('?');
