@@ -79,6 +79,8 @@ function configure(settings: Settings) {
 // Open on first load; afterwards the sidebar remembers the visitor's choice (when storage works).
 const ui = mountSidebar(
   {
+    // Handled below, with every other kind of click.
+    open: () => {},
     reset: () => ui.render(demoData()),
     refresh: refill,
     saveSettings: configure,

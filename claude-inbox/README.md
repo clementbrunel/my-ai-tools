@@ -25,7 +25,7 @@ Everything still runs on Anthropic's side. The extension only adds a panel on to
 - The sliders button in the panel's header opens the settings, which apply at once in every claude.ai tab:
   - how often projects are refreshed: every 30 seconds, 1 (default), 2, 5 or 10 minutes, or only when you click the little Claude;
   - the shortcut that opens and closes the panel: click it, then type the new one (Alt + a key, or Ctrl/Cmd + Shift + a key).
-- A click opens the thread in the current tab (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
+- A click opens the thread in the current tab, without reloading claude.ai (Ctrl/Cmd-click: new tab): beside its project's chat when it belongs to a
   project, else full page. A project's thread also opens full page until the project has been opened once.
 
 ## How it knows (and its limits)
@@ -35,7 +35,7 @@ claude.ai has no public API for this, so the extension reads what the web app lo
 1. `page-hook.js` runs in the page and copies the JSON responses **the web app already receives**
    (same origin, JSON, live streams included). It never changes a response. It sends a single
    request of its own: the web app's request for your project list, again, once a minute (see the settings) while the panel is open in a
-   visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again.
+   visible tab, or when you click the little Claude. It gives up after three failures, until claude.ai loads the list again or you follow a link of the panel.
 2. `content.js` looks in that JSON for anything shaped like a thread (`session_…`/`cse_…` ids) or a
    project (`chan_…` ids) and keeps its title, project, status, last activity and pending question.
 3. It also records the URL and time of each thread you open, so the link goes back to where you were and
@@ -46,6 +46,9 @@ project once) to populate it.** After that it stays up to date while you browse 
 Threads outside projects update live. claude.ai only loads the project list with the page, so the extension asks for it
 again every minute, or as often as you set it: the little Claude at the top of the panel empties until the next time, and a click on it
 refreshes at once.
+
+Links go through claude.ai's own router (TanStack Router, `window.__TSR_ROUTER__`), so only the content of the page
+changes. If claude.ai stops exposing it, or it does not know the page, links still work but load the whole page.
 
 All data stays in `chrome.storage.local`. Nothing is sent anywhere.
 
@@ -144,8 +147,8 @@ npm run build:preview   # static demo page with fictitious data → dist-preview
 |---|---|
 | `public/manifest.json` | MV3 manifest: two content scripts on `https://claude.ai/*`, `storage` permission only |
 | `build.ts` | Build script, run directly by Node.js (type-checked by `tsconfig.node.json`) |
-| `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage` |
+| `src/page-hook.ts` | Page-world script: forwards JSON responses with `postMessage`, opens the panel's links through claude.ai's router |
 | `src/content.ts` | Isolated script: extraction → storage, URL tracking, mounts the panel |
-| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `refresh`, `settings`, `project`, `url` |
+| `src/core/` | Pure logic: `extract` (shape matching), `classify` (waiting/working/…), `store` (merge rules), `list` (what each tab shows), `refresh`, `settings`, `project`, `navigate`, `url` |
 | `src/ui/` | Panel in a shadow root (`sidebar.ts`), its settings (`settings.ts`), its pure helpers (`format.ts`), project icons and colours (`icons.ts`, mostly from [Lucide](https://lucide.dev), see `public/LICENSE-lucide.txt`), what it remembers (`memory.ts`) and styles |
 | `preview/` | Static demo page: mounts the real panel on fictitious threads, no `chrome.*` API (the « aperçu de main » artifact) |

@@ -1,5 +1,6 @@
 // Runs in the page's own JS world: copies the JSON responses the web app already receives
 // to the extension. It never alters a response, and sends one request of its own (see the end).
+import { openInApp, type AppRouter } from './core/navigate';
 import { PROJECT_LIST } from './core/refresh';
 
 const SOURCE = 'claude-inbox';
@@ -130,6 +131,12 @@ function listening<T extends typeof WebSocket | typeof EventSource>(Original: T)
 }
 window.WebSocket = listening(window.WebSocket);
 window.EventSource = listening(window.EventSource);
+
+// A link followed in the panel: only this world can reach the app's router.
+window.addEventListener('message', (event) => {
+  if (event.source !== window || event.data?.source !== `${SOURCE}:open`) return;
+  openInApp(String(event.data.href), (window as { __TSR_ROUTER__?: AppRouter }).__TSR_ROUTER__, window.location);
+});
 
 // The only request the extension ever makes, at the content script's demand.
 window.addEventListener('message', (event) => {

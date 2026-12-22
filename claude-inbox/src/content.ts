@@ -3,9 +3,9 @@ import { extract, shapeOf, transcriptAt } from './core/extract';
 import { projectLooks } from './core/project';
 import { createRefresh, PROJECT_LIST } from './core/refresh';
 import { parseSettings, type Settings } from './core/settings';
-import { markSeen, mergeExtracted, recordMessages, recordRoot, recordShape, recordVisit, upgrade } from './core/store';
+import { loadedAt, markSeen, mergeExtracted, openThreads, recordMessages, recordRoot, recordShape, recordVisit, upgrade, type Transcripts } from './core/store';
 import { emptyInbox, type InboxData } from './core/types';
-import { chatOf, cleanTitle, parseUrl } from './core/url';
+import { cleanTitle, parseUrl } from './core/url';
 import { mountSidebar } from './ui/sidebar';
 
 const KEY = 'inbox';
@@ -65,12 +65,7 @@ async function flush() {
 
 // Inside a project the address names a thread by another kind of id, so a thread also counts as open
 // when the page loads its messages at that address.
-let transcripts = { href: '', ids: new Set<string>(), before: new Set<string>() };
-
-function openThreads(href: string): string[] {
-  const inUrl = parseUrl(href).threadId ?? chatOf(href);
-  return [...(inUrl ? [inUrl] : []), ...(transcripts.href === href ? transcripts.ids : [])];
-}
+let transcripts: Transcripts = { href: '', ids: new Set(), before: new Set() };
 
 const markAllSeen = (d: InboxData, ids: string[]): InboxData => ids.reduce((acc, id) => markSeen(acc, id), d);
 
@@ -93,13 +88,13 @@ window.addEventListener('message', (event) => {
     const listed = mergeExtracted(withShape, found);
     const merged = threadId && messagesAt ? recordMessages(listed, threadId, messagesAt) : listed;
     // Activity on the thread open in front of the user is already seen.
-    return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(location.href)) : merged;
+    return document.visibilityState === 'visible' ? markAllSeen(merged, openThreads(merged, location.href, transcripts)) : merged;
   });
 }, { signal });
 
 function seenAt(href: string) {
-  const ids = openThreads(href);
-  if (ids.length) change((d) => markAllSeen(d, ids));
+  const at = transcripts;
+  change((d) => markAllSeen(d, openThreads(d, href, at)));
 }
 
 // Back on the tab: whatever the open thread did meanwhile is now in front of the user.
@@ -108,21 +103,26 @@ document.addEventListener('visibilitychange', () => {
 }, { signal });
 
 let lastHref = '';
+let lastTitle: string | undefined;
 function trackLocation() {
-  if (location.href === lastHref) return;
+  if (location.href === lastHref) {
+    lastTitle = document.title;
+    return;
+  }
+  const previousTitle = lastTitle;
   const href = location.href;
   // The user saw the thread they are leaving up to now.
   if (lastHref) seenAt(lastHref);
   lastHref = href;
   const where = parseUrl(href);
   if (!where.projectId && !where.threadId) return;
-  // Give the SPA a moment to set the page title for the new route; if the user has already moved
-  // on, the title belongs to another page and the next route records its own visit.
+  // Give the SPA a moment to set the page title for the new route: until then it is still the previous
+  // page's. If the user has already moved on, the title belongs to another page and the next route
+  // records its own visit.
   window.setTimeout(() => {
     if (location.href !== href) return;
-    const visit = { href, ...where, title: cleanTitle(document.title) };
-    // A thread left just before can still be sending its messages: it is not the one open here.
-    const loadedHere = transcripts.href === href ? [...transcripts.ids].filter((id) => !transcripts.before.has(id)) : [];
+    const visit = { href, ...where, title: document.title === previousTitle ? undefined : cleanTitle(document.title) };
+    const loadedHere = loadedAt(href, transcripts);
     change((d) => recordRoot(recordVisit(d, visit), href, loadedHere));
   }, 1500);
 }
@@ -154,6 +154,10 @@ async function start() {
   if (pending.length) await scheduleFlush();
 
   const sidebar = mountSidebar({
+    open: (href) => {
+      window.postMessage({ source: 'claude-inbox:open', href }, location.origin);
+      refresh.resume();
+    },
     refresh: askProjects,
     saveSettings: (next) => chrome.storage.local.set({ [SETTINGS_KEY]: next }),
     reset: () => chrome.storage.local.set({ [KEY]: emptyInbox() }),
