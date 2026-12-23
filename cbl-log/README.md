@@ -4,7 +4,7 @@ Visualiseur de logs temps réel pour Windows, portage moderne et personnalisable
 suivi instantané de fichiers de toute taille, **rolling géré sans perte de ligne**, surlignage regex,
 filtres, parseurs de format, profils, vue fusionnée multi-fichiers.
 
-> **Statut : version 3.6.0.**
+> **Statut : version 3.6.1.**
 
 - [Cahier des charges fonctionnel](./docs/cahier-des-charges-fonctionnel.md)
 - [Dossier d'architecture](./docs/architecture.md)
@@ -131,15 +131,15 @@ télémétrie : c'est le compteur public de GitHub). Tableau rafraîchi à chaqu
 `node scripts/download-stats.mjs --write`. La version en cours de publication n'apparaît qu'à la release suivante.
 
 <!-- download-stats:start -->
-_Relevé du 2026-12-03._
+_Relevé du 2026-12-23._
 
 | Version | Publiée le | Installeur | Portable | Total |
 |---|---|---:|---:|---:|
+| 3.6.0 | 2026-12-03 | 8 | 3 | 11 |
 | 3.5.0 | 2026-11-30 | 6 | 3 | 9 |
 | 3.4.0 | 2026-11-25 | 6 | 2 | 8 |
 | 3.3.0 | 2026-11-23 | 5 | 1 | 6 |
 | 3.2.0 | 2026-11-03 | 7 | 1 | 8 |
-| 3.1.1 | 2026-11-03 | 2 | 1 | 3 |
 <!-- download-stats:end -->
 
 ### Conteneurs Docker (Docker Desktop)
