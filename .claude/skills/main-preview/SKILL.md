@@ -35,9 +35,10 @@ others):
 2. Published commit: `read_file` on the artifact (slug), path `preview-version.json`
    (`{commit, built}`). If it exists and `git merge-base --is-ancestor <last commit> <published
    commit>` succeeds, the project is up to date: note « à jour » and go to the next one.
-3. Otherwise build: `.claude/skills/main-preview/prepare-preview.sh <id> /home/user/preview-<id>`
-   — it prints `{page, files, commit}`. Stage under `/home/user` (the publish tool refuses files
-   under `/tmp`).
+3. Otherwise build: `.claude/skills/main-preview/prepare-preview.sh <id> <scratchpad>/preview-<id>`
+   — it prints `{page, files, commit}`. `<scratchpad>` is the absolute path of the session's
+   scratchpad directory: `publish_files` only attaches files from there or from the repo folder,
+   and refuses the rest of `/home/user` and `/tmp`.
 4. Smoke test the staged folder through a local `python3 -m http.server` (not `file://`) with
    Playwright: no page error, and each check listed in the project's `smoke`. If it fails, do not
    publish this project; note why.
