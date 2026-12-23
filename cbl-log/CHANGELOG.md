@@ -5,6 +5,13 @@ La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHu
 et affichée dans la fenêtre « Mise à jour disponible » de l'application : rédigez-la pour un
 utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
+## [3.6.1] — 2026-12-23
+
+- **Suivi de la fin du fichier** : le bouton « Suivre » (ou la touche Fin) ramène toujours en bas du log, même quand du texte est sélectionné. Sélectionner du texte met le suivi en pause, et le bouton l'indique au lieu de rester allumé sans effet.
+- **Nom d'onglet conservé** : un onglet renommé garde son nom dans « Fichiers récents », avec le chemin à côté, et le retrouve quand vous rouvrez le fichier.
+- **Changement de filtre plus net** : un indicateur de chargement s'affiche pendant l'application d'un filtre, d'un niveau ou d'une recherche, au lieu d'un affichage qui clignote.
+- **Boutons de niveaux plus clairs** : l'infobulle de chaque niveau dit si ses lignes sont affichées ou masquées, et ce que fait un clic.
+
 ## [3.6.0] — 2026-12-03
 
 - **Niveaux de log pour vos propres formats** : quand le format d'un log n'est pas reconnu, un point rouge sur le bouton des profils le signale et un clic sur un niveau grisé ouvre un assistant en 3 étapes : cliquez sur le niveau dans une ligne du fichier, associez chaque niveau trouvé à un niveau cbl-log, nommez le format. Le format est enregistré, lié au profil de l'onglet et pris en compte aussitôt, sans redémarrer.
