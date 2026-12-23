@@ -30,6 +30,18 @@ export interface TierUpdate {
 
 export const UPDATES: TierUpdate[] = [
   {
+    date: '2026-12-21',
+    summary: "Le réglage du 15 décembre renforce nettement le soin et le mana du Paladin Sacré, ainsi que la Discipline et le Chaman Restauration, et retouche les guerriers Armes et Fureur.",
+    patches: [
+      { label: 'Réglage des classes du 15 décembre (forum Blizzard)', href: 'https://us.forums.blizzard.com/en/wow/t/wow-forever-class-tuning-incoming-december-15/2447984' },
+      { label: 'Correctifs WoW Forever du 15 décembre (forum Blizzard)', href: 'https://eu.forums.blizzard.com/en/wow/t/wow-forever-hotfixes-december-15-2026/639885/25' },
+    ],
+    changes: [
+      { tab: 'soigneurs', id: 'hpal', label: 'Sacré (Paladin)', from: 'C', to: 'B',
+        note: "Horion sacré soigne deux fois plus, Éclair lumineux est renforcé et le mana tient bien mieux grâce à l'Illumination et au Serment de lumière gratuit." },
+    ],
+  },
+  {
     date: '2026-12-14',
     summary: "Le réglage des classes du 4 décembre réduit les dégâts de tous les chasseurs et met Salve (Volley) sous un temps de recharge de 30 s. Axeetech a mis à jour sa liste le 8 décembre.",
     patches: [

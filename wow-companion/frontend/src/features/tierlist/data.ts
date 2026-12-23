@@ -151,10 +151,10 @@ const HEALERS: TierSpec[] = [
     why: "B dans les classements raid, mais remonte en donjon : Mobalytics classe le prêtre (Sacré et Discipline) S en 5 joueurs. Mot de pouvoir : Bouclier protège instantanément le tank, Pénitence le soigne vite, et Dark Inspiration améliore la régénération de mana du groupe.",
     plus: ['Excellent soin de tank', 'Prévention des dégâts avec les boucliers', 'Infusion de puissance pour un DPS lanceur'],
     moins: ['Moins bon que Sacré quand plusieurs joueurs saignent', 'Pénitence est canalisée : il faut rester immobile', 'Talent ultime décevant'] },
-  { id: 'hpal', c: 'paladin', n: 'Sacré', ic: 'spell_holy_holybolt', t: 'C', r: 'heal', m: 'C', a: 'B', p: 'C',
-    why: "Sort sous-réglé : le guide donjon de Mobalytics doute qu'il passe les donjons de haut niveau qui demandent beaucoup de soin. Éclair lumineux est économe mais tape peu, et Lumière sacrée reste faible face aux kits des autres. Ses bénédictions sont son meilleur atout.",
-    plus: ['Bénédictions et buffs de groupe', 'Épuration, Bénédiction de liberté', 'Correct en soin de tank'],
-    moins: ['Burst et soin soutenu faibles', 'Light\'s Vigil demande de la préparation', 'Mauvais scaling actuellement'] },
+  { id: 'hpal', c: 'paladin', n: 'Sacré', ic: 'spell_holy_holybolt', t: 'B', r: 'heal', m: 'C', a: 'B', p: 'C',
+    why: "Fortement relevé par le réglage du 15 décembre : Horion sacré (Holy Shock) soigne deux fois plus de base, le bonus de Serment de lumière (Oath of Light) sur Horion sacré et Éclair lumineux (Flash of Light) grimpe et ne coûte plus de mana, et l'Illumination rend 70 % du coût des sorts. Il gagne à la fois du soin et de l'endurance sur les packs enchaînés ; les classements n'ont pas encore été mis à jour, d'où une montée prudente en B.",
+    plus: ['Horion sacré et Éclair lumineux nettement plus forts', 'Bien meilleure tenue du mana (Illumination, Serment de lumière gratuit)', 'Bénédictions, Épuration et Bénédiction de liberté'],
+    moins: ['Toujours moins de soin de groupe que le prêtre ou le druide', 'Light\'s Vigil demande de la préparation', 'Effet réel des renforcements encore à confirmer'] },
 ]
 
 export interface RoleTab {
