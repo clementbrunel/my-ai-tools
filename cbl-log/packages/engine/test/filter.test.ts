@@ -91,12 +91,15 @@ function expected(lines: string[], filter: LineFilter): { line: number; level: L
   return out;
 }
 
+/** A worker thread can take seconds to start on a loaded CI machine: only a really stuck one may be killed. */
+const STALL_MS = 15_000;
+
 async function open(lines: string[], options?: EngineServiceOptions) {
   const dir = await tempDir();
   const path = join(dir, "a.log");
   writeFileSync(path, lines.join("\n") + "\n");
   // small slices: many slice boundaries inside the file, so that the warm-up matters
-  const c = connect({ filter: { sliceBytes: 1500, maxWorkers: 3, stallMs: 3000, ...options?.filter }, ...options });
+  const c = connect({ filter: { sliceBytes: 1500, maxWorkers: 3, stallMs: STALL_MS, ...options?.filter }, ...options });
   const info = await c.ok("open", { path });
   return { ...c, tabId: info.tabId, path, dir };
 }
@@ -105,6 +108,8 @@ type Ctx = Awaited<ReturnType<typeof open>>;
 async function setFilter(ctx: Ctx, filter: LineFilter | null) {
   const { filterId } = await ctx.ok("setFilter", { tabId: ctx.tabId, filter, format: SPRING_BOOT });
   if (filterId) await waitFor(() => ctx.filterEvents(ctx.tabId).some((e) => e.id === filterId && e.done), "filter done");
+  // a failed scan is "done" too, with partial results: say so rather than compare them
+  expect(ctx.filterEvents(ctx.tabId).find((e) => e.id === filterId && e.done)?.error).toBeUndefined();
   return filterId;
 }
 
@@ -268,7 +273,7 @@ describe("filter over the archives loaded with the file", () => {
     const path = join(dir, "a.log");
     writeFileSync(path, live.join("\n") + "\n");
     files.push(live);
-    const c = connect({ filter: { sliceBytes: 1500, maxWorkers: 3, stallMs: 3000 } });
+    const c = connect({ filter: { sliceBytes: 1500, maxWorkers: 3, stallMs: STALL_MS } });
     const info = await c.ok("open", { path, historyHours: 1 });
     const ctx: Ctx = { ...c, tabId: info.tabId, path, dir };
     const filter: LineFilter = { levels: ["error"] };
