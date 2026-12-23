@@ -5,7 +5,7 @@ La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHu
 et affichée dans la fenêtre « Mise à jour disponible » de l'application : rédigez-la pour un
 utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
-## [3.6.1] — 2026-12-23
+## [3.7.0] — 2026-12-23
 
 - **Suivi de la fin du fichier** : le bouton « Suivre » (ou la touche Fin) ramène toujours en bas du log, même quand du texte est sélectionné. Sélectionner du texte met le suivi en pause, et le bouton l'indique au lieu de rester allumé sans effet.
 - **Nom d'onglet conservé** : un onglet renommé garde son nom dans « Fichiers récents », avec le chemin à côté, et le retrouve quand vous rouvrez le fichier.
