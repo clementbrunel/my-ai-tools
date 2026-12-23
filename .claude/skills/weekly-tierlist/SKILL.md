@@ -1,6 +1,6 @@
 ---
 name: weekly-tierlist
-description: Weekly review of wow-companion's WoW Forever dungeon tier list — scans balance patches / hotfixes and the reference tier lists published since the last review, moves specs in wow-companion/frontend/src/features/tierlist/data.ts when the evidence is solid, records the review in updates.ts (shown to players as « Revue du … »), runs the frontend checks and opens or updates a single PR labelled wow-companion — or does nothing when nothing moved. Republishes the MR preview artifact when the PR opens and the prod preview artifact once it is merged. Use when the weekly-tierlist routine fires, or when asked to "revoir la tier list", "mettre à jour la tier list donjons", "run weekly-tierlist".
+description: Weekly review of wow-companion's WoW Forever dungeon tier list — scans balance patches / hotfixes and the reference tier lists published since the last review, moves specs in wow-companion/frontend/src/features/tierlist/data.ts when the evidence is solid, records the review in updates.ts (shown to players as « Revue du … »), runs the frontend checks and opens or updates a single PR labelled wow-companion — or does nothing when nothing moved. Republishes the MR preview artifact when the PR opens (the prod preview of main belongs to the main-preview routine). Use when the weekly-tierlist routine fires, or when asked to "revoir la tier list", "mettre à jour la tier list donjons", "run weekly-tierlist".
 ---
 
 # Weekly tier list review (wow-companion)
@@ -11,7 +11,7 @@ when something is ambiguous, take the conservative option (keep the current tier
 the PR body and the recap.
 
 wow-companion is the **only** maintained copy of the tier list. The claude.ai artifacts are
-previews of the review PR and of `main` (Step 6), never a source.
+previews of the review PR (Step 6) and of `main` (main-preview routine), never a source.
 
 ## Routine entry point
 
@@ -52,7 +52,6 @@ Don't add rules to the stub: put them here.
    (`gh api "repos/clementbrunel/my-ai-tools/pulls?state=open&head=clementbrunel:wow-companion/tierlist-review"`).
    If one exists, this pass **continues it** (Step 5); its unmerged review entry is the one to
    amend, and "since the previous review" still means since `UPDATES[0].date` on `main`.
-4. Run the prod preview catch-up (Step 6c) now, from `main`.
 
 ## Step 2 — Scan the sources
 
@@ -97,7 +96,7 @@ pass where only source letters changed opens no PR; list those refreshes in the 
 ride along with the next real move.
 
 **Nothing moved → stop here**: no branch, no commit, no PR, no new entry in `updates.ts`, no MR
-preview (the Step 6c catch-up still runs). Go to Step 7 and say « rien n'a bougé ». (If last week's review PR is still open, leave it as is.)
+preview. Go to Step 7 and say « rien n'a bougé ». (If last week's review PR is still open, leave it as is.)
 
 ## Step 4 — Edit data.ts and updates.ts
 
@@ -154,17 +153,17 @@ preview (the Step 6c catch-up still runs). Go to Step 7 and say « rien n'a boug
 
 Two artifacts, both owned by the user:
 
-| Artifact | Shows | Updated |
+| Artifact | Shows | Updated by |
 |---|---|---|
-| **MR preview** https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8 | the review PR's head — opens on the tier list, title « Tier list — aperçu MR #N » | every time the review PR is opened or updated (Step 6a) |
-| **Prod preview** « WoW Forever Companion — aperçu » https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf | the whole app as on `main` | when the review PR is merged (Step 6b), and as a catch-up (Step 6c) |
+| **MR preview** https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8 | the review PR's head — opens on the tier list, title « Tier list — aperçu MR #N » | **this skill**, every time the review PR is opened or updated (Step 6a) |
+| **Prod preview** « WoW Forever Companion » https://claude.ai/artifact/DEzwBBEYfUWX66fNujzNsf | the whole app as on `main` | **not this skill**: the main-preview routine (`.claude/skills/main-preview/`) republishes it on every merged PR labelled `wow-companion`, plus its Sunday catch-up. Read it only as the source of `icons/*` (step 2 below); never publish to it from here. |
 
 **How to build and publish** (no CDN needed). `npm run build:preview` can't run here: its
 icon/map/persos scripts download from Blizzard's CDN, blocked from the cloud sandbox. But those
 files don't change with the tier list, and the prod artifact already hosts them. So:
 
-1. `.claude/skills/weekly-tierlist/prepare-preview.sh review <pr> <scratch>/preview` (or
-   `prod <scratch>/preview`) — builds the JS/CSS bundle from the checked-out commit, stages the
+1. `.claude/skills/weekly-tierlist/prepare-preview.sh review <pr> <scratch>/preview` (its
+   `prod` mode is used by the main-preview routine) — builds the JS/CSS bundle from the checked-out commit, stages the
    page, latin fonts and a `preview-version.json` (`{commit, built}`), and prints
    `{page, files}`: the local files to publish.
 2. On an update, files left out of `files` are **kept**, so the `icons/*`, `maps/*` and
@@ -174,9 +173,9 @@ files don't change with the tier list, and the prod artifact already hosts them.
    the prod preview: `"icons/icons-0.json": {"artifact": "<prod url>", "path": "icons/icons-0.json"}`.
 3. `Artifact` action `read` on the target url (required once per session before publishing to
    it), then publish: `file_path` = the staged `index.html`, `url` = the target artifact,
-   `files` = the map from steps 1–2, `label` = `main <short sha>` or `MR #<n> <short sha>`.
+   `files` = the map from steps 1–2, `label` = `MR #<n> <short sha>`.
    Old hashed bundle files stay too; they are harmless (the page only loads the names it
-   references). Verified on 2026-12-14: prod preview republished this way, 134 files, icons/maps/persos kept.
+   references). Verified on 2026-12-14 (on the prod preview, 134 files): files left out were kept.
 4. If a spec entering the list uses an icon that isn't in the prod artifact's `icons/*.json`, it
    shows without icon in the preview — say so in the PR body (« icône à ajouter avec
    `npm run build:preview` en local »). Never try to reach the CDN another way.
@@ -189,25 +188,8 @@ Right after Step 5, from the review branch: build in `review` mode with the PR n
 publish to the **MR preview**. Put the link in the PR body under **Aperçu**:
 « Aperçu de cette MR : https://claude.ai/artifact/UmnnqiyMrSYnHKrotFHpr8 (commit `<sha>`) ».
 
-Then subscribe the session to the PR (`subscribe_pr_activity`, owner `clementbrunel`, repo
-`my-ai-tools`, the PR number) so its merge wakes this session for Step 6b.
-
-### 6b — When the review PR is merged
-
-When the session is woken by the merge of the review PR: `git fetch origin && git checkout
-main && git pull`, build in `prod` mode, publish to the **prod preview**, then unsubscribe from
-the PR. If the PR was closed without merge, only unsubscribe. Final message for that wake-up:
-one line, « Aperçu prod mis à jour (commit `<sha>`) » or the failure and its cause.
-
-### 6c — Catch-up at the start of every pass
-
-The merge wake-up can be missed (session reclaimed, merge done long after). So at the start of
-every pass, right after Step 1 and **even if nothing moves this week**: read the prod
-artifact's `preview-version.json` (`Artifact` action `read`, `path: "preview-version.json"`). If
-it is missing, or its `commit` is not the latest commit of `origin/main` touching
-`wow-companion/frontend` (`git log -1 --format=%H origin/main -- wow-companion/frontend`, then
-`git merge-base --is-ancestor <that commit> <preview commit>` must succeed), rebuild from
-`main` in `prod` mode and republish the prod preview. Mention it in the recap.
+Don't subscribe the session to the PR: nothing is left to do here once it is merged (the
+main-preview routine updates the prod preview).
 
 ## Step 7 — Final message
 
@@ -218,11 +200,10 @@ Checklist before the final message (mention in the recap anything left undone):
 - [ ] Every move backed by the Step 3 rule; doubts listed under « À surveiller ».
 - [ ] `summary` / `note` written for players, no internal details.
 - [ ] Checks run and green; PR created/updated with its `wow-companion` label confirmed.
-- [ ] MR preview republished and linked in the PR; session subscribed to the PR (6a).
-- [ ] Prod preview checked against `main`, republished if behind (6c).
+- [ ] MR preview republished and linked in the PR (6a).
 
 The session's last message is the recap sent as notification. Short, in French: the PR link
 and the MR preview link, the list of moves since the previous review (« Givre (Mage) A → B »,
-…) — or « rien n'a bougé, pas de PR » — whether the prod preview was caught up, the source
+…) — or « rien n'a bougé, pas de PR » — the source
 letters refreshed without a move (if any), and anything that could not be done (source
 unreachable, preview not republished, push refused…) with its cause. No narration of the steps.

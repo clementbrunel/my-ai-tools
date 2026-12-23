@@ -74,9 +74,9 @@ includes the mock.
 ## wow-companion specifics
 
 The bundle is the same as the weekly tier list routine's prod preview
-(`.claude/skills/weekly-tierlist/prepare-preview.sh prod`, see that skill's Step 6). That routine
-also catches the prod preview up on Thursdays; both write the same `preview-version.json`, so
-whichever runs second finds it up to date.
+(`.claude/skills/weekly-tierlist/prepare-preview.sh prod`, see that skill's Step 6). This
+routine is the only one that publishes the prod preview: the weekly tier list routine only
+updates its MR preview, and its merged review PRs (labelled `wow-companion`) trigger this one.
 
 ## Final message
 
