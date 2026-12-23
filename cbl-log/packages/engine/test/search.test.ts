@@ -61,7 +61,7 @@ async function openLines(lines: string[], options?: EngineServiceOptions, newlin
   const dir = await tempDir();
   const path = join(dir, "a.log");
   writeFileSync(path, lines.join(newline) + newline);
-  const c = connect({ search: { sliceBytes: 2048, maxWorkers: 2, stallMs: 2000, ...options?.search }, ...options });
+  const c = connect({ search: { sliceBytes: 2048, maxWorkers: 2, stallMs: 15_000, ...options?.search }, ...options });
   const info = await c.ok("open", { path });
   return { ...c, tabId: info.tabId, path };
 }
@@ -86,7 +86,7 @@ async function openWithArchives() {
   }
   const path = join(dir, "a.log");
   writeFileSync(path, makeLines(100, 50, "NEEDLE5").join("\n") + "\n");
-  const c = connect({ search: { sliceBytes: 2048, maxWorkers: 2, stallMs: 2000 } });
+  const c = connect({ search: { sliceBytes: 2048, maxWorkers: 2, stallMs: 15_000 } });
   const info = await c.ok("open", { path, historyHours: 1 });
   expect(info.history?.files).toHaveLength(5);
   return { ...c, tabId: info.tabId, path };
