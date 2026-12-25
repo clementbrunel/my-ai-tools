@@ -135,10 +135,10 @@
       ]
     },
     {
-      "name": "tv-photos",
+      "name": "cbl-media-droid",
       "status": "wip",
       "enabled": false,
-      "_note": "Appli Android sans bibliothèque : seuls Gradle, les plugins Android/Kotlin et JUnit sont versionnés. Gradle n'est pas géré par le script, et l'appli ne se compile que dans le workflow tv-photos (SDK Android absent des sessions cloud)."
+      "_note": "Appli Android sans bibliothèque : seuls Gradle, les plugins Android/Kotlin et JUnit sont versionnés. Gradle n'est pas géré par le script, et l'appli ne se compile que dans le workflow cbl-media-droid (SDK Android absent des sessions cloud)."
     }
   ]
 }
