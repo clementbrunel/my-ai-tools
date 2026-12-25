@@ -13,3 +13,6 @@ French in `INSTALLATION.md`.
 - Every action must work with the remote alone: arrows, OK, Back.
 - UI text is French, in `res/values/strings.xml`. When it changes, update `smoke/smoke.sh` and `INSTALLATION.md`.
 - Do not replace `sideload.keystore`: installed copies could no longer be updated.
+- `preview/` is a web reproduction of the screens, shown in the « Photos TV — aperçu » artifact (skill `main-preview`).
+  Texts, colours, sizes and icons are read from `res/`; when the keys or screens change in the Kotlin code, change
+  `preview/template.html` in the same PR.

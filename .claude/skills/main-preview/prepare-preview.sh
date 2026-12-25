@@ -50,6 +50,11 @@ PY
     PREVIEW_COMMIT=$commit PREVIEW_BUILT=$built npm run build:preview >&2
     stage_dist dist-preview
     ;;
+  tv-photos)
+    # Android app: a web reproduction of its screens, built from the app's own resources.
+    rm -rf "$out" && mkdir -p "$out"
+    PREVIEW_SOURCE=${PREVIEW_SOURCE:-main, commit ${commit:0:8}} node "$root/tv-photos/preview/build.mjs" "$out" >&2
+    ;;
   *) echo "unknown project: $tool (see $here/projects.json)" >&2; exit 2 ;;
 esac
 

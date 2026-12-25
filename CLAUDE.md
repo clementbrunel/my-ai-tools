@@ -62,8 +62,8 @@ of the tier list.
 ## Main preview routine
 
 A Claude routine fires on every PR merged into `main` labelled `my-money-hub`, `wow-companion`,
-`showcase` or `claude-inbox` (plus a Sunday-night catch-up) and runs `.claude/skills/main-preview/`: for each project listed in
-`.claude/skills/main-preview/projects.json` (my-money-hub, wow-companion, showcase, claude-inbox), when `main` moved
+`showcase`, `claude-inbox` or `tv-photos` (plus a Sunday-night catch-up) and runs `.claude/skills/main-preview/`: for each project listed in
+`.claude/skills/main-preview/projects.json` (my-money-hub, wow-companion, showcase, claude-inbox, tv-photos), when `main` moved
 in its watched folder, it rebuilds the static preview bundle and updates the project's « aperçu de
 main » artifact, so progress can be checked visually. A my-money-hub PR that changes an API call also
 updates `my-money-hub/frontend/src/preview/`.

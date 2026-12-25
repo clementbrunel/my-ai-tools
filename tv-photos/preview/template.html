@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photos TV — aperçu</title>
+<meta name="claude:search" content="Aperçu cliquable de Photos TV, une appli Android qui parcourt les photos et vidéos d'une clé USB sur la télé. On navigue avec une télécommande dessinée ou les flèches du clavier, sur des images fictives, et on simule une clé absente ou illisible. Un téléviseur sur un mur vert sapin. Maquette, démo, visionneuse, galerie.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#1d5a55;--floor:#17433f;--ink:#f3f7f3;--soft:#c3dad4;--key:#2c3136;--accent:#ffc857}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--wall:#123532;--floor:#0c2624}}
+:root[data-theme=dark]{--wall:#123532;--floor:#0c2624}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--wall);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{max-width:1240px;margin:auto;padding:20px 16px 28px;display:grid;gap:20px 32px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 4px}
+p{margin:0;color:var(--soft);max-width:70ch}
+a{color:var(--ink)}
+#tv:focus-visible{outline:2px solid #ffffff55;outline-offset:9px}
+#tv{position:relative;width:100%;max-width:calc((100vh - 230px)*16/9);min-width:min(100%,480px);margin-inline:auto;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:4px;box-shadow:0 0 0 7px #16191b,0 0 0 8px #3a4043,0 18px 30px 4px #0006}
+#stage{position:absolute;inset:0 auto auto 0;width:960px;height:540px;transform-origin:0 0;user-select:none;overflow:hidden;font:400 16px/1.33 Roboto,sans-serif}
+#stage>*{position:absolute;inset:0}
+[hidden]{display:none!important}
+.remote{justify-self:center;width:200px;padding:16px;border-radius:32px;background:linear-gradient(100deg,#24292d,#15181a);box-shadow:0 12px 24px #0005,inset 1px 1px 0 #ffffff22;display:grid;justify-items:center;gap:14px;align-self:center}
+.pad{position:relative;width:168px;height:168px;border-radius:50%;background:var(--key)}
+.pad button{position:absolute;background:none;display:grid;place-items:center;border-radius:14px}
+.pad button:active,.back:active{background:#4a525a}
+.pad svg{width:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+[data-k=up],[data-k=down]{left:52px;width:64px;height:48px}[data-k=up]{top:2px}[data-k=down]{bottom:2px}
+[data-k=left],[data-k=right]{top:52px;width:48px;height:64px}[data-k=left]{left:2px}[data-k=right]{right:2px}
+.pad [data-k=ok]{inset:52px;border-radius:50%;background:#15181a;font-weight:700}
+.back{background:var(--key);border-radius:24px;min-height:44px;padding:0 22px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0;margin-bottom:8px;font-weight:500}
+fieldset button{min-height:44px;padding:8px 14px;border-radius:8px;background:var(--floor)}
+fieldset button[aria-pressed=true]{background:var(--ink);color:#12302d;font-weight:500}
+#note{min-height:1.5em;color:var(--ink);font-weight:500;margin-top:12px}
+footer{font-size:14px;color:var(--soft)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) 200px}header,.below{grid-column:1/-1}}
+
+/* The app, in dp: the stage is a 960 × 540 dp television. */
+.browser{background:var(--c-background);color:var(--c-text)}
+.title{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{position:absolute}
+.tile{position:absolute;overflow:hidden;background:var(--c-tile);cursor:pointer}
+.tile>*{position:absolute}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .icon,.tile .badge{inset:0;display:grid;place-items:center}
+.tile .name{inset:auto 0 0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on::after{content:"";position:absolute;inset:0;border:4px solid var(--c-accent);border-radius:4px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:pre-line}
+.btn{background:var(--c-tile);border-radius:4px;font-weight:500;color:var(--c-text)}
+.btn.on{box-shadow:inset 0 0 0 4px var(--c-accent)}
+.viewer{background:#000;color:var(--c-text)}
+.viewer img,.viewer .film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.caption{position:absolute;left:50%;transform:translateX(-50%);white-space:pre}
+.dialog{background:#0009;display:grid;place-items:center}
+.dialog>div{width:440px;background:#303134;border-radius:12px;padding:28px;font-size:18px;color:#e8eaed;display:grid;gap:10px}
+.dialog button{padding:12px;border-radius:24px;background:#3c4043;font-size:16px}
+.dialog button.on{background:#e8eaed;color:#202124}
+.home{background:linear-gradient(160deg,#28323c,#101418);color:#fff;padding:210px 48px}
+.home b{display:block;font-size:18px;font-weight:500;margin-bottom:18px}
+.home img{width:200px;height:112px;border-radius:8px;outline:3px solid #fff;outline-offset:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Photos TV, aperçu</h1><p>Prends la télécommande : flèches, OK et Retour. Au clavier : flèches, Entrée et Échap.</p></header>
+<div id="tv" tabindex="0" role="application" aria-label="Écran de la télé"><div id="stage"></div></div>
+<div class="remote" role="group" aria-label="Télécommande">
+<div class="pad">
+<button data-k="up" aria-label="Haut"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+<button data-k="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button data-k="ok">OK</button>
+<button data-k="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button data-k="down" aria-label="Bas"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+</div>
+<button class="back" data-k="back">Retour</button>
+</div>
+<div class="below">
+<fieldset id="cases"><legend>Situation à simuler</legend></fieldset>
+<p id="note" role="status"></p>
+<footer>Reproduction web des écrans, pas l'appli elle-même. Images et noms de fichiers fictifs ; la lecture d'une vraie clé et des vidéos se teste avec l'APK. <span id="source"></span></footer>
+</div>
+</main>
+<script>
+{
+const APP = /*APP*/ null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const S = APP.strings, L = APP.layouts, B = L.browser, V = L.viewer;
+const dp = (v) => parseFloat(v) || 0;
+const color = (v) => {
+  if (v.startsWith('@color/')) return APP.colors[v.slice(7)];
+  const argb = v.match(/^#(..)(......)$/);
+  return argb ? `#${argb[2]}${argb[1]}` : v;
+};
+for (const [name, value] of Object.entries(APP.colors)) document.documentElement.style.setProperty(`--c-${name}`, color(value));
+
+// ---------- Sample pictures, drawn here ----------
+const rnd = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const skies = [['#7cc4ea', '#fbe8c6'], ['#f59a6b', '#ffe2a8'], ['#4f7fc4', '#c5e3f2'], ['#8d7cc3', '#fbc0a8']];
+function ridge(r, w, base, height, fill) {
+  let d = `M0 ${base}`, x = 0;
+  while (x < w) {
+    const step = w * (0.1 + r() * 0.14);
+    d += ` Q${x + step / 2} ${base - height * (0.4 + r())} ${x + step} ${base - r() * height * 0.3}`;
+    x += step;
+  }
+  return `<path fill="${fill}" d="${d} V9999 H0Z"/>`;
+}
+const scenes = {
+  sea(r, w, h, t) {
+    const y = h * 0.56, boat = w * (0.2 + r() * 0.4) + t * w * 0.01;
+    let waves = '';
+    for (let i = 0; i < 16; i++) waves += `<rect x="${(r() * w + t * 9) % w}" y="${y + 8 + r() * h * 0.26}" width="${w * 0.09}" height="3" rx="2" fill="#fff" opacity=".45"/>`;
+    return `<rect y="${y}" width="${w}" height="${h}" fill="#1f86a6"/><rect y="${y}" width="${w}" height="${h * 0.1}" fill="#4aa9bd"/>${waves}
+      <g transform="translate(${boat} ${y + h * 0.06 + Math.sin(t * 2) * 3}) scale(${h / 420})"><path d="M-46 0H52L34 22H-30Z" fill="#b8412f"/><path d="M2-6V-104L48-6Z" fill="#fff"/><path d="M-4-6V-88L-38-6Z" fill="#f3dcb0"/></g>
+      <path d="M0 ${h * 0.9}Q${w * 0.3} ${h * 0.8} ${w * 0.62} ${h * 0.91}T${w} ${h * 0.88}V${h}H0Z" fill="#efd39b"/>`;
+  },
+  mountain(r, w, h) {
+    const peak = (x, y, s) => `<path d="M${x - s} ${h * 0.75}L${x} ${y}L${x + s} ${h * 0.75}Z" fill="#6d7f9c"/><path d="M${x} ${y}L${x + s} ${h * 0.75}H${x + s * 0.15}Z" fill="#52637f"/><path d="M${x} ${y}l${s * 0.25} ${(h * 0.75 - y) * 0.25}l${-s * 0.14} ${-h * 0.03}l${-s * 0.12} ${h * 0.05}l${-s * 0.12} ${-h * 0.04}l${-s * 0.12} ${h * 0.02}Z" fill="#fff"/>`;
+    return peak(w * (0.7 + r() * 0.15), h * 0.3, w * 0.34) + peak(w * (0.25 + r() * 0.2), h * 0.18, w * 0.4) + ridge(r, w, h * 0.75, h * 0.1, '#4d8a55') + ridge(r, w, h * 0.92, h * 0.09, '#2f6a43');
+  },
+  snow(r, w, h, t) {
+    let trees = '', flakes = '';
+    for (let i = 0; i < 9; i++) { const x = (i + r() * 0.7) * w / 9, s = h * (0.12 + r() * 0.13), y = h * (0.74 + r() * 0.1); trees += `<path d="M${x} ${y - s * 2}l${s * 0.6} ${s * 2}h${-s * 1.2}Z" fill="#2c5a58"/><path d="M${x} ${y - s * 2}l${s * 0.3} ${s}l${-s * 0.3} ${-s * 0.2}l${-s * 0.3} ${s * 0.2}Z" fill="#f4fafc"/>`; }
+    for (let i = 0; i < 50; i++) flakes += `<circle cx="${r() * w}" cy="${(r() * h + t * 34) % h}" r="${1.5 + r() * 3}" fill="#fff"/>`;
+    return `<rect width="${w}" height="${h}" fill="#40557f"/><circle cx="${w * 0.8}" cy="${h * 0.2}" r="${h * 0.07}" fill="#fdf3cf"/>` + ridge(r, w, h * 0.72, h * 0.1, '#a9bfd8') + trees + ridge(r, w, h * 0.88, h * 0.06, '#eef5fa') + flakes;
+  },
+  balloons(r, w, h, t) {
+    const hues = ['#d9483b', '#f0a92e', '#2d7fb8', '#8a4fa3'];
+    let out = ridge(r, w, h * 0.86, h * 0.12, '#7fa65a') + ridge(r, w, h * 0.95, h * 0.07, '#557f45');
+    for (let i = 0; i < 4; i++) { const s = h * (0.07 + r() * 0.08), x = w * (0.14 + i * 0.24), y = h * (0.2 + r() * 0.35) - t * 2; out += `<g transform="translate(${x} ${y})"><path d="M${-s} 0A${s} ${s} 0 1 1 ${s} 0Q${s * 0.8} ${s * 0.8} ${s * 0.2} ${s * 1.4}H${-s * 0.2}Q${-s * 0.8} ${s * 0.8} ${-s} 0Z" fill="${hues[i]}"/><path d="M${-s * 0.35} ${-s * 0.93}Q${-s * 0.6} ${s * 0.5} ${-s * 0.1} ${s * 1.4}H${s * 0.1}Q${s * 0.6} ${s * 0.5} ${s * 0.35} ${-s * 0.93}Z" fill="#fff" opacity=".55"/><rect x="${-s * 0.17}" y="${s * 1.6}" width="${s * 0.34}" height="${s * 0.28}" fill="#6b4426"/></g>`; }
+    return out;
+  },
+  city(r, w, h) {
+    let out = '';
+    for (const [n, tone, top] of [[9, '#8893b5', 0.35], [7, '#3f4a70', 0.5]]) for (let i = 0; i < n; i++) {
+      const bw = w / n, x = i * bw, y = h * (top + r() * 0.2);
+      out += `<rect x="${x}" y="${y}" width="${bw * 0.94}" height="${h}" fill="${tone}"/>`;
+      if (n === 7) for (let k = 0; k < 15; k++) if (r() > 0.4) out += `<rect x="${x + bw * (0.14 + (k % 3) * 0.26)}" y="${y + h * (0.04 + Math.floor(k / 3) * 0.08)}" width="${bw * 0.14}" height="${h * 0.04}" fill="#ffdf8c"/>`;
+    }
+    return out;
+  },
+  flowers(r, w, h) {
+    let out = ridge(r, w, h * 0.55, h * 0.1, '#8fb964') + `<rect y="${h * 0.56}" width="${w}" height="${h}" fill="#5f9a4b"/>`;
+    for (let i = 0; i < 34; i++) { const y = h * (0.58 + (i / 34) * 0.4), s = h * 0.012 + (i / 34) * h * 0.035, x = r() * w, c = ['#e8453c', '#f7c332', '#fff', '#d873b5'][i % 4]; out += `<path d="M${x} ${y}v${s * 3}" stroke="#2f6a35" stroke-width="${s * 0.3}"/>` + [0, 72, 144, 216, 288].map((a) => `<circle cx="${x + Math.cos(a / 57.3) * s * 0.7}" cy="${y + Math.sin(a / 57.3) * s * 0.7}" r="${s * 0.6}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${s * 0.42}" fill="#7a4a1c"/>`; }
+    return out;
+  },
+};
+function picture(f, t = 0) {
+  const [w, h] = f.size, r = rnd(f.seed * 7919 + 13), sky = skies[f.seed % skies.length];
+  for (let i = 0; i < 4; i++) r();
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".7" stop-color="${sky[1]}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#s)"/><circle cx="${w * (0.2 + r() * 0.6)}" cy="${h * 0.2}" r="${h * 0.055}" fill="#fff6d5"/>${scenes[f.scene](r, w, h, t)}</svg>`;
+}
+const src = (f) => (f.src ??= `data:image/svg+xml,${encodeURIComponent(picture(f))}`);
+
+// ---------- Sample drives ----------
+let seed = 0;
+const P = (name, scene, size = [1200, 900]) => ({ kind: 'photo', name, scene, size, seed: ++seed });
+const M = (name, scene, seconds) => ({ kind: 'video', name, scene, seconds, size: [1280, 720], seed: ++seed });
+const D = (name, ...items) => ({ kind: 'folder', name, items });
+const tall = [900, 1200], wide = [1600, 900];
+const key = D('Clé USB SanDisk',
+  D('Bord de mer',
+    D('Port', P('IMG_0201.jpg', 'sea'), P('IMG_0202.jpg', 'sea', wide)),
+    ...Array.from({ length: 23 }, (_, i) => P(`IMG_${String(i + 101).padStart(4, '0')}.jpg`, ['sea', 'flowers', 'sea', 'balloons', 'city'][i % 5], i % 4 === 2 ? tall : [1200, 900]))),
+  D('Montagne', P('Lac.jpg', 'mountain', wide), P('Sentier.jpg', 'mountain', tall), P('Prairie.jpg', 'flowers'), P('Sommet.jpg', 'mountain'), M('Montgolfières.mp4', 'balloons', 38)),
+  D('Neige', P('DSC_1.jpg', 'snow'), P('DSC_2.jpg', 'snow', tall), M('DSC_3.mp4', 'snow', 95), P('DSC_10.jpg', 'snow', wide)),
+  D('Nouveau dossier'),
+  P('Champ de fleurs.jpg', 'flowers', wide),
+  { kind: 'photo', name: 'Fichier abîmé.jpg', broken: true },
+  M('Sortie en mer.mp4', 'sea', 72),
+  { kind: 'video', name: 'Vieille vidéo.avi', broken: true, seconds: 0 },
+  P('Ville le soir.jpg', 'city', wide));
+const disk = D('Disque USB Seagate', D('Archives', P('Scan 1.jpg', 'mountain'), P('Scan 2.jpg', 'city', tall)), P('Ballons.jpg', 'balloons', wide));
+const internal = D(S.internal_storage, D('Download'), D('Pictures', P('Capture.png', 'city', wide)));
+const cases = [
+  ['one', 'Une clé branchée', [key]],
+  ['two', 'Deux disques branchés', [key, disk]],
+  ['none', 'Aucune clé', []],
+  ['bad', 'Format illisible', []],
+  ['first', 'Premier lancement', [key]],
+];
+
+// ---------- State: BrowserActivity and ViewerActivity ----------
+let current = 'one', screen, path, tiles, sel, scroll, msg, allowed, dialogSel;
+let media, index, playing, paused, position, error, caption, captionTimer, clock;
+const drives = () => cases.find((c) => c[0] === current)[2];
+const note = (text = '') => { $('#note').textContent = text; };
+
+function launch() {
+  stopClock();
+  path = []; msg = null; tiles = []; screen = 'browser';
+  if (allowed) showDrives(true);
+  else { title = ''; screen = 'dialog'; dialogSel = 0; }
+  render();
+}
+let title = '';
+function showMessage(text, button, onClick) { tiles = []; msg = { text, button, onClick }; }
+function showDrives(openSingle) {
+  title = S.choose_drive;
+  const external = drives();
+  if (openSingle && external.length === 1) return openFolder(external[0]);
+  if (!external.length) {
+    return current === 'bad' ? showMessage(S.unreadable_drive)
+      : showMessage(S.no_drive, S.drive_missing, () => note('Sur la télé (Android 11 et plus), ce bouton ouvre le réglage « Accès à tous les fichiers ».'));
+  }
+  showTiles([...external, internal].map((d) => ({ label: d.name, icon: 'drive', open: () => openFolder(d) })), 0);
+}
+function openFolder(folder) {
+  if (path.length) path[path.length - 1].selected = sel;
+  path.push({ folder, selected: 0 });
+  showFolder();
+}
+function showFolder() {
+  const level = path[path.length - 1], items = level.folder.items;
+  title = path.map((l) => l.folder.name).join('  ›  ');
+  if (!items.length) return showMessage(S.empty_folder);
+  const files = items.filter((f) => f.kind !== 'folder');
+  showTiles(items.map((f) => ({ label: f.name, file: f, icon: f.kind === 'folder' ? 'folder' : null,
+    open: () => (f.kind === 'folder' ? openFolder(f) : openViewer(files, files.indexOf(f))) })), level.selected);
+}
+function showTiles(list, selected) { msg = null; tiles = list; sel = Math.min(selected, list.length - 1); scroll = 0; }
+
+function openViewer(files, i) { media = files; screen = 'viewer'; playing = false; show(i); }
+function show(i) { index = i; error = media[i].broken && media[i].kind === 'photo' ? S.cannot_show : ''; showPosition(); }
+function showPosition() { showCaption(`${index + 1} / ${media.length}   ${media[index].name}`); }
+function showCaption(text) {
+  caption = text;
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(() => { caption = ''; if (screen === 'viewer') render(); }, 3000);
+}
+const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const videoTime = () => `${time(position)} / ${time(media[index].seconds)}`;
+function stopClock() { clearInterval(clock); playing = false; }
+function startVideo() {
+  if (media[index].broken) { show(index); error = S.cannot_play; return; }
+  playing = true; paused = false; position = 0; caption = ''; error = '';
+  clock = setInterval(() => {
+    if (paused) return;
+    position += 0.1;
+    if (position >= media[index].seconds) { stopClock(); show(index); render(); } else film();
+  }, 100);
+}
+function viewerKey(k) {
+  const f = media[index], step = { left: -1, right: 1 }[k];
+  if (step && playing) { position = Math.max(0, Math.min(f.seconds, position + step * 10)); showCaption(videoTime()); }
+  else if (step) { if (media[index + step]) show(index + step); }
+  else if (k === 'ok') {
+    if (f.kind !== 'video') showPosition();
+    else if (!playing) startVideo();
+    else { paused = !paused; if (paused) showCaption(videoTime()); }
+  } else if (k === 'back') {
+    if (playing) { stopClock(); show(index); }
+    else { screen = 'browser'; sel = tiles.filter((t) => t.icon).length + index; }
+  }
+}
+function browserKey(k) {
+  const cols = +B.grid.numColumns, last = tiles.length - 1;
+  if (k === 'back') {
+    if (!path.length) { screen = 'home'; return note('Retour depuis le premier écran quitte l\'appli. OK pour la rouvrir.'); }
+    path.pop();
+    return path.length ? showFolder() : showDrives(false);
+  }
+  if (msg) { if (k === 'ok') msg.onClick?.(); return; }
+  if (k === 'ok') return tiles[sel].open();
+  if (k === 'left' && sel % cols) sel--;
+  if (k === 'right' && sel % cols < cols - 1 && sel < last) sel++;
+  if (k === 'up' && sel >= cols) sel -= cols;
+  if (k === 'down' && Math.floor(sel / cols) < Math.floor(last / cols)) sel = Math.min(sel + cols, last);
+}
+function answer(yes) {
+  screen = 'browser';
+  if (yes) { allowed = true; showDrives(true); }
+  else { title = S.app_name; showMessage(S.permission_needed, S.allow, () => { screen = 'dialog'; dialogSel = 0; }); }
+}
+function press(k) {
+  note();
+  if (screen === 'home') { if (k === 'ok') launch(); }
+  else if (screen === 'dialog') {
+    if (k === 'up' || k === 'left') dialogSel = 0;
+    if (k === 'down' || k === 'right') dialogSel = 1;
+    if (k === 'ok') answer(dialogSel === 0);
+    if (k === 'back') answer(false);
+  } else if (screen === 'viewer') viewerKey(k);
+  else browserKey(k);
+  render();
+}
+
+// ---------- Drawing, with the sizes of the Android layouts ----------
+const font = (v) => `font-size:${dp(v.textSize)}px;color:${color(v.textColor)}`;
+function browser() {
+  const r = B.root, g = B.grid, left = dp(r.paddingLeft), top = dp(r.paddingTop), width = 960 - left - dp(r.paddingRight);
+  const cols = +g.numColumns, gx = dp(g.horizontalSpacing), gy = dp(g.verticalSpacing), tw = (width - gx * (cols - 1)) / cols, th = dp(L.tile.root.height);
+  const gt = top + dp(g.marginTop), gh = 540 - gt, inner = gh - dp(g.paddingBottom);
+  if (tiles.length) {
+    const y = Math.floor(sel / cols) * (th + gy);
+    scroll = Math.max(Math.min(scroll, y), y + th - inner);
+    if (scroll < 0) scroll = 0;
+  }
+  const n = L.tile.name, bs = dp(L.tile.badge.width);
+  const cells = tiles.map((t, i) => {
+    const y = Math.floor(i / cols) * (th + gy) - scroll;
+    if (y + th <= 0 || y >= gh) return ''; // Like GridView, which drops the rows out of its bounds.
+    const f = t.file, img = t.icon ? `<div class="icon">${APP.icons[t.icon]}</div>` : f.broken ? '' : `<img alt="" src="${src(f)}">`;
+    return `<div class="tile${i === sel ? ' on' : ''}" data-i="${i}" style="left:${(i % cols) * (tw + gx)}px;top:${y}px;width:${tw}px;height:${th}px">${img}${f?.kind === 'video' ? `<div class="badge">${APP.icons.play.replace(/width="\d+" height="\d+"/, `width="${bs}" height="${bs}"`)}</div>` : ''}<div class="name" style="${font(n)};padding:${dp(n.padding)}px;background:${color(n.background)}">${esc(t.label)}</div></div>`;
+  }).join('');
+  const a = B.action, m = B.message;
+  const center = msg ? `<div class="center"><div style="${font(m)};line-height:${1.17 * m.lineSpacingMultiplier}">${esc(msg.text)}</div>${msg.button ? `<button tabindex="-1" class="btn on" data-press="ok" style="${font(a)};height:${dp(a.height)}px;margin-top:${dp(a.marginTop)}px;padding:0 ${dp(a.paddingLeft)}px">${esc(msg.button)}</button>` : ''}</div>` : '';
+  return `<div class="browser"><div class="title" style="left:${left}px;top:${top}px;width:${width}px;height:${dp(B.title.height)}px;line-height:${dp(B.title.height)}px;${font(B.title)};white-space:pre">${esc(title)}</div><div class="grid" style="left:${left}px;top:${gt}px;width:${width}px;height:${gh}px;overflow:${r.clipChildren === 'false' ? 'visible' : 'hidden'}">${cells}</div>${center}</div>`;
+}
+function viewer() {
+  const f = media[index], c = V.caption, size = dp(V.play.width);
+  const icon = f.kind === 'video' && !error && (!playing || paused);
+  return `<div class="viewer">${playing ? '<div class="film"></div>' : f.broken ? '' : `<img alt="" src="${src(f)}">`}${icon ? `<div class="center">${APP.icons.play.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`)}</div>` : ''}${error ? `<div class="center" style="${font(V.error)}">${esc(error)}</div>` : ''}${caption ? `<div class="caption" style="${font(c)};bottom:${dp(c.marginBottom)}px;padding:${dp(c.paddingTop)}px ${dp(c.paddingLeft)}px;background:${color(c.background)}">${esc(caption)}</div>` : ''}</div>`;
+}
+function film() { const el = $('.film'); if (el) el.innerHTML = picture(media[index], position).replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"'); }
+function render() {
+  const under = screen === 'dialog' ? '<div class="browser"></div>' : '';
+  $('#stage').innerHTML = screen === 'home' ? `<div class="home"><b>Vos applis</b><img data-press="ok" alt="${esc(S.app_name)}" src="${APP.banner}"></div>`
+    : screen === 'dialog' ? `${under}<div class="dialog"><div><span>Autoriser ${esc(S.app_name)} à accéder aux fichiers de votre appareil ?</span>${['Autoriser', 'Refuser'].map((t, i) => `<button tabindex="-1" data-answer="${i}" class="${i === dialogSel ? 'on' : ''}">${t}</button>`).join('')}</div></div>`
+    : screen === 'viewer' ? viewer() : browser();
+  if (playing) film();
+}
+
+// ---------- Page ----------
+$('#cases').insertAdjacentHTML('beforeend', cases.map(([id, label]) => `<button data-case="${id}">${label}</button>`).join(''));
+function choose(id) {
+  current = id; allowed = id !== 'first';
+  document.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.case === id));
+  note(id === 'first' ? 'La demande d\'autorisation est une fenêtre d\'Android : son aspect dépend de la télé.' : '');
+  launch();
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-k],[data-case],[data-i],[data-press],[data-answer]');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.k) press(d.k);
+  else if (d.case) choose(d.case);
+  else if (d.i) { sel = +d.i; press('ok'); }
+  else if (d.answer) { dialogSel = +d.answer; press('ok'); }
+  else press(d.press);
+});
+const keys = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back' };
+document.addEventListener('keydown', (e) => {
+  const k = keys[e.key];
+  if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === 'ok' && (e.repeat || e.target.closest?.('button,a'))) return;
+  e.preventDefault();
+  press(k);
+});
+const fit = new ResizeObserver(() => { $('#stage').style.transform = `scale(${$('#tv').clientWidth / 960})`; });
+fit.observe($('#tv'));
+if (APP.source) $('#source').textContent = `Version : ${APP.source}.`;
+choose('one');
+$('#tv').focus({ preventScroll: true });
+}
+</script>
+</body>
+</html>

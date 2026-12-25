@@ -30,6 +30,14 @@
       "publish_mode": "replace",
       "smoke": ["the panel is open and « En attente » lists 4 demo threads", "the button at the bottom left reads « Inbox (Mock) · 4 »", "« Actifs » starts with « Tâches planifiées (1) » (×2 runs)", "« Actifs » lists 1 unread project main chat (« Fil principal », blue dot)", "« Terminés » starts with « Tâches planifiées (1) » (×3 runs) and ends with « Tâches désactivées (1) », which unfolds 1 task"],
       "note": "Chrome extension: the preview mounts the real sidebar (src/ui) on fictitious data from claude-inbox/preview/, no chrome.* API. Needs Node >= 22.18 (build.ts runs under plain node)."
+    },
+    {
+      "id": "tv-photos",
+      "watch": "tv-photos",
+      "artifact": { "slug": "9cf52bf9-3eaa-458b-8fca-2ba1b53f551c", "url": "https://claude.ai/artifact/LP9PyYZDKbADYmLotCGiBm", "title": "Photos TV — aperçu" },
+      "publish_mode": "replace",
+      "smoke": ["the TV shows « Clé USB SanDisk » and its folders", "ArrowRight ×4 then Enter opens a photo full screen with the caption « 1 / 5   Champ de fleurs.jpg »", "Escape goes back to the folder"],
+      "note": "Android app: the preview is a web reproduction (tv-photos/preview/), not the app. Texts, colours, sizes and icons come from the Android resources; keys and screens are rewritten by hand in template.html. When BrowserActivity.kt or ViewerActivity.kt changed since the published commit, check that template.html still matches."
     }
   ],
   "not_covered": {
