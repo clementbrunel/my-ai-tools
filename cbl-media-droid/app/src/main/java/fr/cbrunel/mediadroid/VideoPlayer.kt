@@ -103,9 +103,16 @@ class VideoPlayer(context: Context, attributes: AttributeSet) : SurfaceView(cont
             audio.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
             newPlayer.prepareAsync()
         } catch (e: IOException) {
-            Log.w(TAG, "Cannot open $source (read by the app: $readByApp)", e)
-            onError(source, readByApp)
+            onOpenFailed(source, readByApp, e)
+        } catch (e: RuntimeException) {
+            // SecurityException, IllegalArgumentException or IllegalStateException, depending on the TV's player.
+            onOpenFailed(source, readByApp, e)
         }
+    }
+
+    private fun onOpenFailed(source: File, readByApp: Boolean, cause: Exception) {
+        Log.w(TAG, "Cannot open $source (read by the app: $readByApp)", cause)
+        onError(source, readByApp)
     }
 
     private fun onError(source: File, readByApp: Boolean) {

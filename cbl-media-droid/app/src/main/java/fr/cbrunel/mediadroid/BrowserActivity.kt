@@ -107,6 +107,7 @@ class BrowserActivity : Activity() {
     // Drives
 
     private fun onDrivesChanged() {
+        Images.clearCache()
         if (!canRead()) return
         when {
             path.isEmpty() -> showDrives(openSingleDrive = true)
@@ -177,7 +178,9 @@ class BrowserActivity : Activity() {
         if (requestCode != REQUEST_VIEWER || resultCode != RESULT_OK || data == null) return
         // Folders come first, media last, in the same order as in the viewer.
         val folders = tiles.count { it.entry?.kind == Kind.FOLDER }
-        grid.setSelection(folders + data.getIntExtra(ViewerActivity.EXTRA_INDEX, 0))
+        val position = folders + data.getIntExtra(ViewerActivity.EXTRA_INDEX, 0)
+        // The drive may have been unplugged meanwhile, and the folder replaced by the list of drives.
+        if (tiles.getOrNull(position)?.entry != null) grid.setSelection(position)
     }
 
     // Permissions
