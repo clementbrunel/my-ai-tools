@@ -19,6 +19,7 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 | `wow-companion/` | `wow-companion` | WoW Forever companion PWA (tier list, talent calculator, world map, characters via Blizzard armory) — React/Vite PWA + Java/Spring Boot backend | wip |
 | `spec-merger/` | `spec-merger` | Merges a project's Word spec with its JWAY JXML source into a single editable, version-tracked markdown (Java/Spring Boot + React + Postgres) | active |
 | `claude-inbox/` | `claude-inbox` | Chrome extension (MV3, TypeScript) adding a cross-project « waiting for you » inbox to the Claude Code web app — reads only what the page already loads, stores locally | wip |
+| `cbl-media-droid/` | `cbl-media-droid` | Minimal Android TV app browsing the photos and videos of a USB drive with the remote (Kotlin, built by GitHub Actions) | wip |
 
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
 (text added via HTML, never in the image). Generated/personal content goes in `perso/projets/`, which is git-ignored.
@@ -40,7 +41,7 @@ Each tool has its own `CLAUDE.md` (commands, pitfalls) that points to its README
 ## GitHub issues & PRs
 
 Every issue/PR gets a label matching the sub-project directory it belongs to (`ai-env-manager`,
-`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`, `wow-companion`, `claude-inbox`) so work stays filterable by tool in
+`mistral-chat`, `mottaret-watch`, `prono-core`, `my-house`, `showcase`, `wow-companion`, `claude-inbox`, `cbl-media-droid`) so work stays filterable by tool in
 this monorepo. See `.claude/skills/github-issue-pr/` for the convention and how to apply it.
 
 ## Weekly dependency routine

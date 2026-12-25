@@ -1,0 +1,127 @@
+name: cbl-media-droid – CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cbl-media-droid/**"
+      - ".github/workflows/cbl-media-droid.yml"
+  pull_request:
+    paths:
+      - "cbl-media-droid/**"
+      - ".github/workflows/cbl-media-droid.yml"
+
+permissions:
+  contents: read
+
+# A newer push replaces the run in progress, so that an older build is never published last.
+concurrency:
+  group: cbl-media-droid-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+    defaults:
+      run:
+        working-directory: cbl-media-droid
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # The secret is one line, "password:base64 of the PKCS12 keystore". It is missing on forks and Dependabot
+      # pull requests: the APK then gets a debug key, and is tested but not published.
+      - name: Read the signing key
+        id: key
+        env:
+          SIGNING: ${{ secrets.CBL_MEDIA_DROID_SIGNING }}
+        run: |
+          if [ -z "$SIGNING" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No signing key: the APK is signed with a debug key and will not be published."
+            exit 0
+          fi
+          password=${SIGNING%%:*}
+          echo "::add-mask::$password"
+          printf '%s' "${SIGNING#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/signing.p12"
+          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/signing.p12" >> "$GITHUB_ENV"
+          echo "SIGNING_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
+      - run: mv app/build/outputs/apk/release/app-release.apk cbl-media-droid.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cbl-media-droid
+          path: cbl-media-droid/cbl-media-droid.apk
+
+  # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 9, 11 and 14: before scoped storage, no "all files access" screen on TV, recent.
+        api-level: [28, 30, 34]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: cbl-media-droid
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: cbl-media-droid/smoke/smoke.sh cbl-media-droid.apk screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-api${{ matrix.api-level }}
+          path: screenshots
+
+  # One fixed download address, always the latest build that passed: see INSTALLATION.md.
+  publish:
+    needs: [build, smoke]
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    # main and pull requests share the same release.
+    concurrency: cbl-media-droid-publish
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: cbl-media-droid
+
+      - name: Replace the APK of the rolling pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: cbl-media-droid-latest
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
+            --title "CBL Media Droid (dernière version)" \
+            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md"
+          gh release upload "$TAG" cbl-media-droid.apk --clobber
