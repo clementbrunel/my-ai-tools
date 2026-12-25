@@ -109,6 +109,7 @@ expect "2 / 5"
 sleep 1
 shot 5-portrait
 key DPAD_RIGHT DPAD_RIGHT
+# photo 11.jpg is not a real picture.
 expect "Impossible"
 
 echo "--- Video"
