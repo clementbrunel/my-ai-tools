@@ -1,0 +1,99 @@
+name: tv-photos – CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tv-photos/**"
+      - ".github/workflows/tv-photos.yml"
+  pull_request:
+    paths:
+      - "tv-photos/**"
+      - ".github/workflows/tv-photos.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tv-photos
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
+      - run: mv app/build/outputs/apk/release/app-release.apk photos-tv.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photos-tv
+          path: tv-photos/photos-tv.apk
+
+  # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 9, 11 and 14: before scoped storage, no "all files access" screen on TV, recent.
+        api-level: [28, 30, 34]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: photos-tv
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          script: tv-photos/smoke/smoke.sh photos-tv.apk screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-api${{ matrix.api-level }}
+          path: screenshots
+
+  # One fixed download address, always the latest build that passed: see "Installer" in the README.
+  publish:
+    needs: smoke
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: photos-tv
+
+      - name: Replace the APK of the rolling pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: tv-photos-latest
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
+            --title "Photos TV (dernière version)" \
+            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/tree/main/tv-photos#installer-sur-la-télé"
+          gh release upload "$TAG" photos-tv.apk --clobber
