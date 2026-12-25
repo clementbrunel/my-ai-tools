@@ -1,6 +1,6 @@
 // Builds the static web preview of the app: a reproduction of its screens, not the app itself.
 //
-//   node tv-photos/preview/build.mjs <out-dir>
+//   node cbl-media-droid/preview/build.mjs <out-dir>
 //
 // Texts, colours, icons, sizes and the launcher banner are read from the Android resources, so they
 // follow the app by themselves. The behaviour (keys, screens) is rewritten by hand in template.html:
