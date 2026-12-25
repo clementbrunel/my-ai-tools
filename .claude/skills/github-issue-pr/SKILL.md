@@ -1,6 +1,6 @@
 ---
 name: github-issue-pr
-description: Create or update GitHub issues and pull requests (MRs) in the my-ai-tools monorepo, always attaching the right sub-project label (one per directory listed in the root CLAUDE.md table — currently ai-env-manager, mistral-chat, mottaret-watch, prono-core, my-house, my-money-hub, spec-merger) so work is traceable to the correct tool. Use whenever asked to open/file a GitHub issue, create a PR/MR, report a bug or feature request for one of this repo's tools, or to label/relabel existing issues and PRs — including French phrasing like "crée une issue", "ouvre une PR/MR", "ajoute un label", "rattache ce ticket à <tool>".
+description: Create or update GitHub issues and pull requests (MRs) in the my-ai-tools monorepo, always attaching the right sub-project label (one per directory listed in the root CLAUDE.md table — currently ai-env-manager, mistral-chat, mottaret-watch, prono-core, my-house, my-money-hub, showcase, cbl-log, wow-companion, spec-merger, claude-inbox, tv-photos) so work is traceable to the correct tool. Use whenever asked to open/file a GitHub issue, create a PR/MR, report a bug or feature request for one of this repo's tools, or to label/relabel existing issues and PRs — including French phrasing like "crée une issue", "ouvre une PR/MR", "ajoute un label", "rattache ce ticket à <tool>".
 ---
 
 # GitHub issues & PRs in this monorepo
@@ -31,8 +31,12 @@ as a result). As of the last time this skill was edited, the table has:
 - `prono-core`
 - `my-house`
 - `my-money-hub`
+- `showcase`
+- `cbl-log`
+- `wow-companion`
 - `spec-merger`
 - `claude-inbox`
+- `tv-photos`
 
 Treat that list as an example, not the source of truth — always re-check `CLAUDE.md` itself.
 
