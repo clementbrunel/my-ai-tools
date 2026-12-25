@@ -62,6 +62,12 @@ jobs:
           name: cbl-media-droid
           path: cbl-media-droid/cbl-media-droid.apk
 
+  # TEMPORARY: which emulator images exist.
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list --channel=3 | grep -E 'system-images;android-3[4-9]' | sort -u
+
   # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
   smoke:
     needs: build
@@ -74,7 +80,7 @@ jobs:
       fail-fast: false
       matrix:
         # Android 9, 11 and 14: before scoped storage, no "all files access" screen on TV, recent.
-        api-level: [28, 30, 34]
+        api-level: [28, 30, 34, 36]
     steps:
       - uses: actions/checkout@v5
 
