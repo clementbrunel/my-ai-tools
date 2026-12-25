@@ -6,7 +6,7 @@ set -euo pipefail
 apk=$1
 out=$2
 here=$(cd "$(dirname "$0")" && pwd)
-app=fr.cbrunel.tvphotos
+app=fr.cbrunel.mediadroid
 sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 mkdir -p "$out"
 
@@ -72,6 +72,9 @@ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.L
 sleep 4
 shot 1-permission
 tap 'permission_allow_button|permission_allow_all_button|text="(Allow|ALLOW|Allow all)"' || fail "no permission dialog"
+sleep 2
+# After a tap, Android swallows the first key press: it only switches back to remote-control mode.
+key DPAD_LEFT
 
 echo "--- The only drive opens by itself"
 expect "Vacances"

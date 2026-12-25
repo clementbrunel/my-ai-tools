@@ -1,6 +1,6 @@
-# tv-photos
+# cbl-media-droid
 
-**Photos TV**: a deliberately minimal Android TV app. Plug in a USB drive, browse its folders with the remote, look at the
+**CBL Media Droid**: a deliberately minimal Android TV app. Plug in a USB drive, browse its folders with the remote, look at the
 photos and videos full screen. No account, no library, no settings, no network access.
 
 **[Installer l'appli sur une télé ou une box (guide en français)](./INSTALLATION.md)**
@@ -20,12 +20,12 @@ cannot be published on the Play Store as is.
 
 ## Build
 
-GitHub Actions does it (`.github/workflows/tv-photos.yml`), no local setup needed:
+GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup needed:
 
 1. unit tests, lint and the signed release APK;
 2. `smoke/smoke.sh`: the APK driven with remote-control keys on Android TV 9, 11 and 14 emulators, with a simulated USB
    drive. Screenshots are kept as `screenshots-api*` artifacts;
-3. the APK is published in the `tv-photos-latest` pre-release, always at the same address. Pull request builds are published
+3. the APK is published in the `cbl-media-droid-latest` pre-release, always at the same address. Pull request builds are published
    there too, so that a change can be tried on the TV before it is merged.
 
 Locally, with the Android SDK: `./gradlew testReleaseUnitTest assembleRelease`.

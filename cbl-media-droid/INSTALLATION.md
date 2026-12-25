@@ -1,11 +1,11 @@
-# Installer Photos TV sur une télé ou une box Android
+# Installer CBL Media Droid sur une télé ou une box Android
 
 Pas besoin de PC. L'appli n'est pas sur le Play Store : on installe directement son fichier APK.
 
 **Lien de téléchargement (toujours la dernière version) :**
 
 ```
-https://github.com/clementbrunel/my-ai-tools/releases/download/tv-photos-latest/photos-tv.apk
+https://github.com/clementbrunel/my-ai-tools/releases/download/cbl-media-droid-latest/cbl-media-droid.apk
 ```
 
 Il faut Android 5.0 ou plus récent, sur Android TV, Google TV ou une box Android. Les télés Samsung (Tizen) et LG (webOS)
@@ -17,11 +17,11 @@ Choisissez l'une des trois méthodes. Les noms des menus varient un peu selon la
 
 La plus simple si votre téléphone accepte une clé USB (USB-C ou adaptateur).
 
-1. Sur le téléphone, ouvrez le lien ci-dessus et téléchargez `photos-tv.apk`.
+1. Sur le téléphone, ouvrez le lien ci-dessus et téléchargez `cbl-media-droid.apk`.
 2. Branchez la clé sur le téléphone et copiez-y le fichier avec l'appli Fichiers.
 3. Branchez la clé sur la télé.
 4. Sur la télé, ouvrez un gestionnaire de fichiers. S'il n'y en a pas, installez-en un depuis le Play Store.
-5. Ouvrez `photos-tv.apk` sur la clé, [autorisez l'installation](#autoriser-linstallation) si la télé le demande,
+5. Ouvrez `cbl-media-droid.apk` sur la clé, [autorisez l'installation](#autoriser-linstallation) si la télé le demande,
    puis choisissez **Installer**.
 
 ## Méthode 2 : directement depuis la télé
@@ -36,7 +36,7 @@ La plus simple si votre téléphone accepte une clé USB (USB-C ou adaptateur).
 
 1. Installez **Send files to TV** sur le téléphone **et** sur la télé, tous deux sur le même Wi-Fi.
 2. Sur le téléphone, téléchargez l'APK avec le lien ci-dessus.
-3. Ouvrez l'appli sur la télé (**Receive**), puis sur le téléphone (**Send**) et choisissez `photos-tv.apk`.
+3. Ouvrez l'appli sur la télé (**Receive**), puis sur le téléphone (**Send**) et choisissez `cbl-media-droid.apk`.
 4. Sur la télé, ouvrez le fichier reçu et installez-le. Un gestionnaire de fichiers peut être nécessaire.
 
 ## Autoriser l'installation
@@ -55,7 +55,7 @@ Google durcit progressivement ces installations : une télé récente peut deman
 
 ## Premier lancement
 
-1. Branchez la clé ou le disque, puis ouvrez **Photos TV**.
+1. Branchez la clé ou le disque, puis ouvrez **CBL Media Droid**.
 2. Acceptez l'accès aux fichiers.
 3. S'il n'y a qu'un disque, il s'ouvre tout seul.
 

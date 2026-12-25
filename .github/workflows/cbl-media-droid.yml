@@ -1,22 +1,22 @@
-name: tv-photos – CI
+name: cbl-media-droid – CI
 
 on:
   push:
     branches: [main]
     paths:
-      - "tv-photos/**"
-      - ".github/workflows/tv-photos.yml"
+      - "cbl-media-droid/**"
+      - ".github/workflows/cbl-media-droid.yml"
   pull_request:
     paths:
-      - "tv-photos/**"
-      - ".github/workflows/tv-photos.yml"
+      - "cbl-media-droid/**"
+      - ".github/workflows/cbl-media-droid.yml"
 
 permissions:
   contents: read
 
 # A newer push replaces the run in progress, so that an older build is never published last.
 concurrency:
-  group: tv-photos-${{ github.ref }}
+  group: cbl-media-droid-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: tv-photos
+        working-directory: cbl-media-droid
     steps:
       - uses: actions/checkout@v5
 
@@ -35,12 +35,12 @@ jobs:
           cache: gradle
 
       - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
-      - run: mv app/build/outputs/apk/release/app-release.apk photos-tv.apk
+      - run: mv app/build/outputs/apk/release/app-release.apk cbl-media-droid.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: photos-tv
-          path: tv-photos/photos-tv.apk
+          name: cbl-media-droid
+          path: cbl-media-droid/cbl-media-droid.apk
 
   # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
   smoke:
@@ -57,7 +57,7 @@ jobs:
 
       - uses: actions/download-artifact@v5
         with:
-          name: photos-tv
+          name: cbl-media-droid
 
       - name: Enable KVM
         run: |
@@ -72,7 +72,7 @@ jobs:
           arch: x86
           profile: tv_1080p
           disable-animations: true
-          script: tv-photos/smoke/smoke.sh photos-tv.apk screenshots
+          script: cbl-media-droid/smoke/smoke.sh cbl-media-droid.apk screenshots
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -80,27 +80,44 @@ jobs:
           name: screenshots-api${{ matrix.api-level }}
           path: screenshots
 
+      # TEMPORARY: contact sheet in the log, to review the screens from a session that cannot download artifacts.
+      - if: always()
+        run: |
+          pip install -q --break-system-packages pillow
+          python3 - <<'PY'
+          import base64, glob, io, math
+          from PIL import Image
+          files = sorted(glob.glob("screenshots/*.png"), key=lambda f: (len(f), f))
+          sheet = Image.new("RGB", (640 * 3, 366 * math.ceil(len(files) / 3)), "magenta")
+          for i, f in enumerate(files):
+              print(i, f)
+              sheet.paste(Image.open(f).convert("RGB").resize((640, 360)), (i % 3 * 640, i // 3 * 366))
+          out = io.BytesIO()
+          sheet.save(out, "JPEG", quality=70)
+          print("SHEET " + base64.b64encode(out.getvalue()).decode())
+          PY
+
   # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: smoke
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # main and pull requests share the same release.
-    concurrency: tv-photos-publish
+    concurrency: cbl-media-droid-publish
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: photos-tv
+          name: cbl-media-droid
 
       - name: Replace the APK of the rolling pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: tv-photos-latest
+          TAG: cbl-media-droid-latest
         run: |
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
-            --title "Photos TV (dernière version)" \
-            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/blob/main/tv-photos/INSTALLATION.md"
-          gh release upload "$TAG" photos-tv.apk --clobber
+            --title "CBL Media Droid (dernière version)" \
+            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md"
+          gh release upload "$TAG" cbl-media-droid.apk --clobber

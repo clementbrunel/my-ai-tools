@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Photos TV</string>
+    <string name="app_name">CBL Media Droid</string>
     <string name="choose_drive">Choisir un disque</string>
     <string name="internal_storage">Mémoire de la télé</string>
     <string name="usb_drive">Clé ou disque USB</string>

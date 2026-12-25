@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "tv-photos"
+rootProject.name = "cbl-media-droid"
 include(":app")

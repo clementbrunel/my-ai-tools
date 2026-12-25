@@ -1,4 +1,4 @@
-package fr.cbrunel.tvphotos
+package fr.cbrunel.mediadroid
 
 import java.io.File
 

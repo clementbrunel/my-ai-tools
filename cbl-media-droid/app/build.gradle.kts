@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "fr.cbrunel.tvphotos"
+    namespace = "fr.cbrunel.mediadroid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "fr.cbrunel.tvphotos"
+        applicationId = "fr.cbrunel.mediadroid"
         minSdk = 21
         // Deliberately 29: with requestLegacyExternalStorage, it is what lets the app read a USB drive
         // through plain file paths on every Android version. Android TV 11 and 12 have no "all files
