@@ -68,7 +68,8 @@ Google durcit progressivement ces installations : une télé récente peut deman
 
 1. Branchez la clé ou le disque, puis ouvrez **CBL Media Droid**.
 2. Acceptez l'accès aux fichiers. Les versions récentes d'Android posent la question en plusieurs fois.
-   Avec la version Android 13 et plus, choisissez **Autoriser**, activez l'accès à tous les fichiers, puis faites **Retour**.
+   Avec la version Android 13 et plus, choisissez **Autoriser**, activez l'accès pour **CBL Media Droid**, puis
+   faites **Retour**.
 3. S'il n'y a qu'un disque, il s'ouvre tout seul.
 
 | Touche | Dans les dossiers | Sur une photo | Sur une vidéo |

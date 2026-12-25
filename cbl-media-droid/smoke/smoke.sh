@@ -87,17 +87,18 @@ sleep 4
 shot 1-permission
 if [ "$access" = all-files ]; then
     expect "Autoriser"
-    key DPAD_CENTER
-    sleep 3
+    # A phone starts in touch mode, where the first key press is swallowed. On a TV, this one does nothing.
+    key DPAD_LEFT DPAD_CENTER
+    expect "Allow access to manage all files"
     shot 1-settings
-    echo "DIAG $(adb shell dumpsys activity activities | grep -m2 -E 'ResumedActivity')"
-    echo "DIAG $(screen | grep -oE '<node[^>]*>' | grep -E 'text="[^"]+"|checkable="true"|focused="true"' | grep -oE '(text|class|resource-id|bounds|focused|checkable|checked)="[^"]+"' | tr '\n' ' ')"
-    echo "DIAG $(adb logcat -d | grep -E 'START u0|ActivityNotFound|SecurityException' | tail -5)"
-    tap 'text="Allow access to manage all files"' || tap 'text="CBL Media Droid"' || fail "no all files access screen"
-    sleep 2
-    shot 1-settings-after
-    echo "DIAG $(screen | grep -oE '<node[^>]*>' | grep -E 'text="[^"]+"|checkable="true"' | grep -oE '(text|checked|bounds)="[^"]+"' | tr '\n' ' ')"
-    echo "DIAG $(adb shell appops get $app MANAGE_EXTERNAL_STORAGE)"
+    if screen | grep -q com.android.tv.settings; then
+        # The TV lists all apps, with this one selected.
+        key DPAD_CENTER
+    else
+        tap 'text="Allow access to manage all files"'
+    fi
+    expect 'checked="true"'
+    adb shell appops get "$app" MANAGE_EXTERNAL_STORAGE | grep -q allow || fail "the access is not given"
     key BACK
 else
     tap 'permission_allow_button|permission_allow_all_button|text="(Allow|ALLOW|Allow all)"' || fail "no permission dialog"
