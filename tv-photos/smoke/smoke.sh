@@ -57,8 +57,9 @@ volume=$(adb shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" {p
 [ -n "$volume" ] || fail "the virtual disk is not mounted"
 root=/mnt/media_rw/$volume
 adb shell mkdir -p "$root/Vacances" "$root/Vide"
-for file in "$here"/fixtures/*; do adb push "$file" "$root/Vacances/" > /dev/null; done
-adb push "$here/fixtures/photo 1.jpg" "$root/accueil.jpg" > /dev/null
+# adb cannot push straight to a FAT drive: it sets owners, which FAT does not have.
+adb push "$here/fixtures" /data/local/tmp/ > /dev/null
+adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/fixtures/photo 1.jpg' $root/accueil.jpg"
 adb shell ls -lR "$root"
 adb shell ls -l /storage
 
