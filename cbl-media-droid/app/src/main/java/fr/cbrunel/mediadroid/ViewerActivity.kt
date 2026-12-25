@@ -9,7 +9,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.VideoView
 
 /**
  * Shows the photos and videos of a folder full screen.
@@ -17,7 +16,7 @@ import android.widget.VideoView
  */
 class ViewerActivity : Activity() {
     private lateinit var photo: ImageView
-    private lateinit var video: VideoView
+    private lateinit var video: VideoPlayer
     private lateinit var play: View
     private lateinit var error: TextView
     private lateinit var caption: TextView
@@ -46,11 +45,10 @@ class ViewerActivity : Activity() {
         play = findViewById(R.id.play)
         error = findViewById(R.id.error)
         caption = findViewById(R.id.caption)
-        video.setOnCompletionListener { stopVideo() }
-        video.setOnErrorListener { _, _, _ ->
+        video.onFinished = ::stopVideo
+        video.onFailed = {
             stopVideo()
             showError(R.string.cannot_play)
-            true
         }
         val first = savedInstanceState?.getInt(EXTRA_INDEX) ?: intent.getIntExtra(EXTRA_INDEX, 0)
         show(first.coerceIn(0, media.lastIndex))
@@ -106,7 +104,7 @@ class ViewerActivity : Activity() {
     private fun step(direction: Int) {
         if (isPlaying) {
             val end = if (video.duration > 0) video.duration else Int.MAX_VALUE
-            val position = (video.currentPosition + direction * SKIP_MS).coerceIn(0, end)
+            val position = (video.position + direction * SKIP_MS).coerceIn(0, end)
             video.seekTo(position)
             showCaption(videoTime(position))
         } else if (index + direction in media.indices) {
@@ -122,9 +120,9 @@ class ViewerActivity : Activity() {
         } else if (video.isPlaying) {
             video.pause()
             play.visibility = View.VISIBLE
-            showCaption(videoTime(video.currentPosition))
+            showCaption(videoTime(video.position))
         } else {
-            video.start()
+            video.resume()
             play.visibility = View.GONE
         }
     }
@@ -163,13 +161,12 @@ class ViewerActivity : Activity() {
         caption.visibility = View.GONE
         photo.visibility = View.GONE
         video.visibility = View.VISIBLE
-        video.setVideoPath(media[index].file.path)
-        video.start()
+        video.play(media[index].file)
     }
 
     private fun stopVideo() {
         isPlaying = false
-        video.stopPlayback()
+        video.stop()
         video.visibility = View.GONE
         photo.visibility = View.VISIBLE
         show(index)

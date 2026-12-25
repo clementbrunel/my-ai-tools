@@ -49,6 +49,18 @@ class MediaFilesTest {
     }
 
     @Test
+    fun `hides the empty folders that Android adds to a drive`() {
+        temp.newFolder("Music")
+        temp.newFolder("DCIM", ".thumbnails")
+        temp.newFolder("Pictures").resolve("a.jpg").createNewFile()
+        temp.newFolder("Vide")
+        assertEquals(
+            listOf("Pictures", "Vide"),
+            MediaFiles.list(temp.root, isDriveRoot = true).map { it.file.name },
+        )
+    }
+
+    @Test
     fun `returns nothing for an unplugged drive`() {
         assertEquals(emptyList<Entry>(), MediaFiles.list(temp.root.resolve("gone"), isDriveRoot = true))
     }

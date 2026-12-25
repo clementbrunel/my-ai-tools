@@ -29,7 +29,7 @@ const colors = values(read('values/styles.xml'), 'color');
 /** Attributes of every view of a layout, by id; the first element is "root". */
 function layout(name) {
   const views = {};
-  for (const [, body] of read(`layout/${name}.xml`).matchAll(/<\w+((?:\s+[\w:]+="[^"]*")+)\s*\/?>/g)) {
+  for (const [, body] of read(`layout/${name}.xml`).matchAll(/<[\w.]+((?:\s+[\w:]+="[^"]*")+)\s*\/?>/g)) {
     const attrs = Object.fromEntries(
       [...body.matchAll(/(?:android:)(\w+)="([^"]*)"/g)].map((m) => [m[1].replace(/^layout_/, ''), m[2]]),
     );

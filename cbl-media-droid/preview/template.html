@@ -316,7 +316,7 @@ function browser() {
 function viewer() {
   const f = media[index], c = V.caption, size = dp(V.play.width);
   const icon = f.kind === 'video' && !error && (!playing || paused);
-  return `<div class="viewer">${playing ? '<div class="film"></div>' : f.broken ? '' : `<img alt="" src="${src(f)}">`}${icon ? `<div class="center">${APP.icons.play.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`)}</div>` : ''}${error ? `<div class="center" style="${font(V.error)}">${esc(error)}</div>` : ''}${caption ? `<div class="caption" style="${font(c)};bottom:${dp(c.marginBottom)}px;padding:${dp(c.paddingTop)}px ${dp(c.paddingLeft)}px;background:${color(c.background)}">${esc(caption)}</div>` : ''}</div>`;
+  return `<div class="viewer">${playing ? '<div class="film"></div>' : f.broken ? '' : `<img alt="" src="${src(f)}">`}${icon ? `<div class="center">${APP.icons.play.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`)}</div>` : ''}${error ? `<div class="center"><div style="${font(V.error)};background:${color(V.error.background)};padding:${dp(V.error.padding)}px">${esc(error)}</div></div>` : ''}${caption ? `<div class="caption" style="${font(c)};bottom:${dp(c.marginBottom)}px;padding:${dp(c.paddingTop)}px ${dp(c.paddingLeft)}px;background:${color(c.background)}">${esc(caption)}</div>` : ''}</div>`;
 }
 function film() { const el = $('.film'); if (el) el.innerHTML = picture(media[index], position).replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"'); }
 function render() {

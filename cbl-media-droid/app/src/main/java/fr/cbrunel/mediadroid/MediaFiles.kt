@@ -18,6 +18,12 @@ object MediaFiles {
         "android", "lost.dir", "lost+found", "system volume information", "\$recycle.bin",
     )
 
+    /** Folders that Android 11 and later create, empty, on every drive that is plugged in. */
+    private val standardFolders = setOf(
+        "alarms", "audiobooks", "dcim", "documents", "download", "movies", "music", "notifications", "pictures",
+        "podcasts", "recordings", "ringtones",
+    )
+
     fun kindOf(name: String): Kind? = when (name.substringAfterLast('.', "").lowercase()) {
         in photos -> Kind.PHOTO
         in videos -> Kind.VIDEO
@@ -27,7 +33,7 @@ object MediaFiles {
     fun list(folder: File, isDriveRoot: Boolean): List<Entry> =
         folder.listFiles().orEmpty()
             .filterNot { it.name.startsWith(".") }
-            .filterNot { isDriveRoot && it.name.lowercase() in systemFolders }
+            .filterNot { isDriveRoot && isClutter(it) }
             .mapNotNull { file ->
                 val kind = if (file.isDirectory) Kind.FOLDER else kindOf(file.name)
                 kind?.let { Entry(file, it) }
@@ -36,6 +42,12 @@ object MediaFiles {
                 val foldersFirst = (a.kind != Kind.FOLDER).compareTo(b.kind != Kind.FOLDER)
                 if (foldersFirst != 0) foldersFirst else compareNatural(a.file.name, b.file.name)
             }
+
+    private fun isClutter(file: File): Boolean = when (file.name.lowercase()) {
+        in systemFolders -> true
+        in standardFolders -> file.list()?.all { it.startsWith(".") } ?: false
+        else -> false
+    }
 
     /** Compares runs of digits as numbers, so that "IMG 2" comes before "IMG 10". */
     fun compareNatural(a: String, b: String): Int {
