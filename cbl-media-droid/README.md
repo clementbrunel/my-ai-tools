@@ -10,7 +10,7 @@ photos and videos full screen. No account, no library, no settings, no network a
 - Kotlin on the plain Android framework, without any other library. Android 5.0 (API 21) and later.
 - `BrowserActivity` lists the drives, then folders as a grid. `ViewerActivity` shows photos and videos full screen.
 - `Storage.kt` finds the drives, `MediaFiles.kt` lists and sorts files, `Images.kt` decodes them at display size.
-- Videos use the TV's own player, so the supported formats depend on the TV.
+- `VideoPlayer.kt` plays videos with the TV's own player, so the supported formats depend on the TV.
 
 ### Why targetSdk 29
 

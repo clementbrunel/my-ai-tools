@@ -101,23 +101,6 @@ jobs:
           name: screenshots-api${{ matrix.api-level }}
           path: screenshots
 
-      # TEMPORARY: contact sheet in the log, to review the screens from a session that cannot download artifacts.
-      - if: always()
-        run: |
-          pip install -q --break-system-packages pillow
-          python3 - <<'PY'
-          import base64, glob, io, math
-          from PIL import Image
-          files = sorted(glob.glob("screenshots/*.png"), key=lambda f: (len(f), f))
-          sheet = Image.new("RGB", (640 * 3, 366 * math.ceil(len(files) / 3)), "magenta")
-          for i, f in enumerate(files):
-              print(i, f)
-              sheet.paste(Image.open(f).convert("RGB").resize((640, 360)), (i % 3 * 640, i // 3 * 366))
-          out = io.BytesIO()
-          sheet.save(out, "JPEG", quality=70)
-          print("SHEET " + base64.b64encode(out.getvalue()).decode())
-          PY
-
   # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: [build, smoke]

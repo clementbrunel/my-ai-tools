@@ -56,7 +56,7 @@ Google durcit progressivement ces installations : une télé récente peut deman
 ## Premier lancement
 
 1. Branchez la clé ou le disque, puis ouvrez **CBL Media Droid**.
-2. Acceptez l'accès aux fichiers.
+2. Acceptez l'accès aux fichiers. Les versions récentes d'Android posent la question en plusieurs fois.
 3. S'il n'y a qu'un disque, il s'ouvre tout seul.
 
 | Touche | Dans les dossiers | Sur une photo | Sur une vidéo |
