@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Drives the real APK with remote-control keys on an Android TV emulator, with a simulated USB drive.
-# Usage: smoke.sh <apk> <screenshot folder>. Expects a booted emulator as the only adb device.
+# Usage: smoke.sh <apk> <screenshot folder> [all-files]. With all-files, access is given in the system settings.
+# Expects a booted emulator as the only adb device.
 set -euo pipefail
 
 apk=$1
 out=$2
+access=${3:-dialog}
 here=$(cd "$(dirname "$0")" && pwd)
 app=fr.cbrunel.mediadroid
 sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
@@ -83,7 +85,32 @@ adb logcat -c
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n "$app/.BrowserActivity"
 sleep 4
 shot 1-permission
-tap 'permission_allow_button|permission_allow_all_button|text="(Allow|ALLOW|Allow all)"' || fail "no permission dialog"
+if [ "$access" = all-files ]; then
+    expect "Autoriser"
+    # A phone starts in touch mode, where the first key press is swallowed. On a TV, this one does nothing.
+    key DPAD_LEFT DPAD_CENTER
+    expect "Allow access to manage all files"
+    shot 1-settings
+    if screen | grep -q com.android.tv.settings; then
+        # The TV lists all apps, in no fixed order: go down to this one.
+        sleep 3
+        for _ in $(seq 10); do
+            selected=$(screen | sed 's/.*focused="true"//' | grep -oE 'text="[^"]+"' | head -1) || true
+            [ "$selected" != 'text="CBL Media Droid"' ] || break
+            key DPAD_DOWN
+        done
+        [ "$selected" = 'text="CBL Media Droid"' ] || fail "the app is not in the list"
+        key DPAD_CENTER
+    else
+        tap 'text="Allow access to manage all files"'
+    fi
+    sleep 1
+    shot 1-settings-after
+    adb shell appops get "$app" MANAGE_EXTERNAL_STORAGE | grep -q allow || fail "the access is not given"
+    key BACK
+else
+    tap 'permission_allow_button|permission_allow_all_button|text="(Allow|ALLOW|Allow all)"' || fail "no permission dialog"
+fi
 sleep 2
 # After a tap, Android swallows the first key press: it only switches back to remote-control mode.
 key DPAD_LEFT
