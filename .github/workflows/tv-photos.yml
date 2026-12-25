@@ -75,7 +75,7 @@ jobs:
           name: screenshots-api${{ matrix.api-level }}
           path: screenshots
 
-  # One fixed download address, always the latest build that passed: see "Installer" in the README.
+  # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: smoke
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -95,5 +95,5 @@ jobs:
         run: |
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
             --title "Photos TV (dernière version)" \
-            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/tree/main/tv-photos#installer-sur-la-télé"
+            --notes "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/blob/main/tv-photos/INSTALLATION.md"
           gh release upload "$TAG" photos-tv.apk --clobber
