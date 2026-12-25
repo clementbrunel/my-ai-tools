@@ -198,7 +198,9 @@ class BrowserActivity : Activity() {
         }
         title.setText(R.string.app_name)
         showMessage(R.string.permission_needed, R.string.allow) {
-            if (shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE)) askPermission()
+            val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE)
+            if (canAskAgain) askPermission()
             else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         }
     }

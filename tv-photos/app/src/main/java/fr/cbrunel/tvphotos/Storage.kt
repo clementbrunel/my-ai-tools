@@ -1,5 +1,6 @@
 package fr.cbrunel.tvphotos
 
+import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -22,8 +23,10 @@ class Storage(private val context: Context) {
             external[root.name] = Drive(root, label ?: context.getString(R.string.usb_drive), true)
         }
 
-        for (volume in volumes()) {
-            if (!volume.isPrimary) rootOf(volume)?.let { add(it, volume.getDescription(context)) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            for (volume in volumes()) {
+                if (!volume.isPrimary) rootOf(volume)?.let { add(it, volume.getDescription(context)) }
+            }
         }
         // Older versions, and vendor builds whose volume list is incomplete.
         for (parent in listOf("/storage", "/mnt/media_rw", "/mnt/usb")) {
@@ -35,15 +38,16 @@ class Storage(private val context: Context) {
     }
 
     /** True when a drive is plugged in but its file system is unknown to the TV. */
-    fun hasUnreadableDrive(): Boolean = volumes().any {
-        it.state == Environment.MEDIA_UNMOUNTABLE || it.state == Environment.MEDIA_NOFS
+    fun hasUnreadableDrive(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+        return volumes().any { it.state == Environment.MEDIA_UNMOUNTABLE || it.state == Environment.MEDIA_NOFS }
     }
 
-    private fun volumes(): List<StorageVolume> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return emptyList()
-        return (context.getSystemService(Context.STORAGE_SERVICE) as StorageManager).storageVolumes
-    }
+    @TargetApi(Build.VERSION_CODES.N)
+    private fun volumes(): List<StorageVolume> =
+        (context.getSystemService(Context.STORAGE_SERVICE) as StorageManager).storageVolumes
 
+    @TargetApi(Build.VERSION_CODES.N)
     private fun rootOf(volume: StorageVolume): File? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return volume.directory
         // Hidden before Android 11, but present and allowed on every version from 7 to 10.
