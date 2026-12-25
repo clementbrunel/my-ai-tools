@@ -1,6 +1,6 @@
 ---
 name: main-preview
-description: Keeps the claude.ai "aperçu de main" artifacts of the personal projects (my-money-hub, wow-companion, showcase, claude-inbox — list in projects.json) in step with the main branch, so progress can be checked visually without any backend. Use when the main-preview routine fires (on a merged PR into main, or its weekly catch-up), after a frontend PR of one of those projects is merged, or when asked to "mettre à jour les aperçus", "republier l'aperçu de main", "run main-preview".
+description: Keeps the claude.ai "aperçu de main" artifacts of the personal projects (my-money-hub, wow-companion, showcase, claude-inbox, cbl-media-droid — list in projects.json) in step with the main branch, so progress can be checked visually without any backend. Use when the main-preview routine fires (on a merged PR into main, or its weekly catch-up), after a frontend PR of one of those projects is merged, or when asked to "mettre à jour les aperçus", "republier l'aperçu de main", "run main-preview".
 ---
 
 # Previews of `main`
@@ -18,7 +18,7 @@ into it (my-money-hub runs on fictitious data, see below).
 One routine, « Aperçus de main (tous projets) », with two triggers:
 
 - **GitHub event** `pull_request.closed`, base branch `main`, is merged `true`, labels one of
-  `my-money-hub`, `wow-companion`, `showcase`, `claude-inbox`: the preview follows each merge. The run's clone
+  `my-money-hub`, `wow-companion`, `showcase`, `claude-inbox`, `cbl-media-droid`: the preview follows each merge. The run's clone
   starts on the PR's head commit, so switch to `main` first. Only the project(s) named by the PR's
   labels are processed.
 - **Schedule**, Sunday 22:47 (Paris): catch-up of every project, in case a webhook was dropped
@@ -46,7 +46,7 @@ others):
    `shared_live` if its read mode is not `owner`), `mode` = the project's `publish_mode`,
    `files` = `index.html` + every entry of `files` with `as` = its key, `label` = `main <short
    sha>`. Never pass `title` (keeps it).
-   - `replace` (my-money-hub, showcase, claude-inbox): drops the old hashed bundles.
+   - `replace` (my-money-hub, showcase, claude-inbox, cbl-media-droid): drops the old hashed bundles.
    - `patch` (wow-companion): **must** stay patch — `icons/`, `maps/` and `persos/` are not
      rebuilt here (Blizzard CDN blocked) and only survive because they are not removed.
 
