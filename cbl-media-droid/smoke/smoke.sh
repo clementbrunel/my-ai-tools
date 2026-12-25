@@ -46,14 +46,23 @@ adb wait-for-device
 adb shell settings put global window_animation_scale 0
 
 echo "--- Simulated USB drive"
-adb shell sm set-virtual-disk true
-sleep 5
-disk=$(adb shell sm list-disks | tr -d '\r' | head -1)
+# A freshly booted emulator may take a while to answer: ask again until the disk, then its volume, are there.
+disk=
+for _ in $(seq 20); do
+    adb shell sm set-virtual-disk true || true
+    sleep 3
+    disk=$(adb shell sm list-disks | tr -d '\r' | head -1) || true
+    [ -z "$disk" ] || break
+done
 [ -n "$disk" ] || fail "no virtual disk"
 adb shell sm partition "$disk" public
-sleep 8
+volume=
+for _ in $(seq 20); do
+    sleep 3
+    volume=$(adb shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" {print $3}' | head -1) || true
+    [ -z "$volume" ] || break
+done
 adb shell sm list-volumes all
-volume=$(adb shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" {print $3}' | head -1)
 [ -n "$volume" ] || fail "the virtual disk is not mounted"
 adb shell ls -l /storage
 # Without root (Android 11 image), only the path that apps use is open.
