@@ -62,12 +62,6 @@ jobs:
           name: cbl-media-droid
           path: cbl-media-droid/cbl-media-droid.apk
 
-  # TEMPORARY: which emulator images exist.
-  images:
-    runs-on: ubuntu-latest
-    steps:
-      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list --channel=3 | grep -E 'system-images;android-3[4-9]' | sort -u
-
   # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
   smoke:
     needs: build
@@ -81,6 +75,13 @@ jobs:
       matrix:
         # Android 9, 11 and 14: before scoped storage, no "all files access" screen on TV, recent.
         api-level: [28, 30, 34, 36]
+        target: [android-tv]
+        arch: [x86]
+        include:
+          # No Android TV image of Android 17 yet: a phone image, on the same screen.
+          - api-level: "37.0"
+            target: google_apis
+            arch: x86_64
     steps:
       - uses: actions/checkout@v5
 
@@ -97,8 +98,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          target: android-tv
-          arch: x86
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           profile: tv_1080p
           disable-animations: true
           script: cbl-media-droid/smoke/smoke.sh cbl-media-droid.apk screenshots
@@ -112,7 +113,7 @@ jobs:
   # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: [build, smoke]
-    if: needs.build.outputs.signed == 'true'
+    if: false # TEMPORARY: experiment, not for the public link
     runs-on: ubuntu-latest
     # main and pull requests share the same release.
     concurrency: cbl-media-droid-publish

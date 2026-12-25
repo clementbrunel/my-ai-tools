@@ -13,7 +13,7 @@ android {
         // Deliberately 29: with requestLegacyExternalStorage, it is what lets the app read a USB drive
         // through plain file paths on every Android version. Android TV 11 and 12 have no "all files
         // access" screen, which targetSdk 30+ would require. The app is not meant for the Play Store.
-        targetSdk = 29
+        targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "0.1.0"
     }
