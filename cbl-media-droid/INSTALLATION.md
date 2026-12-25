@@ -8,6 +8,15 @@ Pas besoin de PC. L'appli n'est pas sur le Play Store : on installe directement 
 https://github.com/clementbrunel/my-ai-tools/releases/download/cbl-media-droid-latest/cbl-media-droid.apk
 ```
 
+**Android 13 ou plus récent :** cette autre version devrait éviter l'avertissement « conçue pour une ancienne version
+d'Android ». En échange, il faut [autoriser l'accès à tous les fichiers](#premier-lancement) dans les réglages.
+
+```
+https://github.com/clementbrunel/my-ai-tools/releases/download/cbl-media-droid-latest/cbl-media-droid-android13.apk
+```
+
+En cas de doute, prenez le premier lien : il marche partout. Les deux versions se remplacent l'une l'autre.
+
 Il faut Android 5.0 ou plus récent, sur Android TV, Google TV ou une box Android. Les télés Samsung (Tizen) et LG (webOS)
 ne sont pas des télés Android.
 
@@ -50,8 +59,8 @@ qui ouvre l'APK (Downloader ou le gestionnaire de fichiers) :
 - si ce réglage n'apparaît pas : **Paramètres > Système > À propos**, puis 7 appuis sur OK sur
   **Build de l'OS Android TV**, et revenez au réglage.
 
-Play Protect peut avertir que l'appli est inconnue ou prévue pour une ancienne version d'Android. C'est attendu : elle vise
-exprès une ancienne version pour pouvoir lire les clés USB sur toutes les télés. Ouvrez les détails du message pour
+Play Protect peut avertir que l'appli est inconnue ou prévue pour une ancienne version d'Android. C'est attendu : la version du
+premier lien vise exprès une ancienne version pour pouvoir lire les clés USB sur toutes les télés. Ouvrez les détails du message pour
 l'installer quand même.
 Google durcit progressivement ces installations : une télé récente peut demander des étapes en plus.
 
@@ -59,6 +68,7 @@ Google durcit progressivement ces installations : une télé récente peut deman
 
 1. Branchez la clé ou le disque, puis ouvrez **CBL Media Droid**.
 2. Acceptez l'accès aux fichiers. Les versions récentes d'Android posent la question en plusieurs fois.
+   Avec la version Android 13 et plus, choisissez **Autoriser**, activez l'accès à tous les fichiers, puis faites **Retour**.
 3. S'il n'y a qu'un disque, il s'ouvre tout seul.
 
 | Touche | Dans les dossiers | Sur une photo | Sur une vidéo |

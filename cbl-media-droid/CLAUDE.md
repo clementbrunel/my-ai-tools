@@ -4,12 +4,13 @@ Minimal Android TV photo/video browser for USB drives (Kotlin, no library). See 
 French in `INSTALLATION.md`.
 
 ```bash
-./gradlew testReleaseUnitTest lintRelease assembleRelease   # needs the Android SDK
+./gradlew testUniversalReleaseUnitTest lintUniversalRelease lintRecentRelease assembleRelease   # needs the Android SDK
 ```
 
 - Claude Code cloud sessions cannot reach dl.google.com by default: push and let the `cbl-media-droid – CI` workflow build.
 - Keep it minimal: no settings, no library, no network permission.
-- Do not raise `targetSdk` above 29: Android TV 11 and 12 could no longer read USB drives (see README).
+- Two builds: do not raise the `targetSdk` of `universal` above 29, Android TV 11 and 12 could no longer read USB drives.
+  `recent` (Android 13+) targets a newer version to avoid the installation warning (see README).
 - Every action must work with the remote alone: arrows, OK, Back.
 - UI text is French, in `res/values/strings.xml`. When it changes, update `smoke/smoke.sh` and `INSTALLATION.md`.
 - `preview/` is a web reproduction of the screens, shown in the « CBL Media Droid — aperçu » artifact (skill `main-preview`).

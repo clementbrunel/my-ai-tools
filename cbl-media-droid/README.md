@@ -12,27 +12,34 @@ photos and videos full screen. No account, no library, no settings, no network a
 - `Storage.kt` finds the drives, `MediaFiles.kt` lists and sorts files, `Images.kt` decodes them at display size.
 - `VideoPlayer.kt` plays videos with the TV's own player, so the supported formats depend on the TV.
 
-### Why targetSdk 29
+### Two builds
 
-Android TV 11 and 12 have no "all files access" screen, which apps targeting API 30+ need to read a USB drive by path.
-Targeting 29 with `requestLegacyExternalStorage` works with the ordinary file permission on every version. The cost: the app
-cannot be published on the Play Store as is, and Play Protect shows a warning at installation when the device runs an
-Android more than two versions newer (12L and later).
+| Build | APK | Android | targetSdk | Reads the drives with |
+|---|---|---|---|---|
+| `universal` | `cbl-media-droid.apk` | 5.0 and later | 29 | the ordinary file permission |
+| `recent` | `cbl-media-droid-android13.apk` | 13 and later | 35 | the "all files access" setting |
 
-Targeting 35 with the media permissions was tried (PR 664). Listing a folder by path then only returns the files that Android
-has already indexed: photos can be missing, without any error.
+They are the same app (package, key and version code): one installs over the other.
+
+- Android TV 11 and 12 have no "all files access" screen, which apps targeting API 30+ need to read a USB drive by path.
+  Targeting 29 with `requestLegacyExternalStorage` works with the ordinary file permission on every version. The cost: no
+  Play Store as is, and a Play Protect warning at installation on an Android more than two versions newer than the target.
+- `recent` exists to avoid that warning. Raise its `targetSdk` when Android moves on. Going above 35 also requires handling
+  edge-to-edge display and the new Back key callback.
+- The media permissions (`READ_MEDIA_*`) are not enough: listing a folder by path then only returns the files that Android
+  has already indexed, so photos can be missing without any error (tried in PR 664).
 
 ## Build
 
 GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup needed:
 
-1. unit tests, lint and the signed release APK;
-2. `smoke/smoke.sh`: the APK driven with remote-control keys on Android TV 9, 11, 14 and 16 emulators, and on Android 17
-   (phone image, there is none for TV yet), with a simulated USB drive. Screenshots are kept as `screenshots-api*` artifacts;
-3. the APK is published in the `cbl-media-droid-latest` pre-release, always at the same address. Pull request builds are published
+1. unit tests, lint and the two signed release APKs;
+2. `smoke/smoke.sh`: the APKs driven with remote-control keys, with a simulated USB drive: `universal` on Android TV 9, 11,
+   14 and 16, `recent` on Android TV 13 and 16, both on Android 17 (phone image, there is none for TV yet). Screenshots are kept as `screenshots-*` artifacts;
+3. the APKs are published in the `cbl-media-droid-latest` pre-release, always at the same addresses. Pull request builds are published
    there too, so that a change can be tried on the TV before it is merged.
 
-Locally, with the Android SDK: `./gradlew testReleaseUnitTest assembleRelease`.
+Locally, with the Android SDK: `./gradlew testUniversalReleaseUnitTest assembleRelease`.
 
 ### Signing key
 
