@@ -18,7 +18,7 @@ fail() {
     echo "FAILED (API $sdk): $1"
     shot failure || true
     screen || true
-    adb logcat -d -s AndroidRuntime:E || true
+    adb logcat -d -t 400 '*:I' | grep -vE 'uiautomator|AndroidRuntime.*(START|VM)' | cut -c1-300 || true
     exit 1
 }
 

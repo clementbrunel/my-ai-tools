@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
@@ -47,7 +48,8 @@ class ViewerActivity : Activity() {
         error = findViewById(R.id.error)
         caption = findViewById(R.id.caption)
         video.setOnCompletionListener { stopVideo() }
-        video.setOnErrorListener { _, _, _ ->
+        video.setOnErrorListener { _, what, extra ->
+            Log.w("ViewerActivity", "Cannot play ${media[index].file.path}: $what, $extra")
             stopVideo()
             showError(R.string.cannot_play)
             true
