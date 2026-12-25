@@ -16,7 +16,7 @@ A personal collection of AI development tools for inspecting, diagnosing, and op
 | [`cbl-log`](./cbl-log/) | Real-time Windows log viewer — modern, customizable take on BareTail with rolling-file support (Electron + TypeScript + React). v2.0.0 | active |
 | [`spec-merger`](./spec-merger/) | Merges a project's Word specification with its JWAY JXML source into a single, editable, version-tracked markdown — Java/Spring Boot + React + Postgres | active |
 | [`claude-inbox`](./claude-inbox/) | Chrome extension adding a cross-project inbox of Claude Code threads waiting for your answer to claude.ai — passive, local-only, no extra requests | wip |
-| [`tv-photos`](./tv-photos/) | Minimal Android TV app to browse the photos and videos of a USB drive with the remote — Kotlin, APK built by GitHub Actions | wip |
+| [`cbl-media-droid`](./cbl-media-droid/) | Minimal Android TV app to browse the photos and videos of a USB drive with the remote — Kotlin, APK built by GitHub Actions | wip |
 | [`wow-companion`](./wow-companion/) | WoW Forever companion PWA — dungeon tier list, talent calculator, world map, character gear via Blizzard armory (React/Vite PWA + Java/Spring Boot) | wip |
 
 ## Roadmap

@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Drives the real APK with remote-control keys on an Android TV emulator, with a simulated USB drive.
+# Usage: smoke.sh <apk> <screenshot folder>. Expects a booted emulator as the only adb device.
+set -euo pipefail
+
+apk=$1
+out=$2
+here=$(cd "$(dirname "$0")" && pwd)
+app=fr.cbrunel.mediadroid
+sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+mkdir -p "$out"
+
+shot() { adb exec-out screencap -p > "$out/api$sdk-$1.png"; }
+key() { for k in "$@"; do adb shell input keyevent "KEYCODE_$k"; sleep 1; done; }
+screen() { adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1; adb shell cat /data/local/tmp/ui.xml; }
+
+fail() {
+    echo "FAILED (API $sdk): $1"
+    shot failure || true
+    screen || true
+    adb logcat -d -s AndroidRuntime:E || true
+    exit 1
+}
+
+# Waits until the text is on screen.
+expect() {
+    for _ in $(seq 15); do
+        if screen | grep -qF "$1"; then echo "ok: $1"; return; fi
+        sleep 1
+    done
+    fail "« $1 » is not on screen"
+}
+
+# Taps the element whose text or id matches the expression.
+tap() {
+    local bounds
+    bounds=$(screen | grep -oE "<node[^>]*($1)[^>]*>" | head -1 | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
+    [ -n "$bounds" ] || return 1
+    read -r x1 y1 x2 y2 <<< "$bounds"
+    adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+adb root > /dev/null || true
+sleep 3
+adb wait-for-device
+adb shell settings put global window_animation_scale 0
+
+echo "--- Simulated USB drive"
+adb shell sm set-virtual-disk true
+sleep 5
+disk=$(adb shell sm list-disks | tr -d '\r' | head -1)
+[ -n "$disk" ] || fail "no virtual disk"
+adb shell sm partition "$disk" public
+sleep 8
+adb shell sm list-volumes all
+volume=$(adb shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" {print $3}' | head -1)
+[ -n "$volume" ] || fail "the virtual disk is not mounted"
+adb shell ls -l /storage
+# Without root (Android 11 image), only the path that apps use is open.
+root=/mnt/media_rw/$volume
+adb shell "test -w $root" || root=/storage/$volume
+adb shell mkdir -p "$root/Vacances" "$root/Vide"
+# adb cannot push straight to a FAT drive: it sets owners, which FAT does not have.
+adb push "$here/fixtures" /data/local/tmp/ > /dev/null
+adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/fixtures/photo 1.jpg' $root/accueil.jpg"
+adb shell ls -lR "$root"
+
+echo "--- First start: the permission is asked"
+adb install -r "$apk"
+adb logcat -c
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n "$app/.BrowserActivity"
+sleep 4
+shot 1-permission
+tap 'permission_allow_button|permission_allow_all_button|text="(Allow|ALLOW|Allow all)"' || fail "no permission dialog"
+sleep 2
+# After a tap, Android swallows the first key press: it only switches back to remote-control mode.
+key DPAD_LEFT
+
+echo "--- The only drive opens by itself"
+expect "Vacances"
+expect "accueil.jpg"
+shot 2-drive
+
+echo "--- Folder"
+key DPAD_CENTER
+expect "photo 1.jpg"
+expect "video 12.mp4"
+sleep 4
+shot 3-folder
+
+echo "--- Photos"
+key DPAD_CENTER
+sleep 2
+shot 4-photo
+key DPAD_RIGHT
+expect "2 / 5"
+sleep 1
+shot 5-portrait
+key DPAD_RIGHT DPAD_RIGHT
+expect "Impossible"
+
+echo "--- Video"
+key DPAD_RIGHT
+expect "5 / 5"
+shot 6-video
+key DPAD_CENTER
+sleep 4
+shot 7-playing
+key DPAD_CENTER
+expect "/ 0:20"
+key DPAD_RIGHT
+shot 8-paused
+key BACK
+expect "5 / 5"
+
+echo "--- Back to the folder, the drive, the drive list"
+key BACK
+expect "photo 1.jpg"
+shot 9-back
+key BACK
+expect "accueil.jpg"
+key DPAD_RIGHT DPAD_CENTER
+expect "Aucune photo"
+key BACK BACK
+expect "Choisir un disque"
+shot 10-drives
+key DPAD_CENTER
+expect "accueil.jpg"
+
+echo "--- Drive unplugged, then plugged back"
+id=$(adb shell sm list-volumes public | tr -d '\r' | awk '{print $1}' | head -1)
+adb shell sm unmount "$id"
+expect "Aucune cl"
+shot 11-unplugged
+adb shell sm mount "$id"
+expect "accueil.jpg"
+
+if adb logcat -d -s AndroidRuntime:E | grep -q "$app"; then fail "the app crashed"; fi
+echo "PASSED (API $sdk)"
