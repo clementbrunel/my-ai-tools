@@ -10,9 +10,9 @@ app=fr.cbrunel.mediadroid
 sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 mkdir -p "$out"
 
-shot() { adb exec-out screencap -p > "$out/api$sdk-$1.png"; }
+shot() { timeout 30 adb exec-out screencap -p > "$out/api$sdk-$1.png"; }
 key() { for k in "$@"; do adb shell input keyevent "KEYCODE_$k"; sleep 1; done; }
-screen() { adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1; adb shell cat /data/local/tmp/ui.xml; }
+screen() { timeout 30 adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1; adb shell cat /data/local/tmp/ui.xml; }
 
 fail() {
     echo "FAILED (API $sdk): $1"
@@ -66,7 +66,10 @@ adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/
 adb shell ls -lR "$root"
 
 echo "--- First start: the permission is asked"
-adb install -r "$apk"
+# Images with Play Protect would otherwise wait for an answer about an unknown app.
+adb shell settings put global verifier_verify_adb_installs 0
+adb shell settings put global package_verifier_enable 0
+timeout 120 adb install -r "$apk" || fail "the APK does not install"
 adb logcat -c
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -n "$app/.BrowserActivity"
 sleep 4
