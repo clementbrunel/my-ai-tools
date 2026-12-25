@@ -138,18 +138,24 @@ class ViewerActivity : Activity() {
         val height = resources.displayMetrics.heightPixels
         val cached = Images.cached(entry, width, height)
         photo.setImageBitmap(cached)
-        // Requests are served newest first: ask for the neighbours before the photo on screen.
-        for (neighbour in listOf(newIndex - 1, newIndex + 1)) {
+        if (cached != null) {
+            loadNeighbours(newIndex, width, height)
+            return
+        }
+        Images.load(entry, width, height, { index == newIndex }) { bitmap ->
+            if (index != newIndex || isPlaying) return@load
+            photo.setImageBitmap(bitmap)
+            if (bitmap == null && entry.kind == Kind.PHOTO) showError(R.string.cannot_show)
+            loadNeighbours(newIndex, width, height)
+        }
+    }
+
+    /** Only once the file on screen is ready, so that it never waits for them. */
+    private fun loadNeighbours(center: Int, width: Int, height: Int) {
+        for (neighbour in listOf(center - 1, center + 1)) {
             val next = media.getOrNull(neighbour) ?: continue
             if (Images.cached(next, width, height) == null) {
-                Images.load(next, width, height, { index == newIndex }) {}
-            }
-        }
-        if (cached == null) {
-            Images.load(entry, width, height, { index == newIndex }) { bitmap ->
-                if (index != newIndex || isPlaying) return@load
-                photo.setImageBitmap(bitmap)
-                if (bitmap == null && entry.kind == Kind.PHOTO) showError(R.string.cannot_show)
+                Images.load(next, width, height, { index == center }) {}
             }
         }
     }

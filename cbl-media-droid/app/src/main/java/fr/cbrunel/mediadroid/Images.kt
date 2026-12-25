@@ -33,6 +33,9 @@ object Images {
 
     fun cached(entry: Entry, width: Int, height: Int): Bitmap? = cache.get(key(entry, width, height))
 
+    /** To call when a drive comes or goes: it may come back with other files under the same names. */
+    fun clearCache() = cache.evictAll()
+
     /**
      * Calls [onReady] on the main thread, with null when the file cannot be decoded.
      * [isWanted] is read from the background just before decoding, to skip requests that became useless.
