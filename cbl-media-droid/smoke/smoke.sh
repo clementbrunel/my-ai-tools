@@ -92,12 +92,20 @@ if [ "$access" = all-files ]; then
     expect "Allow access to manage all files"
     shot 1-settings
     if screen | grep -q com.android.tv.settings; then
-        # The TV lists all apps, with this one selected.
+        # The TV lists all apps, in no fixed order: go down to this one.
+        sleep 3
+        for _ in $(seq 10); do
+            selected=$(screen | sed 's/.*focused="true"//' | grep -oE 'text="[^"]+"' | head -1) || true
+            [ "$selected" != 'text="CBL Media Droid"' ] || break
+            key DPAD_DOWN
+        done
+        [ "$selected" = 'text="CBL Media Droid"' ] || fail "the app is not in the list"
         key DPAD_CENTER
     else
         tap 'text="Allow access to manage all files"'
     fi
-    expect 'checked="true"'
+    sleep 1
+    shot 1-settings-after
     adb shell appops get "$app" MANAGE_EXTERNAL_STORAGE | grep -q allow || fail "the access is not given"
     key BACK
 else
