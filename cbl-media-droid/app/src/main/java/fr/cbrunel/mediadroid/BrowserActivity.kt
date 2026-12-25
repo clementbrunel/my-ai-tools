@@ -185,21 +185,12 @@ class BrowserActivity : Activity() {
 
     // Permissions
 
-    /** Android 13 replaced the permission to read files by one for each kind of media. */
-    private val readPermissions =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-
     private fun canRead() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-        readPermissions.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED } ||
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
+        checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     private fun askPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            requestPermissions(readPermissions, REQUEST_PERMISSION)
+            requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), REQUEST_PERMISSION)
         }
     }
 
@@ -211,7 +202,7 @@ class BrowserActivity : Activity() {
         title.setText(R.string.app_name)
         showMessage(R.string.permission_needed, R.string.allow) {
             val canAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                shouldShowRequestPermissionRationale(readPermissions[0])
+                shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE)
             if (canAskAgain) askPermission()
             else openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
         }

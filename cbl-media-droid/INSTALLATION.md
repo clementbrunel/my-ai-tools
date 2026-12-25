@@ -50,7 +50,9 @@ qui ouvre l'APK (Downloader ou le gestionnaire de fichiers) :
 - si ce réglage n'apparaît pas : **Paramètres > Système > À propos**, puis 7 appuis sur OK sur
   **Build de l'OS Android TV**, et revenez au réglage.
 
-Play Protect peut avertir que l'appli est inconnue ou prévue pour une ancienne version d'Android. C'est attendu.
+Play Protect peut avertir que l'appli est inconnue ou prévue pour une ancienne version d'Android. C'est attendu : elle vise
+exprès une ancienne version pour pouvoir lire les clés USB sur toutes les télés. Ouvrez les détails du message pour
+l'installer quand même.
 Google durcit progressivement ces installations : une télé récente peut demander des étapes en plus.
 
 ## Premier lancement

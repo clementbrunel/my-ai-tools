@@ -16,15 +16,19 @@ photos and videos full screen. No account, no library, no settings, no network a
 
 Android TV 11 and 12 have no "all files access" screen, which apps targeting API 30+ need to read a USB drive by path.
 Targeting 29 with `requestLegacyExternalStorage` works with the ordinary file permission on every version. The cost: the app
-cannot be published on the Play Store as is.
+cannot be published on the Play Store as is, and Play Protect shows a warning at installation when the device runs an
+Android more than two versions newer (12L and later).
+
+Targeting 35 with the media permissions was tried (PR 664). Listing a folder by path then only returns the files that Android
+has already indexed: photos can be missing, without any error.
 
 ## Build
 
 GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup needed:
 
 1. unit tests, lint and the signed release APK;
-2. `smoke/smoke.sh`: the APK driven with remote-control keys on Android TV 9, 11 and 14 emulators, with a simulated USB
-   drive. Screenshots are kept as `screenshots-api*` artifacts;
+2. `smoke/smoke.sh`: the APK driven with remote-control keys on Android TV 9, 11, 14 and 16 emulators, and on Android 17
+   (phone image, there is none for TV yet), with a simulated USB drive. Screenshots are kept as `screenshots-api*` artifacts;
 3. the APK is published in the `cbl-media-droid-latest` pre-release, always at the same address. Pull request builds are published
    there too, so that a change can be tried on the TV before it is merged.
 

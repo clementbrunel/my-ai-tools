@@ -73,12 +73,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 9, 11 and 14: before scoped storage, no "all files access" screen on TV, recent.
+        # Android 9, 11, 14 and 16: before scoped storage, no "all files access" screen on TV, recent ones.
         api-level: [28, 30, 34, 36]
         target: [android-tv]
         arch: [x86]
         include:
-          # No Android TV image of Android 17 yet: a phone image, on the same screen.
+          # There is no Android TV image of Android 17 yet: a phone image, with the screen of a TV.
           - api-level: "37.0"
             target: google_apis
             arch: x86_64
@@ -113,7 +113,7 @@ jobs:
   # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: [build, smoke]
-    if: false # TEMPORARY: experiment, not for the public link
+    if: needs.build.outputs.signed == 'true'
     runs-on: ubuntu-latest
     # main and pull requests share the same release.
     concurrency: cbl-media-droid-publish
