@@ -18,13 +18,17 @@ android {
         versionName = "0.1.0"
     }
 
-    signingConfigs {
-        // Not a secret: a fixed key committed on purpose, so that each build installs over the previous one.
-        create("sideload") {
-            storeFile = file("../sideload.keystore")
-            storePassword = "android"
-            keyAlias = "sideload"
-            keyPassword = "android"
+    // Set by CI from a repository secret. Without it, the debug key is used: good for tests, never published.
+    val signingKeystore = System.getenv("SIGNING_KEYSTORE")
+    if (signingKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(signingKeystore)
+                storeType = "PKCS12"
+                storePassword = System.getenv("SIGNING_PASSWORD")
+                keyAlias = "cbl-media-droid"
+                keyPassword = System.getenv("SIGNING_PASSWORD")
+            }
         }
     }
 
@@ -33,7 +37,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("sideload")
+            signingConfig = signingConfigs.getByName(if (signingKeystore != null) "release" else "debug")
         }
     }
 

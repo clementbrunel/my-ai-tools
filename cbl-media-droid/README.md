@@ -30,5 +30,8 @@ GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup
 
 Locally, with the Android SDK: `./gradlew testReleaseUnitTest assembleRelease`.
 
-`sideload.keystore` is committed on purpose and is not a secret: Android only installs an update over an app signed with the
-same key.
+### Signing key
+
+Android only installs an update over an app signed with the same key. The key is in the `CBL_MEDIA_DROID_SIGNING` repository
+secret: one line, `password:base64`, where the second part is a PKCS12 keystore (alias `cbl-media-droid`, same password for
+the store and the key). Without the secret, the APK is signed with a debug key and is not published.

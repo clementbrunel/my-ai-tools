@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
     defaults:
       run:
         working-directory: cbl-media-droid
@@ -33,6 +35,25 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
+
+      # The secret is one line, "password:base64 of the PKCS12 keystore". It is missing on forks and Dependabot
+      # pull requests: the APK then gets a debug key, and is tested but not published.
+      - name: Read the signing key
+        id: key
+        env:
+          SIGNING: ${{ secrets.CBL_MEDIA_DROID_SIGNING }}
+        run: |
+          if [ -z "$SIGNING" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No signing key: the APK is signed with a debug key and will not be published."
+            exit 0
+          fi
+          password=${SIGNING%%:*}
+          echo "::add-mask::$password"
+          printf '%s' "${SIGNING#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/signing.p12"
+          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/signing.p12" >> "$GITHUB_ENV"
+          echo "SIGNING_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
       - run: mv app/build/outputs/apk/release/app-release.apk cbl-media-droid.apk
@@ -99,8 +120,8 @@ jobs:
 
   # One fixed download address, always the latest build that passed: see INSTALLATION.md.
   publish:
-    needs: smoke
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [build, smoke]
+    if: needs.build.outputs.signed == 'true'
     runs-on: ubuntu-latest
     # main and pull requests share the same release.
     concurrency: cbl-media-droid-publish
