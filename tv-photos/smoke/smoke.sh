@@ -55,13 +55,15 @@ sleep 8
 adb shell sm list-volumes all
 volume=$(adb shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" {print $3}' | head -1)
 [ -n "$volume" ] || fail "the virtual disk is not mounted"
+adb shell ls -l /storage
+# Without root (Android 11 image), only the path that apps use is open.
 root=/mnt/media_rw/$volume
+adb shell "test -w $root" || root=/storage/$volume
 adb shell mkdir -p "$root/Vacances" "$root/Vide"
 # adb cannot push straight to a FAT drive: it sets owners, which FAT does not have.
 adb push "$here/fixtures" /data/local/tmp/ > /dev/null
 adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/fixtures/photo 1.jpg' $root/accueil.jpg"
 adb shell ls -lR "$root"
-adb shell ls -l /storage
 
 echo "--- First start: the permission is asked"
 adb install -r "$apk"
