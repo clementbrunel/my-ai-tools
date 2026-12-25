@@ -185,11 +185,22 @@ class BrowserActivity : Activity() {
 
     // Permissions
 
-    private fun canRead() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-        checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    /** True in the build for recent devices: the ordinary file permission no longer gives access to the drives. */
+    private fun needsAllFilesAccess() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        applicationInfo.targetSdkVersion >= Build.VERSION_CODES.R
+
+    private fun canRead() = when {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M -> true
+        needsAllFilesAccess() -> Environment.isExternalStorageManager()
+        else -> checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    }
 
     private fun askPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (needsAllFilesAccess()) {
+            // There is no dialog for this access, only a system settings screen.
+            title.setText(R.string.app_name)
+            showMessage(R.string.permission_needed, R.string.allow, ::openAllFilesSettings)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), REQUEST_PERMISSION)
         }
     }

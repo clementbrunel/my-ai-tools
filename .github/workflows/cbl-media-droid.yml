@@ -54,13 +54,15 @@ jobs:
           echo "SIGNING_PASSWORD=$password" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
-      - run: mv app/build/outputs/apk/release/app-release.apk cbl-media-droid.apk
+      - run: ./gradlew --no-daemon testUniversalReleaseUnitTest lintUniversalRelease lintRecentRelease assembleRelease
+      - run: |
+          mv app/build/outputs/apk/universal/release/app-universal-release.apk cbl-media-droid.apk
+          mv app/build/outputs/apk/recent/release/app-recent-release.apk cbl-media-droid-android13.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: cbl-media-droid
-          path: cbl-media-droid/cbl-media-droid.apk
+          path: cbl-media-droid/*.apk
 
   # The real APK, driven with remote-control keys on Android TV emulators with a simulated USB drive.
   smoke:
@@ -68,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
-      group: cbl-media-droid-smoke-${{ matrix.api-level }}-${{ github.ref }}
+      group: cbl-media-droid-smoke-${{ matrix.apk }}-${{ matrix.api-level }}-${{ github.ref }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -77,11 +79,29 @@ jobs:
         api-level: [28, 30, 34, 36]
         target: [android-tv]
         arch: [x86]
+        apk: [cbl-media-droid]
         include:
           # There is no Android TV image of Android 17 yet: a phone image, with the screen of a TV.
           - api-level: "37.0"
             target: google_apis
             arch: x86_64
+            apk: cbl-media-droid
+          # The build for Android 13 and later.
+          - api-level: 33
+            target: android-tv
+            arch: x86
+            apk: cbl-media-droid-android13
+            access: all-files
+          - api-level: 36
+            target: android-tv
+            arch: x86
+            apk: cbl-media-droid-android13
+            access: all-files
+          - api-level: "37.0"
+            target: google_apis
+            arch: x86_64
+            apk: cbl-media-droid-android13
+            access: all-files
     steps:
       - uses: actions/checkout@v5
 
@@ -102,15 +122,15 @@ jobs:
           arch: ${{ matrix.arch }}
           profile: tv_1080p
           disable-animations: true
-          script: cbl-media-droid/smoke/smoke.sh cbl-media-droid.apk screenshots
+          script: cbl-media-droid/smoke/smoke.sh ${{ matrix.apk }}.apk screenshots ${{ matrix.access }}
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots-api${{ matrix.api-level }}
+          name: screenshots-${{ matrix.apk }}-api${{ matrix.api-level }}
           path: screenshots
 
-  # One fixed download address, always the latest build that passed: see INSTALLATION.md.
+  # Fixed download addresses, always the latest build that passed: see INSTALLATION.md.
   publish:
     needs: [build, smoke]
     if: needs.build.outputs.signed == 'true'
@@ -124,7 +144,7 @@ jobs:
         with:
           name: cbl-media-droid
 
-      - name: Replace the APK of the rolling pre-release
+      - name: Replace the APKs of the rolling pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -137,8 +157,8 @@ jobs:
             echo "::notice::Build $published is already published, build $BUILD is older."
             exit 0
           fi
-          printf '%s\n\nBuild %s\n' "APK à installer sur une télé ou une box Android, remplacé à chaque nouvelle version. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md" "$BUILD" > notes.md
+          printf '%s\n\nBuild %s\n' "APK à installer sur une télé ou une box Android, remplacés à chaque nouvelle version : cbl-media-droid.apk pour tous les appareils, cbl-media-droid-android13.apk pour Android 13 et plus. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md" "$BUILD" > notes.md
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
             --title "CBL Media Droid (dernière version)" --notes-file notes.md
-          gh release upload "$TAG" cbl-media-droid.apk --clobber
+          gh release upload "$TAG" cbl-media-droid.apk cbl-media-droid-android13.apk --clobber
           gh release edit "$TAG" --notes-file notes.md
