@@ -193,15 +193,21 @@ fi
 shot 10-mpeg2
 
 echo "--- With VLC installed, the video opens in it"
-# The real one, from VideoLAN. Only an unreachable server skips this part.
+# The real one, from the mirrors listed on https://get.videolan.org/vlc-android/3.7.0/ with the checksum given there.
+# This part is only skipped when no mirror answers.
 if [ "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64 ]; then
-    vlc=x86_64 sum=26f449a5648b9b57c52f9a43783fa1ba01532320b1d780223dd1e9009af98d08
+    vlc=x86_64 sum=9a7bc6d6d2ea80fed207af48fa57c4ec820038eab7436432b47d94a642294d69
 else
-    vlc=x86 sum=faa28ac040ae387e107dd404abe720626265151dc4b6b04935c039f11da2ee6b
+    vlc=x86 sum=7d17e13b0a17f4f855d8b0139caf1dcaf582a2fa23c7016ddb2269628e544dc1
 fi
 in_front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -qF "$1"; }
-if curl -fsSL --retry 3 --max-time 120 -o vlc.apk "https://get.videolan.org/vlc-android/3.7.0/VLC-Android-3.7.0-$vlc.apk"; then
-    echo "$sum  vlc.apk" | sha256sum -c -
+rm -f vlc.apk
+for mirror in https://mirror.lstn.net/videolan https://mirrors.middlendian.com/videolan https://irltoolkit.mm.fcix.net/videolan-ftp; do
+    if curl -fsSL --max-time 60 -o vlc.apk "$mirror/vlc-android/3.7.0/VLC-Android-3.7.0-$vlc.apk"; then break; fi
+    rm -f vlc.apk
+done
+if [ -f vlc.apk ]; then
+    echo "$sum  vlc.apk" | sha256sum -c - || { sha256sum vlc.apk; head -c 300 vlc.apk | strings; fail "this is not the expected VLC"; }
     timeout 120 adb install vlc.apk
     key DPAD_LEFT DPAD_CENTER
     for _ in $(seq 20); do
