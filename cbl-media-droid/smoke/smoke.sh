@@ -224,7 +224,20 @@ if [ -f vlc.apk ]; then
         sleep 1
     done
     shot 10-vlc
-    [ -n "$picture" ] || { adb logcat -d -s VLC | tail -60; fail "VLC does not show the video"; }
+    if [ -z "$picture" ]; then
+        # Who closed it, and does it work the second time, or without this app?
+        adb logcat -d -b events | grep -E 'wm_|am_' | grep -E 'videolan|mediadroid' | cut -c1-250 | tail -60 || true
+        pid=$(adb shell pidof org.videolan.vlc | tr -d '\r') || true
+        adb logcat -d --pid="${pid:-0}" | grep -vE ' D VLC  ' | cut -c1-300 | tail -150 || true
+        in_front "$app" && key DPAD_CENTER
+        sleep 6
+        echo "second try: $(adb logcat -d -s VLC | grep -c 'original format sz 160x96')"
+        adb shell am start -W -a android.intent.action.VIEW -t 'video/*' -p org.videolan.vlc \
+            -d "file:///storage/$volume/Videos%20HS/2%20sound%20only.mov" || true
+        sleep 6
+        echo "without the app: $(adb logcat -d -s VLC | grep -c 'original format sz 160x96')"
+        fail "VLC does not show the video"
+    fi
     echo "ok: VLC shows the video"
     for _ in $(seq 5); do
         if in_front "$app"; then break; fi
