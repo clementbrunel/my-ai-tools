@@ -4,7 +4,7 @@ export type L10n = Record<Lang, string>
 export interface AppEntry {
   id: string
   name: string
-  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever'
+  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'tv'
   /** Generated poster (public/scenes/<id>.jpg) shown full-bleed behind the scene. Apps without one need an `art` in their scene component. */
   scene?: string
   /** width / height of `scene`. When set, scene overlays are anchored to the image (they stay on the same spot whatever the crop). */
@@ -97,6 +97,26 @@ export const apps: AppEntry[] = [
     tags: ['React', 'PWA', 'Spring Boot'],
     links: [],
     progress: { label: { fr: 'Mise en ligne en préparation', en: 'Going live soon' }, value: 0.8 },
+  },
+  {
+    id: 'cbl-media-droid',
+    name: 'CBL Media Droid',
+    stage: 'tv',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 40%, #a4513a 0%, #6b2f22 50%, #351610 100%)',
+      ink: '#fff1e4', punch: '#ffc857', punchInk: '#14171c', dark: true,
+      font: 'Inter,"Segoe UI",system-ui,sans-serif',
+    },
+    kind: { fr: 'App Android TV · bientôt', en: 'Android TV app · soon' },
+    headline: { fr: ['Branche ta clé USB.', 'Regarde tes photos.'], en: ['Plug in your USB drive.', 'Enjoy your photos.'] },
+    description: {
+      fr: 'Parcours les dossiers de ta clé à la télécommande, et regarde tes photos et vidéos en plein écran. Sans compte, sans réglages, sans accès à Internet.',
+      en: 'Browse the folders of your drive with the remote, and watch your photos and videos full screen. No account, no settings, no internet access. Interface in French.',
+    },
+    tags: ['Kotlin', 'Android TV'],
+    // no download link until there is a numbered release: the fixed APK link also serves unmerged PR builds
+    links: [],
+    progress: { label: { fr: 'Essai sur une vraie télé à venir', en: 'Real TV test to come' }, value: 0.8 },
   },
   {
     id: 'ai-env-manager',

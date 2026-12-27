@@ -11,5 +11,7 @@ export default function AppIcon({ id, size = 46 }: { id: string; size?: number }
   if (id === 'cbl-log') return <img className="ico" src="./icons/cbl-log.svg" alt="" width={size} height={size} style={s} />
   // the PWA icon (wow-companion/frontend/public/icon.svg)
   if (id === 'forever-companion') return <img className="ico" src="./icons/forever-companion.svg" alt="" width={size} height={size} style={s} />
+  // redrawn from the launcher icon (cbl-media-droid/app/src/main/res/mipmap-xhdpi/ic_launcher.png)
+  if (id === 'cbl-media-droid') return <img className="ico" src="./icons/cbl-media-droid.svg" alt="" width={size} height={size} style={s} />
   return <span className="ico" style={{ ...s, background: '#0b0f0c', border: '1px solid #2a4a34' }}><svg viewBox="0 0 24 24" width="62%"><path d="M5 8l5 4-5 4M12 17h7" stroke="#7dff9b" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
 }
