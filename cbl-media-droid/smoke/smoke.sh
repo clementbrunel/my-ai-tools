@@ -20,6 +20,7 @@ fail() {
     echo "FAILED (API $sdk): $1"
     shot failure || true
     screen || true
+    adb logcat -d -s VideoPlayer NuPlayer NuPlayerDecoder MediaCodec CCodec GenericSource | tail -60 | cut -c1-300 || true
     adb logcat -d -t 400 '*:I' | grep -vE 'uiautomator|AndroidRuntime.*(START|VM)' | cut -c1-300 || true
     exit 1
 }
@@ -175,10 +176,20 @@ key DPAD_RIGHT DPAD_CENTER
 expect "Image : format inconnu"
 expect "Son : AAC"
 shot 10-unknown-picture
-# MPEG-2 is known, but the emulators have no decoder for it.
+# MPEG-2 is known, but only some images have a decoder for it: the video must then play.
+mpeg2=$(adb shell dumpsys media.player | grep -oiE '[a-z0-9._]*mpeg2[a-z0-9._]*dec[a-z]*' | sort -u | tr '\n' ' ') || true
+echo "MPEG-2 decoders: ${mpeg2:-none}"
 key DPAD_RIGHT DPAD_CENTER
-expect "Image : MPEG-2, 160 × 96 (non géré)"
-shot 10-unsupported-picture
+if [ -z "$mpeg2" ]; then
+    expect "Image : MPEG-2, 160 × 96 (non géré)"
+else
+    # Past the moment when the app checks that there is a picture.
+    sleep 4
+    key DPAD_CENTER
+    expect "/ 0:12"
+    key BACK
+fi
+shot 10-mpeg2
 key BACK BACK BACK
 expect "Choisir un disque"
 shot 10-drives
