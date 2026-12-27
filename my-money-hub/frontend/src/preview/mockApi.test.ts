@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { describe, expect, it } from 'vitest'
-import type { Account, NetWorth, TransactionPage } from '@/types'
+import type { Account, Institution, NetWorth, TransactionPage } from '@/types'
 import { mockAdapter } from './mockApi'
 
 const api = axios.create({ baseURL: '/api', adapter: mockAdapter })
@@ -39,6 +39,15 @@ describe('preview mock API', () => {
     const aspsps = (await api.get('/enable-banking/aspsps', { params: { country: 'FR' } })).data
     expect(aspsps.length).toBeGreaterThan(0)
     await expect(api.post('/institutions/1/sync')).resolves.toBeDefined()
+  })
+
+  it('lists every Enable Banking institution among the available banks', async () => {
+    const aspsps = (await api.get<{ name: string }[]>('/enable-banking/aspsps', { params: { country: 'FR' } })).data
+    const names = aspsps.map((a) => a.name)
+    const { data } = await api.get<Institution[]>('/institutions')
+    const refs = data.filter((i) => i.connectorType === 'ENABLE_BANKING').map((i) => i.externalRef)
+    expect(refs.length).toBeGreaterThan(0)
+    expect(names).toEqual(expect.arrayContaining(refs))
   })
 
   it('rejects an unknown route with a 404 axios error', async () => {

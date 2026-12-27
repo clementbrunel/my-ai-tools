@@ -27,7 +27,8 @@ function institution(
     name,
     type,
     connectorType,
-    externalRef: connectorType === 'WOOB' ? 'bnp' : null,
+    // Enable Banking: the bank's name in the ASPSP list of mockApi.ts, checked by the connections panel.
+    externalRef: connectorType === 'WOOB' ? 'bnp' : connectorType === 'ENABLE_BANKING' ? name : null,
     externalCountry: connectorType === 'ENABLE_BANKING' ? 'FR' : null,
     sessionValidUntil: connected ? iso(new Date(today.getTime() + 80 * 86_400_000)) : null,
   }
