@@ -24,6 +24,8 @@ object Vlc {
             .setDataAndType(VideoProvider.uriOf(context, video), "video/*")
             .putExtra("title", video.name)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // On recent Android TVs, VLC closes at once when it shares the task of the app that opens it.
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
             context.startActivity(intent)
             true
