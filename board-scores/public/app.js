@@ -362,7 +362,7 @@ function homeView() {
     GAMES,
   ).map(
     ([k, j]) =>
-      html`<button class="poster t-${k}" data-a="go" data-v="nouveau-${k}">${scene(k, demo, k === 'odin' ? [2, 9, 0] : [3, 9, 5], 15)}<div class="cap"><h2>${j.nom}</h2><p>${j.tagline}</p></div></button>`,
+      html`<button class="poster t-${k}" data-a="go" data-v="nouveau-${k}">${scene(k, demo, k === 'odin' ? [0, 0, 0] : [3, 9, 5], 15)}<div class="cap"><h2>${j.nom}</h2><p>${j.tagline}</p></div></button>`,
   )}</div>
  ${finished.length ? html`<h2>Parties terminées</h2><ul class="list">${finished.map(li)}</ul><h2>Victoires</h2><div class="wins">${ranking.map((p) => html`<div><span>${p.n}</span><div class="bar"><i style="width:${(p.v / p.p) * 100}%"></i></div><b>${p.v} sur ${p.p}</b></div>`)}</div>` : ''}
  <p class="soft">${g.length ? '' : 'Vos parties apparaîtront ici. '}${localOk ? 'Chaque manche validée est enregistrée sur cet appareil' + (cloud === 'ok' ? ' et en ligne.' : '.') : cloud === 'ok' ? 'Cet appareil bloque l’enregistrement local : les parties sont enregistrées en ligne.' : 'Attention, rien ne peut être enregistré pour l’instant : gardez cette page ouverte.'}</p>
