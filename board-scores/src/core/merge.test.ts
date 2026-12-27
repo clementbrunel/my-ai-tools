@@ -1,15 +1,17 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeGame } from '../public/merge.js'
+import { test } from 'vitest'
+import { mergeGame } from './merge'
+import type { Game } from './types'
 
-const game = (maj, rounds, more) => ({
-  maj,
-  joueurs: [{ n: 'A' }, { n: 'B' }],
-  manches: rounds.map((s) => ({ s })),
-  cible: 15,
-  ...more,
-})
-const rounds = (g) => g.manches.map((m) => m.s)
+const game = (maj: number, rounds: number[][], more?: object) =>
+  ({
+    maj,
+    joueurs: [{ n: 'A' }, { n: 'B' }],
+    manches: rounds.map((s) => ({ s })),
+    cible: 15,
+    ...more,
+  }) as Game
+const rounds = (g: Game) => g.manches.map((m) => m.s)
 const base = game(1, [[0, 1]])
 
 test('a round added here and a rename made elsewhere are both kept', () => {

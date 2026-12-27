@@ -1,0 +1,85 @@
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/alegreya-sans-400.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/alegreya-sans-700.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/alegreya-sans-800.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Germania One';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/germania-one-400.woff2) format('woff2');
+}
+
+.t-odin {
+  --bg: light-dark(#0f6478, #06222e);
+  --ink: #fff;
+  --card: light-dark(#fff, #0f3a49);
+  --cink: light-dark(#11303a, #f1fafc);
+  --acc: #ffc53d;
+  --aink: #2a1c00;
+  --line: light-dark(#bcd3d9, #2f6475);
+  --disp: 'Germania One';
+  --txt: 'Alegreya Sans';
+  --sky1: light-dark(#ff8a4c, #101d3d);
+  --sky2: light-dark(#ffdf94, #2a6b7c);
+  --sun: light-dark(#fff3c4, #eef6ff);
+  --far: light-dark(#c9716a, #1d4257);
+  --near: light-dark(#7d4358, #0e2b3c);
+  --snow: light-dark(#ffe9d6, #8fb9c6);
+  --aur: light-dark(transparent, #58e0a2);
+}
+
+.t-odin .guy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 119px;
+  transition:
+    transform 0.7s,
+    translate 0.2s;
+  transform: translateY(calc(var(--p) * 62%));
+}
+
+.sea {
+  position: absolute;
+  inset: auto 0 0;
+  height: 128px;
+}
+
+.sea {
+  background: var(--bg);
+}
+
+.sea svg {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  height: 14px;
+  margin-bottom: -1px;
+  display: block;
+}
+
+.sea path {
+  fill: var(--bg);
+}
+
+.poster .sea {
+  height: 24px;
+}

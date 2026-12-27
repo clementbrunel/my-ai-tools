@@ -20,7 +20,7 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 | `spec-merger/` | `spec-merger` | Merges a project's Word spec with its JWAY JXML source into a single editable, version-tracked markdown (Java/Spring Boot + React + Postgres) | active |
 | `claude-inbox/` | `claude-inbox` | Chrome extension (MV3, TypeScript) adding a cross-project « waiting for you » inbox to the Claude Code web app — reads only what the page already loads, stores locally | wip |
 | `cbl-media-droid/` | `cbl-media-droid` | Minimal Android TV app browsing the photos and videos of a USB drive with the remote (Kotlin, built by GitHub Actions) | wip |
-| `board-scores/` | `board-scores` | Board game score sheet, one theme per game (Odin, Sea Salt & Paper) — static installable PWA, no build, served at clementbrunel.github.io/scores/ by `showcase-deploy.yml`, also published as a claude.ai artifact | active |
+| `board-scores/` | `board-scores` | Board game score sheet, one theme per game (Odin, Sea Salt & Paper) — installable PWA (Vite + React), one folder per game, served at clementbrunel.github.io/scores/ by `showcase-deploy.yml`, also published as a claude.ai artifact | active |
 
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
 (text added via HTML, never in the image). Generated/personal content goes in `perso/projets/`, which is git-ignored.

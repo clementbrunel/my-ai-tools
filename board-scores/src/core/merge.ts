@@ -1,16 +1,20 @@
-// Reconciles two versions of a game edited on two devices. No DOM, no storage: tested with node.
-export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-const startsWith = (long, short) => long.length >= short.length && same(long.slice(0, short.length), short)
-const FIELDS = ['titre', 'cible', 'fini', 'premier', 'gagnant', 'joueurs']
+// Reconciles two versions of a game edited on two devices. No DOM, no storage.
+import type { Game } from './types'
+
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+const startsWith = (long: unknown[], short: unknown[]) =>
+  long.length >= short.length && same(long.slice(0, short.length), short)
+const copyField = <K extends keyof Game>(to: Game, from: Game, f: K) => void (to[f] = from[f])
+const FIELDS = ['titre', 'cible', 'fini', 'premier', 'gagnant', 'joueurs'] as const
 
 // base is the last version both sides knew, if any. Returns the merged game, and conflict: true when both sides
 // changed the rounds in ways that cannot be combined: the remote rounds are kept, the caller saves the local ones apart.
-export function mergeGame(local, remote, base) {
+export function mergeGame(local: Game, remote: Game, base?: Game): { game: Game; conflict: boolean } {
   const latest = local.maj > remote.maj ? local : remote
-  const game = { ...remote, maj: Math.max(local.maj, remote.maj) + 1 }
+  const game: Game = { ...remote, maj: Math.max(local.maj, remote.maj) + 1 }
   for (const f of FIELDS) {
-    if (!base) game[f] = latest[f]
-    else if (same(remote[f], base[f])) game[f] = local[f]
+    if (!base) copyField(game, latest, f)
+    else if (same(remote[f], base[f])) copyField(game, local, f)
   }
   const l = local.manches,
     r = remote.manches,

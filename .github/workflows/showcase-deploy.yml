@@ -1,6 +1,6 @@
 name: Showcase – déploiement GitHub Pages
 
-# Build showcase/, y ajoute board-scores/public (sous /scores/), puis publie uniquement showcase/dist dans le dépôt public
+# Build showcase/, y ajoute le build de board-scores/ (sous /scores/), puis publie uniquement showcase/dist dans le dépôt public
 # clementbrunel/clementbrunel.github.io (servi par GitHub Pages à la racine).
 on:
   push:
@@ -31,7 +31,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: showcase/package-lock.json
+          cache-dependency-path: |
+            showcase/package-lock.json
+            board-scores/package-lock.json
 
       - name: Build
         working-directory: showcase
@@ -39,11 +41,14 @@ jobs:
           npm ci
           npm run build
 
-      # board-scores is a static PWA (no build), served at /scores/
+      # board-scores is a static PWA, served at /scores/
       - name: Add board-scores
+        working-directory: board-scores
         run: |
-          npm test --prefix board-scores
-          cp -r board-scores/public showcase/dist/scores
+          npm ci
+          npm test
+          npm run build
+          cp -r dist ../showcase/dist/scores
 
       - name: Publish to clementbrunel.github.io
         uses: peaceiris/actions-gh-pages@v4

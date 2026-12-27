@@ -1,6 +1,7 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { awardEvent, heldEvents, seaSaltScores, seaSaltTarget, seaSaltTie } from '../public/rules.js'
+import { test } from 'vitest'
+import type { Round } from '../../core/types'
+import { awardEvent, heldEvents, seaSaltScores, seaSaltTarget, seaSaltTie } from './rules'
 
 test('Sea Salt & Paper: stop scores the cards only', () => {
   assert.deepEqual(seaSaltScores('stop', 0, [8, 11, 3], [4, 4, 4]), [8, 11, 3])
@@ -27,7 +28,7 @@ test('Extra Pepper: + goes to the highest total, − to the lowest, a tie discar
   assert.equal(awardEvent([null, null, null], [5, 9, 9], 'kraken').to, null)
 })
 test('Extra Pepper: a card is lost with its position, and only one can be kept', () => {
-  const rounds = [
+  const rounds: Round[] = [
     { s: [8, 3], ev: 'kraken' },
     { s: [7, 4], ev: 'tornade' },
   ]

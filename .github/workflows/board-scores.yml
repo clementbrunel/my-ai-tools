@@ -1,0 +1,35 @@
+name: board-scores – CI
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "board-scores/**"
+      - ".github/workflows/board-scores.yml"
+  pull_request:
+    paths:
+      - "board-scores/**"
+      - ".github/workflows/board-scores.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: board-scores
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: board-scores/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      # Types, PWA and artifact page
+      - run: npm run build:artifact

@@ -36,6 +36,17 @@
       ]
     },
     {
+      "name": "board-scores",
+      "status": "active",
+      "enabled": true,
+      "npm": [
+        "board-scores"
+      ],
+      "checks": [
+        "cd board-scores && npm ci && npm test && npm run build:artifact"
+      ]
+    },
+    {
       "name": "prono-core",
       "status": "active",
       "enabled": true,
