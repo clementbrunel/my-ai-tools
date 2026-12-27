@@ -1,12 +1,13 @@
 name: Showcase – déploiement GitHub Pages
 
-# Build showcase/ puis publie uniquement showcase/dist dans le dépôt public
+# Build showcase/, y ajoute board-scores/public (sous /scores/), puis publie uniquement showcase/dist dans le dépôt public
 # clementbrunel/clementbrunel.github.io (servi par GitHub Pages à la racine).
 on:
   push:
     branches: [main]
     paths:
       - "showcase/**"
+      - "board-scores/**"
       - ".github/workflows/showcase-deploy.yml"
   workflow_dispatch:
 
@@ -37,6 +38,12 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      # board-scores is a static PWA (no build), served at /scores/
+      - name: Add board-scores
+        run: |
+          npm test --prefix board-scores
+          cp -r board-scores/public showcase/dist/scores
 
       - name: Publish to clementbrunel.github.io
         uses: peaceiris/actions-gh-pages@v4
