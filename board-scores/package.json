@@ -1,0 +1,12 @@
+{
+  "name": "board-scores",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4180 --directory public",
+    "stamp": "node scripts/stamp.mjs",
+    "build:artifact": "node scripts/build-artifact.mjs",
+    "test": "node --test"
+  }
+}
