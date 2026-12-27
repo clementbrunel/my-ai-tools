@@ -464,7 +464,7 @@ function gameView(id) {
  <p style="margin-top:10px"><b>${J.question}</b></p>
  ${
    J.keypad
-     ? html`<div class="who">${g.joueurs.map((j, i) => html`<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${s.j === i}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><b>${s.v[i] === '' ? '–' : s.v[i]}</b></button>`)}</div>
+     ? html`<div class="who">${g.joueurs.map((j, i) => html`<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${String(s.j === i)}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><b>${s.v[i] === '' ? '–' : s.v[i]}</b></button>`)}</div>
  <div class="pad">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => html`<button id="k${k}" data-a="key" data-v="${k}" style="--k:${['#b5353f', '#2f66b8', '#2f7a3e', '#9a6500', '#7446b3'][k % 5]}">${k}</button>`)}</div>
  ${complete && zeros !== 1 ? html`<p style="margin-bottom:12px">${zeros ? 'Plusieurs personnes sont à 0 carte.' : 'Personne n’est à 0 carte.'} D’habitude, une seule main est vide en fin de manche.</p>` : ''}`
      : html`<div class="free">${g.joueurs.map((j, i) => html`<label><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><button type="button" class="line" data-a="sign" data-v="${i}" aria-label="Changer le signe pour ${j.n}">±</button><input type="text" inputmode="decimal" id="v${i}" data-f="val" data-i="${i}" maxlength="7" autocomplete="off" aria-label="Points de ${j.n}" value="${s.v[i]}"/></label>`)}</div>`
