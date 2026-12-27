@@ -64,10 +64,25 @@ const readStore = (k) => {
     return {}
   }
 }
+// Saved games can come from a paste, the shared database or another page of the same origin: check every field we display.
+const validGame = (g) =>
+  g &&
+  typeof g.id === 'string' &&
+  /^[a-z0-9]{4,40}$/.test(g.id) &&
+  Object.hasOwn(GAMES, g.jeu) &&
+  Number.isFinite(g.maj) &&
+  Number.isFinite(g.cree) &&
+  (g.cible == null || Number.isFinite(g.cible)) &&
+  Number.isInteger(g.premier) &&
+  Array.isArray(g.joueurs) &&
+  g.joueurs.length > 0 &&
+  g.joueurs.every((j) => j && typeof j.n === 'string' && Number.isInteger(j.c)) &&
+  Array.isArray(g.manches) &&
+  g.manches.every((m) => Array.isArray(m?.s) && m.s.length === g.joueurs.length && m.s.every(Number.isFinite))
 // Merges with what this device already holds (another tab included): the most recent version wins.
 function mergeStore(x) {
   for (const [id, g] of Object.entries(x.parties || {}))
-    if (!(games[id]?.maj >= g.maj) && !(deleted[id] >= g.maj)) {
+    if (validGame(g) && !(games[id]?.maj >= g.maj) && !(deleted[id] >= g.maj)) {
       games[id] = g
       delete deleted[id]
       if (x.sales?.[id]) dirty[id] = 1
@@ -160,7 +175,7 @@ function receive(s) {
       }
       continue
     }
-    if (!GAMES[r.jeu] || !Array.isArray(r.manches) || !Array.isArray(r.joueurs)) continue
+    if (!validGame(r)) continue
     if (r.maj > m) {
       games[d.id] = JSON.parse(JSON.stringify(r))
       delete deleted[d.id]
@@ -324,19 +339,7 @@ function importGames(txt) {
   } catch {
     return -1
   }
-  const valid = (g) =>
-    g &&
-    typeof g.id === 'string' &&
-    /^[a-z0-9]{4,40}$/.test(g.id) &&
-    GAMES[g.jeu] &&
-    Number.isFinite(g.maj) &&
-    Number.isFinite(g.cree) &&
-    Array.isArray(g.joueurs) &&
-    g.joueurs.length &&
-    g.joueurs.every((j) => j && typeof j.n === 'string' && Number.isInteger(j.c)) &&
-    Array.isArray(g.manches) &&
-    g.manches.every((m) => Array.isArray(m?.s) && m.s.length === g.joueurs.length && m.s.every(Number.isFinite))
-  const l = Object.values(x?.parties || {}).filter(valid)
+  const l = Object.values(x?.parties || {}).filter(validGame)
   for (const g of l)
     if (!(games[g.id]?.maj >= g.maj)) {
       games[g.id] = g
@@ -419,7 +422,7 @@ function gameView(id) {
  <p style="margin-top:10px"><b>${J.question}</b></p>
  ${
    J.keypad
-     ? `<div class="who">${g.joueurs.map((j, i) => `<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${s.j === i}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${esc(j.n)}</span><b>${s.v[i] === '' ? '–' : s.v[i]}</b></button>`).join('')}</div>
+     ? `<div class="who">${g.joueurs.map((j, i) => `<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${s.j === i}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${esc(j.n)}</span><b>${s.v[i] === '' ? '–' : esc(s.v[i])}</b></button>`).join('')}</div>
  <div class="pad">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<button id="k${k}" data-a="key" data-v="${k}" style="--k:${['#b5353f', '#2f66b8', '#2f7a3e', '#9a6500', '#7446b3'][k % 5]}">${k}</button>`).join('')}</div>
  ${complete && zeros !== 1 ? `<p style="margin-bottom:12px">${zeros ? 'Plusieurs personnes sont à 0 carte.' : 'Personne n’est à 0 carte.'} D’habitude, une seule main est vide en fin de manche.</p>` : ''}`
      : `<div class="free">${g.joueurs.map((j, i) => `<label><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${esc(j.n)}</span><button type="button" class="line" data-a="sign" data-v="${i}" aria-label="Changer le signe pour ${esc(j.n)}">±</button><input type="text" inputmode="decimal" id="v${i}" data-f="val" data-i="${i}" maxlength="7" autocomplete="off" aria-label="Points de ${esc(j.n)}" value="${esc(s.v[i])}"></label>`).join('')}</div>`
@@ -455,7 +458,7 @@ function render() {
   let t = 'home',
     html
   const k = h.replace(/^nouveau-/, '')
-  if (h.startsWith('nouveau-') && GAMES[k]) {
+  if (h.startsWith('nouveau-') && Object.hasOwn(GAMES, k)) {
     view = 'form'
     t = k
     html = newGameView(k)
