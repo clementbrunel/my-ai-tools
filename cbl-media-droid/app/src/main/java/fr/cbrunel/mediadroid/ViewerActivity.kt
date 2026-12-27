@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import java.io.File
 import kotlin.concurrent.thread
 
 /**
@@ -35,6 +36,9 @@ class ViewerActivity : Activity() {
     /** Changes with each display, to drop an explanation that comes too late. */
     private var shown = 0
 
+    /** Videos that the TV could not play: VLC opens them at once the next time. */
+    private val forVlc = mutableSetOf<File>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         media = playlist
@@ -51,7 +55,7 @@ class ViewerActivity : Activity() {
         caption = findViewById(R.id.caption)
         video.onFinished = ::stopVideo
         video.onFailed = ::onVideoFailed
-        video.onNoSound = { showCaption(getString(R.string.no_sound)) }
+        video.onNoSound = ::onNoSound
         val first = savedInstanceState?.getInt(EXTRA_INDEX) ?: intent.getIntExtra(EXTRA_INDEX, 0)
         show(first.coerceIn(0, media.lastIndex))
     }
@@ -63,6 +67,7 @@ class ViewerActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        shown++
         if (isPlaying) stopVideo()
     }
 
@@ -164,13 +169,15 @@ class ViewerActivity : Activity() {
     }
 
     private fun startVideo() {
+        val file = media[index].file
+        if (file in forVlc && Vlc.open(this, file)) return
         isPlaying = true
         error.visibility = View.GONE
         play.visibility = View.GONE
         caption.visibility = View.GONE
         photo.visibility = View.GONE
         video.visibility = View.VISIBLE
-        video.play(media[index].file)
+        video.play(file)
     }
 
     private fun stopVideo() {
@@ -187,9 +194,25 @@ class ViewerActivity : Activity() {
         val file = media[index].file
         val failed = shown
         thread {
-            val text = VideoReport.of(file).explain(failure, resources)
-            main.post { if (failed == shown && !isPlaying) showError(text) }
+            val report = VideoReport.of(file)
+            val text = report.explain(failure, resources)
+            main.post {
+                if (failed != shown || isPlaying) return@post
+                // The explanation stays behind VLC, for when the user comes back.
+                val needsVlc = report.isReadable && !openInVlc(file)
+                showError(if (needsVlc) text + "\n\n" + getString(R.string.install_vlc) else text)
+            }
         }
+    }
+
+    private fun onNoSound() {
+        if (openInVlc(media[index].file)) stopVideo() else showCaption(getString(R.string.no_sound))
+    }
+
+    private fun openInVlc(file: File): Boolean {
+        val isOpen = Vlc.open(this, file)
+        if (isOpen) forVlc += file
+        return isOpen
     }
 
     private fun showError(text: String) {

@@ -22,6 +22,7 @@
     <string name="unsupported">%1$s (non géré)</string>
     <string name="player_error">Erreur du lecteur : %1$s</string>
     <string name="device">%1$s %2$s, Android %3$s</string>
-    <string name="no_sound">Cette télé ne sait pas lire le son de cette vidéo</string>
+    <string name="no_sound">Son non géré par cette télé : installez VLC pour l\'entendre</string>
+    <string name="install_vlc">Installez VLC sur la télé pour lire cette vidéo</string>
     <string name="settings_missing">Réglage introuvable sur cette télé</string>
 </resources>

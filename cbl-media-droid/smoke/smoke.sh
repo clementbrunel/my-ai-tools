@@ -175,6 +175,7 @@ shot 10-unknown-type
 key DPAD_RIGHT DPAD_CENTER
 expect "Image : format inconnu"
 expect "Son : AAC"
+expect "Installez VLC"
 shot 10-unknown-picture
 # MPEG-2 is known, but only some images have a decoder for it: the video must then play.
 mpeg2=$(adb shell dumpsys media.player | grep -oiE '[a-z0-9._]*mpeg2[a-z0-9._]*dec[a-z]*' | sort -u | tr '\n' ' ') || true
@@ -190,6 +191,43 @@ else
     key BACK
 fi
 shot 10-mpeg2
+
+echo "--- With VLC installed, the video opens in it"
+# The real one, from VideoLAN. Only an unreachable server skips this part.
+if [ "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64 ]; then
+    vlc=x86_64 sum=26f449a5648b9b57c52f9a43783fa1ba01532320b1d780223dd1e9009af98d08
+else
+    vlc=x86 sum=faa28ac040ae387e107dd404abe720626265151dc4b6b04935c039f11da2ee6b
+fi
+in_front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -qF "$1"; }
+if curl -fsSL --retry 3 --max-time 120 -o vlc.apk "https://get.videolan.org/vlc-android/3.7.0/VLC-Android-3.7.0-$vlc.apk"; then
+    echo "$sum  vlc.apk" | sha256sum -c -
+    timeout 120 adb install vlc.apk
+    key DPAD_LEFT DPAD_CENTER
+    for _ in $(seq 20); do
+        if in_front org.videolan.vlc; then break; fi
+        sleep 1
+    done
+    in_front org.videolan.vlc || fail "VLC does not open"
+    # Its media session tells that it could read the video, and did not only start.
+    playing=
+    for _ in $(seq 10); do
+        playing=$(adb shell dumpsys media_session | grep -A 25 org.videolan.vlc | grep -E 'state=(PlaybackState \{state=)?(3|PLAYING)') || true
+        [ -z "$playing" ] || break
+        sleep 1
+    done
+    shot 10-vlc
+    adb shell dumpsys activity activities | grep -E 'ResumedActivity'
+    [ -n "$playing" ] || { adb shell dumpsys media_session | head -80; adb logcat -d | grep -i vlc | tail -60; fail "VLC does not play the video"; }
+    echo "ok: VLC plays the video"
+    for _ in $(seq 5); do
+        if in_front "$app"; then break; fi
+        key BACK
+    done
+    expect "Image : format inconnu"
+else
+    echo "::warning::VLC could not be downloaded: opening a video in it is not tested."
+fi
 key BACK BACK BACK
 expect "Choisir un disque"
 shot 10-drives
