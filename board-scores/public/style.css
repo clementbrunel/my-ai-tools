@@ -811,3 +811,22 @@ legend {
 #note:not(:empty) {
   margin-bottom: 12px;
 }
+select {
+  font: inherit;
+  font-size: 17px;
+  color: inherit;
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.effect {
+  margin-top: 8px;
+}
+#cartes {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}

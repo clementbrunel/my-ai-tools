@@ -1,7 +1,7 @@
 // Offline support. Each version has its own complete cache, so files of two versions never mix. A new version is
 // downloaded in the background and used once every window of the old one is closed.
 // VERSION is a hash of FILES, written by `npm run stamp` and checked by the tests.
-const VERSION = '829ab73b0512'
+const VERSION = '74b27705b48e'
 const CACHE = 'board-scores-' + VERSION
 const FILES = [
   './',

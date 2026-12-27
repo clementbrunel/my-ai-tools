@@ -30,4 +30,5 @@ npm run build:artifact   # → dist/artifact.html
 4. Scoring that is more than an addition goes in `public/rules.js`, with tests.
 
 Any new file must be added to `FILES` in `public/sw.js` (checked by the tests). Never rename the fields of a saved game.
+Sea Salt & Paper's expansions are optional per game: `options` lists them, and a round keeps its event card (`ev`, `garde`).
 Fonts are self-hosted from `@fontsource` (SIL Open Font License).

@@ -1,6 +1,6 @@
 import { fill, html } from './dom.js'
 import { mergeGame, same } from './merge.js'
-import { betWon, seaSaltScores, seaSaltTarget } from './rules.js'
+import { awardEvent, betWon, EVENTS, heldEvents, seaSaltScores, seaSaltTarget, seaSaltTie } from './rules.js'
 
 /* ---------- Game catalogue: to add a game, add an entry here, a .t-<id> theme in style.css and a scene below ----------
    Persisted fields keep their French names (jeu, joueurs, manches, cible, sens, fini, premier, gagnant, cree, maj): never rename them,
@@ -40,6 +40,29 @@ const GAMES = {
     sens: 'haut',
     turnOrder: true,
     endings: true,
+    tieBreak: seaSaltTie,
+    options: [
+      {
+        id: 'salt',
+        nom: 'Extra Salt',
+        rules: [
+          'Panier de crabes : 1 point par crabe. Il ne compte pas comme un crabe.',
+          'Nageur et méduse : 1 point. Au prochain tour, les autres prennent seulement la première carte de la pioche, sans poser de carte ni finir la manche.',
+          'Homard et crabe : 1 point. Regardez les cinq premières cartes de la pioche, gardez-en une, puis mélangez les autres dans la pioche.',
+          'Étoile de mer, posée avec une paire : 2 points de plus, donc 3 en tout, mais l’effet de la paire est annulé.',
+          'Hippocampe : remplace une carte manquante d’une collection dont vous avez déjà une carte, sans dépasser le maximum de cette collection.',
+        ],
+      },
+      {
+        id: 'pepper',
+        nom: 'Extra Pepper',
+        rules: [
+          'Au début de chaque manche, révélez une carte événement : sa règle vaut pour tout le monde pendant la manche.',
+          'En fin de manche, la carte marquée + va au plus haut total, la carte marquée − au plus bas. En cas d’égalité, elle est défaussée.',
+          'La règle ne vaut alors que pour la personne qui a la carte, tant qu’elle garde sa place. On ne conserve qu’une seule carte.',
+        ],
+      },
+    ],
     targetFor: seaSaltTarget,
     demo: [6, 11, 3],
     tagline: 'Dites stop, ou tentez la dernière chance : le plus haut total gagne.',
@@ -54,6 +77,7 @@ const GAMES = {
       'Pingouins, de 1 à 3 : 1, 3, 5. Marins, 1 ou 2 : 0, 5.',
       'Phare : 1 par bateau. Banc de poissons : 1 par poisson. Colonie : 2 par pingouin. Capitaine : 3 par marin.',
       'Sirène : 1 point par carte de sa couleur la plus présente, puis de la suivante pour chaque autre sirène. Quatre sirènes font gagner la partie.',
+      'En cas d’égalité finale, la personne qui a marqué le plus de points dans la dernière manche gagne.',
       'Si la pioche est vide à la fin d’un tour, la manche s’arrête et personne ne marque : ne la notez pas.',
     ],
   },
@@ -107,6 +131,7 @@ const validGame = (g) =>
   Number.isFinite(g.cree) &&
   (g.cible == null || Number.isFinite(g.cible)) &&
   Number.isInteger(g.premier) &&
+  (g.options == null || (Array.isArray(g.options) && g.options.every((o) => typeof o === 'string'))) &&
   (g.gagnant == null || (Number.isInteger(g.gagnant) && !!g.joueurs?.[g.gagnant])) &&
   Array.isArray(g.joueurs) &&
   g.joueurs.length > 0 &&
@@ -300,7 +325,10 @@ function status(g) {
     best = g.sens === 'bas' ? Math.min(...t) : Math.max(...t)
   if (g.gagnant != null) return { t, n, best, over: true, winners: [g.joueurs[g.gagnant].n] }
   const over = n > 0 && (!!g.fini || g.cible === 0 || (g.cible > 0 && t.some((x) => x >= g.cible)))
-  return { t, n, best, over, winners: n ? g.joueurs.filter((_, i) => t[i] === best).map((j) => j.n) : [] }
+  const first = n ? t.flatMap((x, i) => (x === best ? [i] : [])) : [],
+    { tieBreak } = GAMES[g.jeu],
+    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1].s) : first
+  return { t, n, best, over, winners: winners.map((i) => g.joueurs[i].n), tieBroken: winners.length < first.length }
 }
 // Who starts a round: clockwise from the first starter, or the player after the one who ended the previous round
 function starterOf(g, round) {
@@ -389,7 +417,7 @@ function homeView() {
   const li = (x) => {
     const e = status(x),
       d = new Date(x.cree).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
-    return html`<li><button class="open" data-a="go" data-v="p-${x.id}"><b>${gameName(x)}</b>, ${d}<br/>${e.over ? `${joinNames(e.winners)} ${e.winners.length > 1 ? 'gagnent' : 'gagne'} avec ${x.gagnant != null ? 'quatre sirènes' : points(e.best)}` : `${joinNames(x.joueurs.map((j) => j.n))}, ${e.n ? e.n + (e.n > 1 ? ' manches jouées' : ' manche jouée') : 'pas encore commencée'}`}</button><button data-a="deleteGame" data-v="${x.id}" aria-label="Supprimer cette partie">Supprimer</button></li>`
+    return html`<li><button class="open" data-a="go" data-v="p-${x.id}"><b>${gameName(x)}</b>, ${d}<br/>${e.over ? `${joinNames(e.winners)} ${e.winners.length > 1 ? 'gagnent' : 'gagne'} avec ${x.gagnant != null ? 'ses sirènes' : points(e.best)}` : `${joinNames(x.joueurs.map((j) => j.n))}, ${e.n ? e.n + (e.n > 1 ? ' manches jouées' : ' manche jouée') : 'pas encore commencée'}`}</button><button data-a="deleteGame" data-v="${x.id}" aria-label="Supprimer cette partie">Supprimer</button></li>`
   }
   const w = {}
   finished.forEach((x) => {
@@ -447,6 +475,9 @@ function newGameView(k) {
       cible: J.cible ?? '',
       sens: 'haut',
       titre: '',
+      options: Object.values(games)
+        .filter((g) => g.jeu === k)
+        .sort((a, b) => b.cree - a.cree)[0]?.options,
     }
     while (form.names.length < J.min) form.names.push('')
   }
@@ -460,6 +491,7 @@ function newGameView(k) {
  ${k === 'libre' ? html`<fieldset><legend><label for="titre">Nom du jeu</label></legend><input type="text" id="titre" data-f="titre" maxlength="40" placeholder="Skyjo, belote, Triominos…" value="${form.titre}"/></fieldset>` : ''}
  <fieldset><legend>Joueurs${J.turnOrder ? ', dans l’ordre autour de la table' : ''}</legend>${form.names.map((x, i) => html`<div class="pl"><i class="dot" style="--c:${COLORS[i]}"></i><input type="text" id="n${i}" data-f="nom" data-i="${i}" maxlength="20" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${x}"/><button type="button" data-a="moveUp" data-v="${i}" disabled=${!i} aria-label="Monter">↑</button><button type="button" data-a="removePlayer" data-v="${i}" disabled=${!(n > J.min)} aria-label="Retirer">✕</button></div>`)}
  <div class="row"><button type="button" class="line" data-a="addPlayer" disabled=${!(n < J.max)}>Ajouter un joueur</button>${known.map((c) => html`<button type="button" class="line" data-a="addKnown" data-v="${c}">+ ${c}</button>`)}</div></fieldset>
+ ${J.options ? html`<fieldset><legend>Extensions</legend><div class="opts">${J.options.map((o) => html`<label><input type="checkbox" id="o-${o.id}" data-f="option" value="${o.id}" checked=${!!form.options?.includes(o.id)}/><span>${o.nom}</span></label>`)}</div></fieldset>` : ''}
  ${
    J.targetFor
      ? html`<p>À ${n} joueurs, la partie s’arrête à ${J.targetFor(n)} points.</p>`
@@ -478,7 +510,21 @@ function newGameView(k) {
   ]
 }
 // fin: how the round ended (stop, chance, sirenes), par: who ended it, b: colour bonuses. Only used by GAMES.endings.
-const newEntry = (id, n) => ({ id, m: null, v: Array(n).fill(''), j: 0, fin: 'stop', par: null, b: Array(n).fill('') })
+// ev: event card of the round, garde: its future owner prefers the card they already have. Only used by Extra Pepper.
+const newEntry = (id, n) => ({
+  id,
+  m: null,
+  v: Array(n).fill(''),
+  j: 0,
+  fin: 'stop',
+  par: null,
+  b: Array(n).fill(''),
+  ev: '',
+  garde: false,
+})
+const hasOption = (g, id) => !!g.options?.includes(id)
+// Rounds played before the one being entered or corrected
+const roundsBefore = (g, s) => (s.m === null ? g.manches : g.manches.slice(0, s.m))
 const isNumber = (x) => x !== '' && Number.isFinite(+x)
 const isCount = (x) => isNumber(x) && Number.isInteger(+x) && +x >= 0
 function isComplete(g, s) {
@@ -493,10 +539,43 @@ function preview(g, s) {
   if (s.fin === 'sirenes' || !isComplete(g, s)) return { scores: null, note: '' }
   const name = g.joueurs[s.par].n,
     cards = s.v.map(Number)
+  if (s.fin === 'chance')
+    return {
+      scores: entryScores(g, s),
+      note: betWon(cards, s.par) ? `Pari gagné pour ${name}.` : `Pari perdu pour ${name}.`,
+    }
+  const rules = hasOption(g, 'pepper') ? [s.ev, heldEvents(roundsBefore(g, s), g.joueurs.length)[s.par]] : [],
+    min = rules.includes('coffre') ? 10 : 7
   let note = ''
-  if (s.fin === 'chance') note = betWon(cards, s.par) ? `Pari gagné pour ${name}.` : `Pari perdu pour ${name}.`
-  else if (cards[s.par] < 7) note = `Il faut au moins 7 points pour dire stop, et ${name} en a ${cards[s.par]}.`
+  if (rules.includes('diodon'))
+    note = `Avec le diodon, ${name} ne peut pas dire stop, seulement tenter la dernière chance.`
+  else if (cards[s.par] < min) note = `Il faut au moins ${min} points pour dire stop, et ${name} en a ${cards[s.par]}.`
   return { scores: entryScores(g, s), note }
+}
+const lower = (nom) => nom[0].toLowerCase() + nom.slice(1)
+// Extra Pepper: the cards players hold, and who gets the card of this round
+function eventNotes(g, s, scores) {
+  const before = roundsBefore(g, s),
+    held = heldEvents(before, g.joueurs.length),
+    lines = held.map((id, i) =>
+      id ? html`<p><b>${g.joueurs[i].n} a ${lower(EVENTS[id].nom)}.</b> ${EVENTS[id].effet}</p>` : '',
+    )
+  if (!scores || !Object.hasOwn(EVENTS, s.ev)) return lines
+  const totals = scores.map((x, i) => before.reduce((a, m) => a + m.s[i], x)),
+    { to, other } = awardEvent(held, totals, s.ev)
+  if (to === null) return [...lines, html`<p>Après cette manche, égalité : la carte événement est défaussée.</p>`]
+  const name = g.joueurs[to].n
+  if (!other) return [...lines, html`<p>Après cette manche, ${name} prend ${lower(EVENTS[s.ev].nom)}.</p>`]
+  return [
+    ...lines,
+    html`<p class="ask">${name} ne peut avoir qu’une carte événement. Laquelle garder ?</p><div class="opts">${[
+      ['', s.ev],
+      ['oui', other],
+    ].map(
+      ([v, id]) =>
+        html`<label><input type="radio" name="garde" id="e-${id}" data-f="garde" value="${v}" checked=${!!s.garde === !!v}/><span>${EVENTS[id].nom}</span></label>`,
+    )}</div>`,
+  ]
 }
 function showPreview() {
   const g = currentGame(),
@@ -504,20 +583,32 @@ function showPreview() {
   $('ok').disabled = !isComplete(g, entry)
   g.joueurs.forEach((_, i) => ($('p' + i).textContent = p.scores ? '+' + p.scores[i] : ''))
   $('note').textContent = p.note
+  if ($('cartes')) {
+    $('cartes').replaceChildren()
+    fill($('cartes'), eventNotes(g, entry, p.scores))
+  }
 }
 function endingsForm(g, s) {
   const p = preview(g, s),
+    pepper = hasOption(g, 'pepper'),
     chance = s.fin === 'chance',
     endings = [
       ['stop', 'Stop'],
       ['chance', 'Dernière chance'],
     ]
-  if (s.m === null) endings.push(['sirenes', 'Quatre sirènes'])
+  if (s.m === null) endings.push(['sirenes', pepper ? 'Sirènes' : 'Quatre sirènes'])
   const field = (f, i, value, label) =>
     html`<input type="text" inputmode="numeric" id="${f === 'val' ? 'v' : 'b'}${i}" data-f="${f}" data-i="${i}" maxlength="3" autocomplete="off" aria-label="${label} ${g.joueurs[i].n}" value="${value}"/>`
   return [
+    pepper
+      ? html`<p class="ask"><label for="ev">Carte événement de la manche</label></p><select id="ev" data-f="ev"><option value="">À choisir</option>${Object.entries(
+          EVENTS,
+        ).map(
+          ([id, e]) => html`<option value="${id}" selected=${s.ev === id}>${e.nom} (${e.most ? '+' : '−'})</option>`,
+        )}</select>${Object.hasOwn(EVENTS, s.ev || '') ? html`<p class="effect">${EVENTS[s.ev].effet}</p>` : ''}`
+      : '',
     html`<p class="ask">Comment finit la manche ?</p><div class="opts">${endings.map(([v, t]) => html`<label><input type="radio" name="fin" id="f-${v}" data-f="fin" value="${v}" checked=${s.fin === v}/><span>${t}</span></label>`)}</div>
- <p class="ask">${s.fin === 'sirenes' ? 'Qui a posé les quatre sirènes ?' : chance ? 'Qui a parié ?' : 'Qui a dit stop ?'}</p>
+ <p class="ask">${s.fin === 'sirenes' ? (pepper ? 'Qui gagne avec ses sirènes ?' : 'Qui a posé les quatre sirènes ?') : chance ? 'Qui a parié ?' : 'Qui a dit stop ?'}</p>
  <div class="opts">${g.joueurs.map((j, i) => html`<label><input type="radio" name="par" id="q-${i}" data-f="par" value="${i}" checked=${s.par === i}/><span><i class="dot" style="--c:${COLORS[j.c % 8]}"></i>${j.n}</span></label>`)}</div>`,
     s.fin === 'sirenes'
       ? html`<p class="ask">La partie s’arrête tout de suite.</p>`
@@ -529,7 +620,7 @@ function endingsForm(g, s) {
             html`<output id="p${i}">${p.scores ? '+' + p.scores[i] : ''}</output>`,
           ],
         )}</div>
- <p id="note" role="status">${p.note}</p>`,
+ <p id="note" role="status">${p.note}</p>${pepper ? html`<div id="cartes">${eventNotes(g, s, p.scores)}</div>` : ''}`,
   ]
 }
 // The round being corrected was changed or deleted meanwhile, on another tab or device
@@ -570,7 +661,7 @@ function gameView(id) {
     ),
     scene(g.jeu, g.joueurs, e.t, g.cible, { best: e.n ? e.best : null }),
     e.over
-      ? html`<section class="win"><h1>${joinNames(e.winners)} ${e.winners.length > 1 ? 'se partagent la victoire' : 'gagne la partie'}</h1><div class="row"><button class="go" data-a="rematch">Revanche</button>${g.fini || g.gagnant != null ? html`<button class="line" data-a="reopen">Reprendre la partie</button>` : g.cible > 0 && J.extendable ? html`<button class="line" data-a="extend">Prolonger de 5 points</button>` : ''}</div></section>`
+      ? html`<section class="win"><h1>${joinNames(e.winners)} ${e.winners.length > 1 ? 'se partagent la victoire' : 'gagne la partie'}</h1>${e.tieBroken ? html`<p>Égalité à ${points(e.best)}, départagée par la dernière manche.</p>` : ''}<div class="row"><button class="go" data-a="rematch">Revanche</button>${g.fini || g.gagnant != null ? html`<button class="line" data-a="reopen">Reprendre la partie</button>` : g.cible > 0 && J.extendable ? html`<button class="line" data-a="extend">Prolonger de 5 points</button>` : ''}</div></section>`
       : '',
     html`<div class="wrap cols">${
       showEntry
@@ -599,7 +690,7 @@ function gameView(id) {
      : html`<p style="margin-top:8px">La première manche validée s’inscrira ici.</p>`
  }
  ${!e.over && e.n ? html`<div class="row" style="margin-top:12px"><button class="line" data-a="finish">Terminer la partie maintenant</button></div>` : ''}
- ${J.rules ? html`<details id="regles"><summary>Rappel des règles</summary><ul>${J.rules.map((r) => html`<li>${r}</li>`)}</ul></details>` : ''}
+ ${J.rules ? html`<details id="regles"><summary>Rappel des règles</summary><ul>${J.rules.map((r) => html`<li>${r}</li>`)}</ul>${(J.options || []).filter((o) => hasOption(g, o.id)).map((o) => html`<p class="ask">${o.nom}</p><ul>${o.rules.map((r) => html`<li>${r}</li>`)}</ul>`)}</details>` : ''}
  <details id="noms"><summary>Modifier les noms</summary>${g.joueurs.map((j, i) => html`<div class="pl"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><input type="text" id="r${i}" data-f="renommer" data-i="${i}" maxlength="20" aria-label="Nom du joueur ${i + 1}" value="${j.n}"/></div>`)}</details></section></div>`,
   ]
 }
@@ -814,6 +905,7 @@ const ACTIONS = {
     const g = currentGame()
     const m = g.manches[r]
     entry = { ...newEntry(g.id, g.joueurs.length), m: +r, v: [...m.s], before: [...m.s] }
+    if (hasOption(g, 'pepper')) Object.assign(entry, { ev: m.ev || '', garde: !!m.garde })
     if (GAMES[g.jeu].endings && validEnding(m, g.joueurs.length)) {
       const { fin, par, c, b } = structuredClone(m)
       Object.assign(entry, { fin, par, v: c, b: b || entry.b })
@@ -838,6 +930,8 @@ const ACTIONS = {
     if (GAMES[g.jeu].endings) {
       Object.assign(m, { fin: s.fin, par: s.par, c: s.v.map(Number) })
       if (s.fin === 'chance') m.b = s.b.map(Number)
+      if (hasOption(g, 'pepper') && s.ev) m.ev = s.ev
+      if (m.ev && s.garde) m.garde = true
     }
     if (s.m === null) g.manches.push(m)
     else g.manches[s.m] = m
@@ -895,8 +989,8 @@ const ACTIONS = {
     render()
   },
   rematch() {
-    const { jeu, titre, joueurs, cible, sens } = currentGame()
-    createGame({ jeu, titre, joueurs: JSON.parse(JSON.stringify(joueurs)), cible, sens })
+    const { jeu, titre, joueurs, cible, sens, options } = currentGame()
+    createGame({ jeu, titre, joueurs: JSON.parse(JSON.stringify(joueurs)), cible, sens, ...(options && { options }) })
   },
 }
 const currentGame = () => games[location.hash.slice(3)]
@@ -920,9 +1014,13 @@ app.addEventListener('input', (e) => {
   } else if (f === 'bonus') {
     entry.b[i] = v.trim()
     showPreview()
-  } else if (f === 'fin' || f === 'par') {
+  } else if (f === 'fin' || f === 'par' || f === 'ev') {
     entry[f] = f === 'par' ? +v : v
     render()
+  } else if (f === 'garde') entry.garde = !!v
+  else if (f === 'option') {
+    const others = (form.options || []).filter((o) => o !== v)
+    form.options = e.target.checked ? [...others, v] : others
   } else if (f && f !== 'renommer') form[f] = v
   saveEntry()
 })
@@ -959,6 +1057,7 @@ app.addEventListener('submit', (e) => {
     joueurs: form.names.map((n, i) => ({ n: n.trim() || 'Joueur ' + (i + 1), c: i })),
     cible,
     sens: J.sens || form.sens,
+    ...(J.options && form.options?.length && { options: form.options }),
   }
   form = null
   createGame(o)
