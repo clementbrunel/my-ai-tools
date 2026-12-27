@@ -1,4 +1,10 @@
 @font-face {
+  font-family: "Josefin Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/josefin-sans-700.woff2) format("woff2");
+}
+@font-face {
   font-family: "Alegreya Sans";
   font-weight: 400;
   font-display: swap;
@@ -89,6 +95,24 @@
   --near: light-dark(#7d4358, #0e2b3c);
   --snow: light-dark(#ffe9d6, #8fb9c6);
   --aur: light-dark(transparent, #58e0a2);
+}
+.t-seasalt {
+  --bg: light-dark(#f7907a, #3a1613);
+  --ink: light-dark(#2e0f0a, #ffe4db);
+  --card: light-dark(#fff, #54251f);
+  --cink: light-dark(#2e0f0a, #fff0ea);
+  --acc: light-dark(#14507a, #9ad8f0);
+  --aink: light-dark(#fff, #0c2a3b);
+  --line: light-dark(#e3c3b9, #8a4d43);
+  --disp: "Josefin Sans";
+  --txt: "Nunito";
+  --sky1: light-dark(#ffe3d3, #1d2440);
+  --sun: light-dark(#fff, #f6e9c9);
+  --sun2: light-dark(#ffd0b8, #d8c69c);
+  --far: light-dark(#8fd0dc, #2f6e86);
+  --far2: light-dark(#6fb9c9, #255a70);
+  --near: light-dark(#3f93ad, #1c475c);
+  --near2: light-dark(#2f7d97, #163a4c);
 }
 .t-libre {
   --bg: light-dark(#ffcf33, #2c230a);
@@ -702,4 +726,88 @@ legend {
   * {
     transition: none !important;
   }
+}
+
+/* Sea Salt & Paper */
+.t-seasalt h1,
+.t-seasalt h2,
+.t-seasalt h3,
+.t-seasalt .num,
+.t-seasalt legend {
+  font-weight: 700;
+}
+.t-seasalt .guy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(104px + var(--p) * 74px);
+  transition:
+    bottom 0.7s,
+    translate 0.2s;
+}
+.t-seasalt .guy svg {
+  max-width: 104px;
+}
+.t-seasalt .floor {
+  border: 0;
+}
+.t-seasalt .lead .num {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--acc);
+}
+.t-seasalt .scene > svg {
+  height: calc(100% - 92px);
+}
+.poster.t-seasalt .scene > svg {
+  height: 100%;
+}
+.poster.t-seasalt .guy {
+  bottom: calc(24px + var(--p) * 80px) !important;
+}
+.ask {
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+.opts span .dot {
+  margin-right: 8px;
+}
+.count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5em 2.6em;
+  gap: 8px;
+  align-items: center;
+  margin: 18px 0 12px;
+}
+.count.two {
+  grid-template-columns: minmax(0, 1fr) 3.6em 3.6em 2.3em;
+}
+.count > b {
+  font-size: 14px;
+  text-align: center;
+}
+.count .nm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.count .nm span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.count input {
+  text-align: center;
+  font-weight: 800;
+}
+.count output {
+  font-weight: 800;
+  text-align: right;
+}
+#note:not(:empty) {
+  margin-bottom: 12px;
 }

@@ -1,7 +1,7 @@
 // Offline support. Each version has its own complete cache, so files of two versions never mix. A new version is
 // downloaded in the background and used once every window of the old one is closed.
 // VERSION is a hash of FILES, written by `npm run stamp` and checked by the tests.
-const VERSION = 'ff6883a55ff0'
+const VERSION = '829ab73b0512'
 const CACHE = 'board-scores-' + VERSION
 const FILES = [
   './',
@@ -9,6 +9,7 @@ const FILES = [
   'app.js',
   'dom.js',
   'merge.js',
+  'rules.js',
   'vendor/htm.js',
   'vendor/htm.LICENSE.txt',
   'style.css',
@@ -20,6 +21,7 @@ const FILES = [
   'fonts/alegreya-sans-700.woff2',
   'fonts/alegreya-sans-800.woff2',
   'fonts/germania-one-400.woff2',
+  'fonts/josefin-sans-700.woff2',
   'fonts/lilita-one-400.woff2',
   'fonts/nunito-400.woff2',
   'fonts/nunito-700.woff2',

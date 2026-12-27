@@ -1,8 +1,9 @@
 import { fill, html } from './dom.js'
 import { mergeGame, same } from './merge.js'
+import { betWon, seaSaltScores, seaSaltTarget } from './rules.js'
 
 /* ---------- Game catalogue: to add a game, add an entry here, a .t-<id> theme in style.css and a scene below ----------
-   Persisted fields keep their French names (jeu, joueurs, manches, cible, sens, fini, premier, cree, maj): never rename them,
+   Persisted fields keep their French names (jeu, joueurs, manches, cible, sens, fini, premier, gagnant, cree, maj): never rename them,
    saved games rely on them. */
 const GAMES = {
   odin: {
@@ -19,6 +20,8 @@ const GAMES = {
       [0, 'Une seule manche'],
     ],
     cible: 15,
+    extendable: true,
+    demo: [0, 0, 0],
     tagline: 'Videz votre main avant les autres : chaque carte restante coûte un point.',
     question: 'Cartes restantes en main',
     rules: [
@@ -30,10 +33,35 @@ const GAMES = {
       'À deux, la règle conseille de retirer deux couleurs du paquet.',
     ],
   },
+  seasalt: {
+    nom: 'Sea Salt & Paper',
+    min: 2,
+    max: 4,
+    sens: 'haut',
+    turnOrder: true,
+    endings: true,
+    targetFor: seaSaltTarget,
+    demo: [6, 11, 3],
+    tagline: 'Dites stop, ou tentez la dernière chance : le plus haut total gagne.',
+    question: 'Points des cartes, en main et posées',
+    rules: [
+      'Avec au moins 7 points, on peut finir la manche à la fin de son tour.',
+      'Stop : la manche s’arrête, chacun marque les points de ses cartes.',
+      'Dernière chance : les autres jouent encore un tour. Si personne ne dépasse la personne qui a parié, elle marque ses cartes et son bonus couleur, les autres leur seul bonus couleur. Sinon, elle ne marque que son bonus couleur et les autres marquent leurs cartes.',
+      'Bonus couleur : 1 point par carte de sa couleur la plus présente.',
+      'Paires de crabes, de bateaux, de poissons, ou nageur et requin : 1 point chacune.',
+      'Coquillages, de 1 à 6 : 0, 2, 4, 6, 8, 10. Poulpes, de 1 à 5 : 0, 3, 6, 9, 12.',
+      'Pingouins, de 1 à 3 : 1, 3, 5. Marins, 1 ou 2 : 0, 5.',
+      'Phare : 1 par bateau. Banc de poissons : 1 par poisson. Colonie : 2 par pingouin. Capitaine : 3 par marin.',
+      'Sirène : 1 point par carte de sa couleur la plus présente, puis de la suivante pour chaque autre sirène. Quatre sirènes font gagner la partie.',
+      'Si la pioche est vide à la fin d’un tour, la manche s’arrête et personne ne marque : ne la notez pas.',
+    ],
+  },
   libre: {
     nom: 'Autre jeu',
     min: 1,
     max: 8,
+    demo: [3, 9, 5],
     tagline: 'Une feuille à régler vous-même : le plus haut ou le plus bas total gagne.',
     question: 'Points de la manche',
   },
@@ -79,6 +107,7 @@ const validGame = (g) =>
   Number.isFinite(g.cree) &&
   (g.cible == null || Number.isFinite(g.cible)) &&
   Number.isInteger(g.premier) &&
+  (g.gagnant == null || (Number.isInteger(g.gagnant) && !!g.joueurs?.[g.gagnant])) &&
   Array.isArray(g.joueurs) &&
   g.joueurs.length > 0 &&
   g.joueurs.every((j) => j && typeof j.n === 'string' && Number.isInteger(j.c)) &&
@@ -269,8 +298,15 @@ function status(g) {
   const t = totals(g),
     n = g.manches.length,
     best = g.sens === 'bas' ? Math.min(...t) : Math.max(...t)
+  if (g.gagnant != null) return { t, n, best, over: true, winners: [g.joueurs[g.gagnant].n] }
   const over = n > 0 && (!!g.fini || g.cible === 0 || (g.cible > 0 && t.some((x) => x >= g.cible)))
   return { t, n, best, over, winners: n ? g.joueurs.filter((_, i) => t[i] === best).map((j) => j.n) : [] }
+}
+// Who starts a round: clockwise from the first starter, or the player after the one who ended the previous round
+function starterOf(g, round) {
+  const n = g.joueurs.length,
+    caller = GAMES[g.jeu].endings && g.manches[round - 1]?.par
+  return g.joueurs[(Number.isInteger(caller) ? caller + 1 : g.premier + round) % n]
 }
 const gameName = (g) => g.titre || GAMES[g.jeu].nom
 
@@ -295,8 +331,18 @@ ${[40, 65, 90].map((x) => html`<circle cx="${x}" cy="97" r="11" fill="${c}" stro
 }
 const meeple = (c) =>
   html`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c7 0 11 5 11 11 0 3-1 5-2 7 9 2 20 6 20 11 0 4-7 5-14 5 2 7 8 13 8 18 0 3-2 4-5 4H39c-2 0-3-9-7-9s-5 9-7 9H14c-3 0-5-1-5-4 0-5 6-11 8-18-7 0-14-1-14-5 0-5 11-9 20-11-1-2-2-4-2-7 0-6 4-11 11-11z" fill="${c}" stroke="#1d1a10" stroke-width="2.500"/><path d="M24 12q2 -5 8 -5" stroke="#fff9" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+const crane = (c) =>
+  html`<svg viewBox="0 0 120 84" aria-hidden="true"><path d="M44 48L22 2L66 38z" fill="${c}"/><path d="M44 48L22 2L66 38z" fill="#0004"/><path d="M36 54L2 40L46 62z" fill="${c}"/><path d="M36 54L2 40L46 62z" fill="#fff5"/><path d="M34 54L62 36L88 54L60 74z" fill="${c}"/><path d="M34 54L88 54L60 74z" fill="#0003"/><path d="M50 48L78 0L82 52z" fill="${c}"/><path d="M50 48L78 0L66 50z" fill="#fff6"/><path d="M76 52L102 20L108 30L88 58z" fill="${c}"/><path d="M102 20L118 32L106 32z" fill="${c}"/><path d="M102 20L118 32L106 32z" fill="#0004"/><path d="M76 52L102 20L104 25L84 56z" fill="#fff5"/></svg>`
 let gradientId = 0
+const PIECES = { odin: (c, i) => viking(c, i), seasalt: (c) => crane(c), libre: (c) => meeple(c) }
+const folds = (y, h, step, light, dark) =>
+  Array.from({ length: Math.ceil(900 / step) + 1 }, (_, i) => {
+    const x = i * step - step / 2
+    return html`<path d="M${x} ${y + h}L${x + step / 2} ${y}V300H${x}z" fill="${light}"/><path d="M${x + step} ${y + h}L${x + step / 2} ${y}V300H${x + step}z" fill="${dark}"/>`
+  })
 const BACKDROPS = {
+  seasalt: () =>
+    html`<svg viewBox="0 0 900 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="900" height="300" fill="var(--sky1)"/><circle cx="560" cy="84" r="46" fill="var(--sun)"/><path d="M514 84A46 46 0 0 0 606 84z" fill="var(--sun2)"/>${folds(168, 34, 150, 'var(--far)', 'var(--far2)')}${folds(192, 26, 100, 'var(--near)', 'var(--near2)')}</svg>`,
   odin: () => {
     const k = 'g' + ++gradientId
     return html`<svg viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${k}" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset=".62" style="stop-color:var(--sky2)"/></linearGradient></defs><rect width="900" height="300" fill="url(#${k})"/>
@@ -326,7 +372,7 @@ function scene(jeu, js, t, cible, tags) {
     (j, i) => {
       const p = Math.min(1, (t[i] - lo) / (hi - lo)).toFixed(3),
         c = COLORS[j.c % 8]
-      return html`<div class="col ${tags && t[i] === best ? 'lead' : ''}" style="--p:${p};--c:${c}"><div class="guy">${jeu === 'odin' ? viking(c, j.c) : meeple(c)}</div>${jeu === 'odin' ? '' : html`<div class="stack"></div>`}</div>`
+      return html`<div class="col ${tags && t[i] === best ? 'lead' : ''}" style="--p:${p};--c:${c}"><div class="guy">${PIECES[jeu](c, j.c)}</div>${jeu === 'libre' ? html`<div class="stack"></div>` : ''}</div>`
     },
   )}</div>
  ${jeu === 'odin' ? html`<div class="sea"><svg viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14V8Q12 0 25 8T50 8T75 8T100 8T125 8T150 8T175 8T200 8T225 8T250 8T275 8T300 8T325 8T350 8T375 8T400 8V14z"/></svg></div>` : html`<div class="floor"></div>`}
@@ -343,7 +389,7 @@ function homeView() {
   const li = (x) => {
     const e = status(x),
       d = new Date(x.cree).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
-    return html`<li><button class="open" data-a="go" data-v="p-${x.id}"><b>${gameName(x)}</b>, ${d}<br/>${e.over ? `${joinNames(e.winners)} ${e.winners.length > 1 ? 'gagnent' : 'gagne'} avec ${points(e.best)}` : `${joinNames(x.joueurs.map((j) => j.n))}, ${e.n ? e.n + (e.n > 1 ? ' manches jouées' : ' manche jouée') : 'pas encore commencée'}`}</button><button data-a="deleteGame" data-v="${x.id}" aria-label="Supprimer cette partie">Supprimer</button></li>`
+    return html`<li><button class="open" data-a="go" data-v="p-${x.id}"><b>${gameName(x)}</b>, ${d}<br/>${e.over ? `${joinNames(e.winners)} ${e.winners.length > 1 ? 'gagnent' : 'gagne'} avec ${x.gagnant != null ? 'quatre sirènes' : points(e.best)}` : `${joinNames(x.joueurs.map((j) => j.n))}, ${e.n ? e.n + (e.n > 1 ? ' manches jouées' : ' manche jouée') : 'pas encore commencée'}`}</button><button data-a="deleteGame" data-v="${x.id}" aria-label="Supprimer cette partie">Supprimer</button></li>`
   }
   const w = {}
   finished.forEach((x) => {
@@ -362,7 +408,7 @@ function homeView() {
     GAMES,
   ).map(
     ([k, j]) =>
-      html`<button class="poster t-${k}" data-a="go" data-v="nouveau-${k}">${scene(k, demo, k === 'odin' ? [0, 0, 0] : [3, 9, 5], 15)}<div class="cap"><h2>${j.nom}</h2><p>${j.tagline}</p></div></button>`,
+      html`<button class="poster t-${k}" data-a="go" data-v="nouveau-${k}">${scene(k, demo, j.demo, 15)}<div class="cap"><h2>${j.nom}</h2><p>${j.tagline}</p></div></button>`,
   )}</div>
  ${finished.length ? html`<h2>Parties terminées</h2><ul class="list">${finished.map(li)}</ul><h2>Victoires</h2><div class="wins">${ranking.map((p) => html`<div><span>${p.n}</span><div class="bar"><i style="width:${(p.v / p.p) * 100}%"></i></div><b>${p.v} sur ${p.p}</b></div>`)}</div>` : ''}
  <p class="soft">${g.length ? '' : 'Vos parties apparaîtront ici. '}${localOk ? 'Chaque manche validée est enregistrée sur cet appareil' + (cloud === 'ok' ? ' et en ligne.' : '.') : cloud === 'ok' ? 'Cet appareil bloque l’enregistrement local : les parties sont enregistrées en ligne.' : 'Attention, rien ne peut être enregistré pour l’instant : gardez cette page ouverte.'}</p>
@@ -415,21 +461,90 @@ function newGameView(k) {
  <fieldset><legend>Joueurs${J.turnOrder ? ', dans l’ordre autour de la table' : ''}</legend>${form.names.map((x, i) => html`<div class="pl"><i class="dot" style="--c:${COLORS[i]}"></i><input type="text" id="n${i}" data-f="nom" data-i="${i}" maxlength="20" autocomplete="off" aria-label="Nom du joueur ${i + 1}" placeholder="Joueur ${i + 1}" value="${x}"/><button type="button" data-a="moveUp" data-v="${i}" disabled=${!i} aria-label="Monter">↑</button><button type="button" data-a="removePlayer" data-v="${i}" disabled=${!(n > J.min)} aria-label="Retirer">✕</button></div>`)}
  <div class="row"><button type="button" class="line" data-a="addPlayer" disabled=${!(n < J.max)}>Ajouter un joueur</button>${known.map((c) => html`<button type="button" class="line" data-a="addKnown" data-v="${c}">+ ${c}</button>`)}</div></fieldset>
  ${
-   k === 'libre'
-     ? html`<fieldset><legend>Qui gagne ?</legend><div class="opts">${[
-         ['haut', 'Le plus de points'],
-         ['bas', 'Le moins de points'],
-       ].map(
-         ([v, t]) =>
-           html`<label><input type="radio" name="sens" id="s-${v}" data-f="sens" value="${v}" checked=${form.sens === v}/><span>${t}</span></label>`,
-       )}</div></fieldset>
+   J.targetFor
+     ? html`<p>À ${n} joueurs, la partie s’arrête à ${J.targetFor(n)} points.</p>`
+     : k === 'libre'
+       ? html`<fieldset><legend>Qui gagne ?</legend><div class="opts">${[
+           ['haut', 'Le plus de points'],
+           ['bas', 'Le moins de points'],
+         ].map(
+           ([v, t]) =>
+             html`<label><input type="radio" name="sens" id="s-${v}" data-f="sens" value="${v}" checked=${form.sens === v}/><span>${t}</span></label>`,
+         )}</div></fieldset>
  <fieldset><legend><label for="cible">Fin de partie à</label></legend><input type="text" inputmode="numeric" id="cible" data-f="cible" maxlength="6" placeholder="Laisser vide pour décider vous-même" value="${form.cible}"/></fieldset>`
-     : html`<fieldset><legend>Fin de partie, en points</legend><div class="opts">${J.targets.map(([v, t]) => html`<label><input type="radio" name="cible" id="c-${v}" data-f="cible" value="${v}" checked=${+form.cible === v}/><span>${t}</span></label>`)}</div></fieldset>`
+       : html`<fieldset><legend>Fin de partie, en points</legend><div class="opts">${J.targets.map(([v, t]) => html`<label><input type="radio" name="cible" id="c-${v}" data-f="cible" value="${v}" checked=${+form.cible === v}/><span>${t}</span></label>`)}</div></fieldset>`
  }
  <button class="go">Commencer la partie</button></form></div>`,
   ]
 }
+// fin: how the round ended (stop, chance, sirenes), par: who ended it, b: colour bonuses. Only used by GAMES.endings.
+const newEntry = (id, n) => ({ id, m: null, v: Array(n).fill(''), j: 0, fin: 'stop', par: null, b: Array(n).fill('') })
+const isNumber = (x) => x !== '' && Number.isFinite(+x)
+const isCount = (x) => isNumber(x) && Number.isInteger(+x) && +x >= 0
+function isComplete(g, s) {
+  if (!GAMES[g.jeu].endings) return s.v.every(isNumber)
+  if (!Number.isInteger(s.par)) return false
+  return s.fin === 'sirenes' || (s.v.every(isCount) && (s.fin === 'stop' || s.b.every(isCount)))
+}
+const entryScores = (g, s) =>
+  GAMES[g.jeu].endings ? seaSaltScores(s.fin, s.par, s.v.map(Number), s.b.map(Number)) : s.v.map(Number)
+// What the round will score, shown while typing
+function preview(g, s) {
+  if (s.fin === 'sirenes' || !isComplete(g, s)) return { scores: null, note: '' }
+  const name = g.joueurs[s.par].n,
+    cards = s.v.map(Number)
+  let note = ''
+  if (s.fin === 'chance') note = betWon(cards, s.par) ? `Pari gagné pour ${name}.` : `Pari perdu pour ${name}.`
+  else if (cards[s.par] < 7) note = `Il faut au moins 7 points pour dire stop, et ${name} en a ${cards[s.par]}.`
+  return { scores: entryScores(g, s), note }
+}
+function showPreview() {
+  const g = currentGame(),
+    p = preview(g, entry)
+  $('ok').disabled = !isComplete(g, entry)
+  g.joueurs.forEach((_, i) => ($('p' + i).textContent = p.scores ? '+' + p.scores[i] : ''))
+  $('note').textContent = p.note
+}
+function endingsForm(g, s) {
+  const p = preview(g, s),
+    chance = s.fin === 'chance',
+    endings = [
+      ['stop', 'Stop'],
+      ['chance', 'Dernière chance'],
+    ]
+  if (s.m === null) endings.push(['sirenes', 'Quatre sirènes'])
+  const field = (f, i, value, label) =>
+    html`<input type="text" inputmode="numeric" id="${f === 'val' ? 'v' : 'b'}${i}" data-f="${f}" data-i="${i}" maxlength="3" autocomplete="off" aria-label="${label} ${g.joueurs[i].n}" value="${value}"/>`
+  return [
+    html`<p class="ask">Comment finit la manche ?</p><div class="opts">${endings.map(([v, t]) => html`<label><input type="radio" name="fin" id="f-${v}" data-f="fin" value="${v}" checked=${s.fin === v}/><span>${t}</span></label>`)}</div>
+ <p class="ask">${s.fin === 'sirenes' ? 'Qui a posé les quatre sirènes ?' : chance ? 'Qui a parié ?' : 'Qui a dit stop ?'}</p>
+ <div class="opts">${g.joueurs.map((j, i) => html`<label><input type="radio" name="par" id="q-${i}" data-f="par" value="${i}" checked=${s.par === i}/><span><i class="dot" style="--c:${COLORS[j.c % 8]}"></i>${j.n}</span></label>`)}</div>`,
+    s.fin === 'sirenes'
+      ? html`<p class="ask">La partie s’arrête tout de suite.</p>`
+      : html`<div class="count ${chance ? 'two' : ''}"><b></b><b>Cartes</b>${chance ? html`<b>Couleur</b>` : ''}<b></b>${g.joueurs.map(
+          (j, i) => [
+            html`<span class="nm"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span></span>`,
+            field('val', i, s.v[i], 'Points des cartes de'),
+            chance ? field('bonus', i, s.b[i], 'Bonus couleur de') : '',
+            html`<output id="p${i}">${p.scores ? '+' + p.scores[i] : ''}</output>`,
+          ],
+        )}</div>
+ <p id="note" role="status">${p.note}</p>`,
+  ]
+}
 // The round being corrected was changed or deleted meanwhile, on another tab or device
+// The details of a round are optional: without them, a correction starts from its scores
+const validEnding = (m, n) => {
+  const list = (a) => Array.isArray(a) && a.length === n && a.every(Number.isFinite)
+  return (
+    ['stop', 'chance'].includes(m.fin) &&
+    Number.isInteger(m.par) &&
+    m.par >= 0 &&
+    m.par < n &&
+    list(m.c) &&
+    (m.fin === 'stop' || list(m.b))
+  )
+}
 const isStale = (g) => entry.m !== null && !same(g.manches[entry.m]?.s, entry.before)
 function gameView(id) {
   const g = games[id]
@@ -441,14 +556,13 @@ function gameView(id) {
   const J = GAMES[g.jeu],
     e = status(g),
     n = g.joueurs.length
-  if (!entry || entry.id !== id || entry.v.length !== n || isStale(g))
-    entry = { id, m: null, v: Array(n).fill(''), j: 0 }
+  if (!entry || entry.id !== id || entry.v.length !== n || isStale(g)) entry = newEntry(id, n)
   const s = entry,
     editing = s.m !== null,
     showEntry = editing || !e.over,
-    complete = s.v.every((x) => x !== '' && isFinite(+x)),
+    complete = isComplete(g, s),
     zeros = s.v.filter((x) => +x === 0).length
-  const starter = g.joueurs[(g.premier + (editing ? s.m : e.n)) % n]
+  const starter = starterOf(g, editing ? s.m : e.n)
   return [
     header(
       gameName(g),
@@ -456,20 +570,22 @@ function gameView(id) {
     ),
     scene(g.jeu, g.joueurs, e.t, g.cible, { best: e.n ? e.best : null }),
     e.over
-      ? html`<section class="win"><h1>${joinNames(e.winners)} ${e.winners.length > 1 ? 'se partagent la victoire' : 'gagne la partie'}</h1><div class="row"><button class="go" data-a="rematch">Revanche</button>${g.fini ? html`<button class="line" data-a="reopen">Reprendre la partie</button>` : g.cible > 0 && g.jeu === 'odin' ? html`<button class="line" data-a="extend">Prolonger de 5 points</button>` : ''}</div></section>`
+      ? html`<section class="win"><h1>${joinNames(e.winners)} ${e.winners.length > 1 ? 'se partagent la victoire' : 'gagne la partie'}</h1><div class="row"><button class="go" data-a="rematch">Revanche</button>${g.fini || g.gagnant != null ? html`<button class="line" data-a="reopen">Reprendre la partie</button>` : g.cible > 0 && J.extendable ? html`<button class="line" data-a="extend">Prolonger de 5 points</button>` : ''}</div></section>`
       : '',
     html`<div class="wrap cols">${
       showEntry
         ? html`<section class="panel"><h2>${editing ? 'Corriger la manche' : 'Manche'} ${editing ? s.m + 1 : e.n + 1}</h2>${J.turnOrder ? html`<div class="row"><span>${starter.n} commence.</span>${!e.n && !editing ? html`<button data-a="nextStarter">Changer</button>` : ''}</div>` : ''}
- <p style="margin-top:10px"><b>${J.question}</b></p>
+ ${J.endings ? '' : html`<p style="margin-top:10px"><b>${J.question}</b></p>`}
  ${
-   J.keypad
-     ? html`<div class="who">${g.joueurs.map((j, i) => html`<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${String(s.j === i)}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><b>${s.v[i] === '' ? '–' : s.v[i]}</b></button>`)}</div>
+   J.endings
+     ? endingsForm(g, s)
+     : J.keypad
+       ? html`<div class="who">${g.joueurs.map((j, i) => html`<button class="chip" id="j${i}" data-a="selectPlayer" data-v="${i}" aria-pressed="${String(s.j === i)}"><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><b>${s.v[i] === '' ? '–' : s.v[i]}</b></button>`)}</div>
  <div class="pad">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => html`<button id="k${k}" data-a="key" data-v="${k}" style="--k:${['#b5353f', '#2f66b8', '#2f7a3e', '#9a6500', '#7446b3'][k % 5]}">${k}</button>`)}</div>
  ${complete && zeros !== 1 ? html`<p style="margin-bottom:12px">${zeros ? 'Plusieurs personnes sont à 0 carte.' : 'Personne n’est à 0 carte.'} D’habitude, une seule main est vide en fin de manche.</p>` : ''}`
-     : html`<div class="free">${g.joueurs.map((j, i) => html`<label><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><button type="button" class="line" data-a="sign" data-v="${i}" aria-label="Changer le signe pour ${j.n}">±</button><input type="text" inputmode="decimal" id="v${i}" data-f="val" data-i="${i}" maxlength="7" autocomplete="off" aria-label="Points de ${j.n}" value="${s.v[i]}"/></label>`)}</div>`
+       : html`<div class="free">${g.joueurs.map((j, i) => html`<label><i class="dot" style="--c:${COLORS[j.c % 8]}"></i><span>${j.n}</span><button type="button" class="line" data-a="sign" data-v="${i}" aria-label="Changer le signe pour ${j.n}">±</button><input type="text" inputmode="decimal" id="v${i}" data-f="val" data-i="${i}" maxlength="7" autocomplete="off" aria-label="Points de ${j.n}" value="${s.v[i]}"/></label>`)}</div>`
  }
- <div class="row"><button class="go" id="ok" data-a="submitRound" disabled=${!complete}>${editing ? 'Enregistrer' : 'Valider la manche'}</button>${editing ? html`<button data-a="cancel">Annuler</button><button data-a="deleteRound">Supprimer la manche</button>` : ''}</div></section>`
+ <div class="row"><button class="go" id="ok" data-a="submitRound" disabled=${!complete}>${editing ? 'Enregistrer' : s.fin === 'sirenes' ? 'Terminer la partie' : 'Valider la manche'}</button>${editing ? html`<button data-a="cancel">Annuler</button><button data-a="deleteRound">Supprimer la manche</button>` : ''}</div></section>`
         : ''
     }
  <section class="panel"><h2>Manches</h2>${
@@ -696,16 +812,33 @@ const ACTIONS = {
   },
   editRound(r) {
     const g = currentGame()
-    entry = { id: g.id, m: +r, v: [...g.manches[r].s], before: [...g.manches[r].s], j: 0 }
+    const m = g.manches[r]
+    entry = { ...newEntry(g.id, g.joueurs.length), m: +r, v: [...m.s], before: [...m.s] }
+    if (GAMES[g.jeu].endings && validEnding(m, g.joueurs.length)) {
+      const { fin, par, c, b } = structuredClone(m)
+      Object.assign(entry, { fin, par, v: c, b: b || entry.b })
+    }
     render()
     app.querySelector('.cols').scrollIntoView({ block: 'start' })
   },
   submitRound() {
     const g = currentGame(),
       s = entry
-    if (!s.v.every((x) => x !== '' && isFinite(+x))) return
+    if (!isComplete(g, s)) return
+    if (s.fin === 'sirenes') {
+      g.gagnant = s.par
+      entry = null
+      saveGame(g)
+      render()
+      return scrollTo({ top: 0 })
+    }
     if (isStale(g)) return staleEntry()
-    const m = { s: s.v.map(Number) }
+    const m = { s: entryScores(g, s) }
+    // Keep what was typed, to correct the round later
+    if (GAMES[g.jeu].endings) {
+      Object.assign(m, { fin: s.fin, par: s.par, c: s.v.map(Number) })
+      if (s.fin === 'chance') m.b = s.b.map(Number)
+    }
     if (s.m === null) g.manches.push(m)
     else g.manches[s.m] = m
     entry = null
@@ -749,6 +882,7 @@ const ACTIONS = {
   reopen() {
     const g = currentGame()
     g.fini = false
+    g.gagnant = null
     saveGame(g)
     render()
   },
@@ -781,7 +915,14 @@ app.addEventListener('input', (e) => {
   if (f === 'nom') form.names[i] = v
   else if (f === 'val') {
     entry.v[i] = v.trim().replace(',', '.').replace('−', '-')
-    $('ok').disabled = !entry.v.every((x) => x !== '' && isFinite(+x))
+    if (GAMES[currentGame().jeu].endings) showPreview()
+    else $('ok').disabled = !isComplete(currentGame(), entry)
+  } else if (f === 'bonus') {
+    entry.b[i] = v.trim()
+    showPreview()
+  } else if (f === 'fin' || f === 'par') {
+    entry[f] = f === 'par' ? +v : v
+    render()
   } else if (f && f !== 'renommer') form[f] = v
   saveEntry()
 })
@@ -800,8 +941,9 @@ function rename(e) {
 app.addEventListener('change', rename)
 app.addEventListener('focusout', rename)
 app.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || e.target.dataset.f !== 'val') return
-  const n = $('v' + (+e.target.dataset.i + 1))
+  if (e.key !== 'Enter' || !['val', 'bonus'].includes(e.target.dataset.f)) return
+  const fields = [...app.querySelectorAll('[data-f="val"], [data-f="bonus"]')],
+    n = fields[fields.indexOf(e.target) + 1]
   n ? n.focus() : $('ok').click()
 })
 app.addEventListener('submit', (e) => {
@@ -809,7 +951,7 @@ app.addEventListener('submit', (e) => {
   if (readOnly) return toast('Vous pouvez consulter cette feuille, mais pas la modifier.')
   const J = GAMES[form.jeu],
     c = String(form.cible).trim(),
-    cible = c === '' ? null : Number(c)
+    cible = J.targetFor ? J.targetFor(form.names.length) : c === '' ? null : Number(c)
   if (form.jeu === 'libre' && c !== '' && !(cible > 0)) return toast('Le total de fin doit être un nombre positif.')
   const o = {
     jeu: form.jeu,
@@ -840,7 +982,7 @@ hot?.snapshot?.(() => ({ form, saisie: entry, h: location.hash.slice(1) }))
 const start = (d) => {
   if (!d?.h && !d?.saisie && !d?.form) d = readStore(ENTRY_KEY)
   form = d.form || null
-  entry = d.saisie || null
+  entry = d.saisie?.b ? d.saisie : null // older versions saved entries without the round ending
   const p = games[d.h?.slice(2)]
   if (d.h && !location.hash && (d.h.startsWith('nouveau-') || (p && !status(p).over))) location.hash = d.h
   saveLocal()

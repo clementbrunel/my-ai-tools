@@ -1,7 +1,7 @@
 # board-scores
 
 « Feuille de scores » : PWA to note the scores of board and card games, one graphic theme per game. First game: Odin
-(Helvetiq); the « Autre jeu » sheet covers any other game. UI in French.
+(Helvetiq), then Sea Salt & Paper (Bombyx); the « Autre jeu » sheet covers any other game. UI in French.
 
 Plain HTML/CSS/JS, no build; one vendored library (`public/vendor/htm.js`). Views are `html` tagged templates that create DOM
 nodes (`public/dom.js`): never use `innerHTML`. The same `public/` folder serves two places:
@@ -26,7 +26,8 @@ npm run build:artifact   # → dist/artifact.html
 
 1. An entry in `GAMES` (`public/app.js`): players, targets, `sens` (`bas` = lowest total wins), rules reminder.
 2. A `.t-<id>` theme in `public/style.css`.
-3. A scene in `BACKDROPS` and `scene()`.
+3. A backdrop in `BACKDROPS` and a player piece in `PIECES`. Drawings are original, never the publisher's artwork.
+4. Scoring that is more than an addition goes in `public/rules.js`, with tests.
 
 Any new file must be added to `FILES` in `public/sw.js` (checked by the tests). Never rename the fields of a saved game.
 Fonts are self-hosted from `@fontsource` (SIL Open Font License).
