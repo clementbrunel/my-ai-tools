@@ -1,6 +1,6 @@
 import { createState } from './state'
 
-export interface ToastMessage {
+interface ToastMessage {
   text: string
   undo?: () => void
 }

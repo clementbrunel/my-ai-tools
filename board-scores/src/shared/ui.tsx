@@ -22,11 +22,3 @@ export function Choices<T extends string | number>({ name, options, value, onCha
     </div>
   )
 }
-
-export const RuleList = ({ rules }: { rules: string[] }) => (
-  <ul>
-    {rules.map((r) => (
-      <li key={r}>{r}</li>
-    ))}
-  </ul>
-)

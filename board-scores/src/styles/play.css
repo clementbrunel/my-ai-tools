@@ -1,0 +1,152 @@
+/* game */
+.win {
+  text-align: center;
+  padding: 4px 16px 20px;
+}
+.win .row {
+  justify-content: center;
+  margin-top: 16px;
+}
+.cols {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 820px) {
+  .cols {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+.who {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--line);
+  padding: 6px 8px 6px 12px;
+  text-align: start;
+}
+.chip span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip b {
+  font: 400 25px/1 var(--disp);
+  min-width: 30px;
+  text-align: center;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--cink);
+  background: var(--acc);
+  color: var(--aink);
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.pad button {
+  font: 400 32px/1 var(--disp);
+  aspect-ratio: 3/3.6;
+  max-height: 92px;
+  width: 100%;
+  padding: 0;
+  color: #fff;
+  background: var(--k);
+  border: 3px solid light-dark(#fff, #0f3a49);
+  box-shadow: 0 0 0 2px var(--k);
+}
+.free {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.free label {
+  display: grid;
+  grid-template-columns: auto 1fr auto 6em;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+}
+.free input {
+  text-align: center;
+  font-weight: 800;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 16px;
+  text-align: center;
+}
+th,
+td {
+  padding: 4px;
+  min-width: 46px;
+}
+thead th {
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+tbody tr {
+  border-top: 1px solid var(--line);
+}
+td.z {
+  font-weight: 800;
+}
+td.z span {
+  display: inline-block;
+  min-width: 28px;
+  border-radius: 14px;
+  background: var(--acc);
+  color: var(--aink);
+}
+td button {
+  padding: 4px 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+tfoot {
+  border-top: 3px solid var(--cink);
+}
+tfoot td {
+  font: 400 22px var(--disp);
+}
+details {
+  margin-top: 18px;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+}
+summary::before {
+  content: '+';
+  font-size: 24px;
+  width: 26px;
+}
+details[open] summary::before {
+  content: '−';
+}
+details ul {
+  padding-left: 20px;
+  margin: 0;
+}
+details li {
+  margin-bottom: 6px;
+}

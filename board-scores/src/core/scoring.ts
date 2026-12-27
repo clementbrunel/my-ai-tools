@@ -27,8 +27,7 @@ export function starterOf(g: Game, round: number): Player {
 }
 
 /* ---------- Round being typed ---------- */
-
-export const newEntry = (g: Game): Entry => ({
+const newEntry = (g: Game): Entry => ({
   id: g.id,
   m: null,
   v: Array(g.joueurs.length).fill(''),

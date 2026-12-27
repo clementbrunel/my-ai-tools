@@ -1,15 +1,15 @@
 import { useLayoutEffect } from 'react'
 import { useHash } from './core/session'
-import { useStore } from './core/store'
+import { useGames } from './core/store'
 import { GAMES } from './games'
-import { GamePage } from './pages/GamePage'
-import { HomePage } from './pages/HomePage'
-import { PlayPage } from './pages/PlayPage'
+import { GamePage } from './pages/game/GamePage'
+import { HomePage } from './pages/home/HomePage'
+import { PlayPage } from './pages/play/PlayPage'
 import { Toast } from './shared/Toast'
 
 export function App() {
   const hash = useHash(),
-    { games } = useStore(),
+    games = useGames(),
     newGame = hash.startsWith('nouveau-') ? hash.slice(8) : '',
     playing = hash.startsWith('p-') ? hash.slice(2) : '',
     page = Object.hasOwn(GAMES, newGame) ? newGame : '',

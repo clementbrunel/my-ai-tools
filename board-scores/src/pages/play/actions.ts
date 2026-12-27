@@ -1,0 +1,83 @@
+import { isStale, status, totals, toRound } from '../../core/scoring'
+import { go, savedEntry, setEntry } from '../../core/session'
+import { createGame, updateGame } from '../../core/store'
+import { canWrite } from '../../core/sync'
+import { toast } from '../../core/toast'
+import type { Entry, Game } from '../../core/types'
+import { GAMES } from '../../games'
+
+const toTop = () => setTimeout(() => scrollTo({ top: 0 }))
+
+function change(game: Game, apply: (g: Game) => void) {
+  if (canWrite()) return updateGame(game.id, apply)
+}
+
+/* ---------- The game ---------- */
+export const renamePlayer = (game: Game, index: number, name: string) =>
+  change(game, (g) => (g.joueurs[index].n = name))
+
+export const nextStarter = (game: Game) => change(game, (g) => (g.premier = (g.premier + 1) % g.joueurs.length))
+
+export function finish(game: Game) {
+  if (!change(game, (g) => (g.fini = true))) return
+  setEntry(null)
+  toTop()
+}
+
+export const reopen = (game: Game) =>
+  change(game, (g) => {
+    g.fini = false
+    g.gagnant = null
+  })
+
+export const extend = (game: Game) =>
+  change(game, (g) => {
+    const max = Math.max(...totals(g))
+    do g.cible! += 5
+    while (g.cible! <= max)
+  })
+
+export function rematch(game: Game) {
+  if (!canWrite()) return
+  const { jeu, titre, joueurs, cible, sens, options } = structuredClone(game)
+  go('p-' + createGame({ jeu, titre, joueurs, cible, sens, ...(options && { options }) }))
+}
+
+/* ---------- The round being typed ---------- */
+// Another tab or device may have changed the round since the button was pressed
+function droppedAsStale(game: Game) {
+  const latest = savedEntry()
+  if (!latest || latest.id !== game.id || !isStale(game, latest)) return false
+  setEntry(null)
+  toast('Cette manche a été modifiée ailleurs entre-temps.')
+  return true
+}
+
+export function submitRound(game: Game, entry: Entry) {
+  if (!canWrite() || droppedAsStale(game)) return
+  const winner = GAMES[game.jeu].winnerOf?.(entry) ?? null
+  const next = updateGame(game.id, (g) => {
+    if (winner !== null) g.gagnant = winner
+    else if (entry.m !== null) g.manches[entry.m] = toRound(g, entry)
+    else g.manches.push(toRound(g, entry))
+  })
+  setEntry(null)
+  if (next && status(next).over) toTop()
+}
+
+export function deleteRound(game: Game, index: number) {
+  if (!canWrite() || droppedAsStale(game)) return
+  const round = game.manches[index],
+    { fini } = game
+  updateGame(game.id, (g) => {
+    g.manches.splice(index, 1)
+    if (!g.manches.length) g.fini = false
+  })
+  setEntry(null)
+  toast('Manche supprimée.', () =>
+    updateGame(game.id, (g) => {
+      if (!g.manches.length) g.fini = fini
+      g.manches.splice(index, 0, round)
+    }),
+  )
+}

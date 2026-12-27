@@ -25,15 +25,15 @@ npm run build:artifact   # → dist-artifact/index.html
 
 | Folder            | Content                                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------------------------- |
-| `src/core/`       | No game knowledge: saved data (`types.ts`), storage and sync, scoring, open page and half-typed round |
-| `src/shared/`     | Components any game can use: scene, keypad, score fields, choices, lists of games                    |
-| `src/pages/`      | Home, page of a game (`#nouveau-<game>`), game being played (`#p-<id>`)                              |
+| `src/core/`       | No component: saved data (`types.ts`), storage (`store.ts`), sync, scoring, open page, half-typed round |
+| `src/shared/`     | Components used by several screens or games: scene, keypad, score fields, choices, lists of games    |
+| `src/pages/`      | One folder per screen: `home/`, `game/` (`#nouveau-<game>`), `play/` (`#p-<id>`)                      |
 | `src/games/<id>/` | Everything about one game: rules, drawings, theme, fonts, its own way to enter a round               |
 
 ## Adding a game
 
 1. Create `src/games/<id>/` with an `index.tsx` exporting a `GameDef` (`src/core/types.ts` documents each field) and a `theme.css`
-   holding a `.t-<id>` set of variables. `libre/` is the smallest example, `seasalt/` the most complete.
+   holding a `.t-<id>` set of variables (`--lead` and `--lead-line` restyle the leading total). `libre/` is the smallest example, `seasalt/` the most complete.
 2. Add it to `GAMES` in `src/games/index.ts`. The home poster, its page and the offline cache follow by themselves.
 3. A round that is more than one number per player needs its own `Fields`, `toRound` and `fromRound`; put the scoring in a `rules.ts`, with tests.
 

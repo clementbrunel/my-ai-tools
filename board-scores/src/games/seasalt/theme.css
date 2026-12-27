@@ -15,6 +15,8 @@
   --line: light-dark(#e3c3b9, #8a4d43);
   --disp: 'Josefin Sans';
   --txt: 'Nunito';
+  --lead: var(--ink);
+  --lead-line: var(--acc);
   --sky1: light-dark(#ffe3d3, #1d2440);
   --sun: light-dark(#fff, #f6e9c9);
   --sun2: light-dark(#ffd0b8, #d8c69c);
@@ -45,13 +47,6 @@
 }
 .t-seasalt .floor {
   border: 0;
-}
-.t-seasalt .lead .num {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 4px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--acc);
 }
 .t-seasalt .scene > svg {
   height: calc(100% - 92px);

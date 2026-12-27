@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { createState } from './state'
 import { status } from './scoring'
-import { gameOf, readStorage, writeStorage } from './store'
+import { readStorage, writeStorage } from './storage'
+import { games } from './store'
 import type { Entry, GameForm } from './types'
 
 /* What is open and half typed: kept so that a reload, or a new version of the artifact, comes back to it. */
@@ -54,7 +55,7 @@ export function startSession(ready: () => void) {
     let d = (data || {}) as SavedSession
     if (!d.h && !d.saisie && !d.form) d = readStorage<SavedSession>(ENTRY_KEY)
     state.set({ form: d.form || null, entry: d.saisie || null })
-    const g = gameOf(d.h?.slice(2) ?? '')
+    const g = games[d.h?.slice(2) ?? '']
     if (d.h && !location.hash && (d.h.startsWith('nouveau-') || (g && !status(g).over))) location.hash = d.h
     ready()
   }

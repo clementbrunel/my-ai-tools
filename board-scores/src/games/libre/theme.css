@@ -8,15 +8,10 @@
   --line: light-dark(#d9cfae, #7a6829);
   --disp: 'Lilita One';
   --txt: 'Nunito';
+  --lead: var(--ink);
+  --lead-line: var(--acc);
 }
 
-.t-libre .lead .num {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 4px;
-  text-underline-offset: 5px;
-  text-decoration-color: var(--acc);
-}
 
 .t-libre .col {
   display: flex;
