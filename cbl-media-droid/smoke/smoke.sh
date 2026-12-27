@@ -200,7 +200,8 @@ if [ "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64 ]; then
 else
     vlc=x86 sum=7d17e13b0a17f4f855d8b0139caf1dcaf582a2fa23c7016ddb2269628e544dc1
 fi
-in_front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -qF "$1"; }
+# No grep -q: it stops reading early, which pipefail takes for a failure.
+in_front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -F "$1" > /dev/null; }
 rm -f vlc.apk
 for mirror in https://mirror.lstn.net/videolan https://mirrors.middlendian.com/videolan https://irltoolkit.mm.fcix.net/videolan-ftp; do
     if curl -fsSL --max-time 60 -o vlc.apk "$mirror/vlc-android/3.7.0/VLC-Android-3.7.0-$vlc.apk"; then break; fi
@@ -215,17 +216,16 @@ if [ -f vlc.apk ]; then
         sleep 1
     done
     in_front org.videolan.vlc || fail "VLC does not open"
-    # Its media session tells that it could read the video, and did not only start.
-    playing=
+    # Its log tells that it read the file and decoded the picture, which the TV's player cannot do.
+    picture=
     for _ in $(seq 10); do
-        playing=$(adb shell dumpsys media_session | grep -A 25 org.videolan.vlc | grep -E 'state=(PlaybackState \{state=)?(3|PLAYING)') || true
-        [ -z "$playing" ] || break
+        picture=$(adb logcat -d -s VLC | grep 'original format sz 160x96') || true
+        [ -z "$picture" ] || break
         sleep 1
     done
     shot 10-vlc
-    adb shell dumpsys activity activities | grep -E 'ResumedActivity'
-    [ -n "$playing" ] || { adb shell dumpsys media_session | head -80; adb logcat -d | grep -i vlc | tail -60; fail "VLC does not play the video"; }
-    echo "ok: VLC plays the video"
+    [ -n "$picture" ] || { adb logcat -d -s VLC | tail -60; fail "VLC does not show the video"; }
+    echo "ok: VLC shows the video"
     for _ in $(seq 5); do
         if in_front "$app"; then break; fi
         key BACK
