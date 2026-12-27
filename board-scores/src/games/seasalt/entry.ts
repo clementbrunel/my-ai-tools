@@ -34,7 +34,8 @@ export function toRound(e: SeaSaltEntry, g: Game): Round {
   if (e.fin === 'chance') m.b = e.b.map(Number)
   if (hasPepper(g) && e.ev) {
     m.ev = e.ev
-    if (e.garde) m.garde = true
+    // The choice may have been made before the scores were changed
+    if (e.garde && award(g, e, m.s)?.other) m.garde = true
   }
   return m
 }

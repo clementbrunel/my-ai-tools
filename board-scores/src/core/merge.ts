@@ -1,7 +1,12 @@
 // Reconciles two versions of a game edited on two devices. No DOM, no storage.
 import type { Game } from './types'
 
-export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+// Fields in the same order: the online database sorts them
+const sorted = (_: string, x: unknown) =>
+  x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+    : x
+export const same = (a: unknown, b: unknown) => JSON.stringify(a, sorted) === JSON.stringify(b, sorted)
 const startsWith = (long: unknown[], short: unknown[]) =>
   long.length >= short.length && same(long.slice(0, short.length), short)
 const copyField = <K extends keyof Game>(to: Game, from: Game, f: K) => void (to[f] = from[f])

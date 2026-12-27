@@ -39,7 +39,11 @@ export const newEntry = (g: Game): Entry => ({
 export const isComplete = (g: Game, e: Entry) => GAMES[g.jeu].isComplete?.(e, g) ?? e.v.every(isNumber)
 
 /** The round being corrected was changed or deleted meanwhile, on another tab or device. */
-export const isStale = (g: Game, e: Entry) => e.m !== null && !same(g.manches[e.m]?.s, e.before)
+export function isStale(g: Game, e: Entry) {
+  if (e.m === null) return false
+  const now = g.manches[e.m]
+  return !same(Array.isArray(e.before) ? now?.s : now, e.before)
+}
 
 /** The saved entry when it still fits the game, or an empty one. Fields missing from older versions are filled in. */
 export function entryFor(g: Game, saved: Entry | null): Entry {
@@ -49,7 +53,13 @@ export function entryFor(g: Game, saved: Entry | null): Entry {
 
 export function correctionOf(g: Game, index: number): Entry {
   const m = g.manches[index]
-  return { ...newEntry(g), m: index, v: [...m.s], before: [...m.s], ...GAMES[g.jeu].fromRound?.(structuredClone(m), g) }
+  return {
+    ...newEntry(g),
+    m: index,
+    v: [...m.s],
+    before: structuredClone(m),
+    ...GAMES[g.jeu].fromRound?.(structuredClone(m), g),
+  }
 }
 
 export const toRound = (g: Game, e: Entry): Round => GAMES[g.jeu].toRound?.(e, g) ?? { s: e.v.map(Number) }

@@ -36,7 +36,7 @@ export interface Entry {
   m: number | null // round being corrected, or null for a new one
   v: (string | number)[] // value typed for each player
   j: number // selected player
-  before?: number[] // scores of the corrected round when the correction started
+  before?: Round | number[] // the corrected round when the correction started; older versions kept its scores only
 }
 
 /** The « Nouvelle partie » form. */

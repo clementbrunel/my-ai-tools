@@ -72,3 +72,18 @@ test('different rounds on both sides are a conflict', () => {
 test('a round deleted here stays deleted when nothing else moved', () => {
   assert.deepEqual(rounds(mergeGame(game(2, []), game(3, [[0, 1]], { cible: 20 }), base).game), [])
 })
+
+test('the order of the fields does not matter: the online database sorts them', () => {
+  const round = { s: [9, 3], fin: 'stop', par: 0, c: [9, 3] },
+    sorted = { c: [9, 3], fin: 'stop', par: 0, s: [9, 3] }
+  const start = game(1, [], { manches: [round], joueurs: [{ n: 'A', c: 0 }] })
+  const { game: g, conflict } = mergeGame(
+    game(2, [], { manches: [round, { s: [1, 2] }], joueurs: [{ n: 'Ana', c: 0 }] }),
+    game(3, [], { manches: [sorted], joueurs: [{ c: 0, n: 'A' }], cible: 20 }),
+    start,
+  )
+  assert.equal(conflict, false)
+  assert.equal(g.manches.length, 2)
+  assert.equal(g.joueurs[0].n, 'Ana')
+  assert.equal(g.cible, 20)
+})

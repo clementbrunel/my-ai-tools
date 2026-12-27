@@ -87,7 +87,8 @@ function RoundEntry({ game }: { game: Game }) {
     const winner = def.winnerOf?.(entry) ?? null
     const next = updateGame(game.id, (g) => {
       if (winner !== null) g.gagnant = winner
-      else g.manches[index] = toRound(g, entry)
+      else if (editing) g.manches[index] = toRound(g, entry)
+      else g.manches.push(toRound(g, entry))
     })
     setEntry(null)
     if (next && status(next).over) toTop()
