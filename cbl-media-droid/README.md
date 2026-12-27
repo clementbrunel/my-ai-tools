@@ -11,6 +11,7 @@ photos and videos full screen. No account, no library, no settings, no network a
 - `BrowserActivity` lists the drives, then folders as a grid. `ViewerActivity` shows photos and videos full screen.
 - `Storage.kt` finds the drives, `MediaFiles.kt` lists and sorts files, `Images.kt` decodes them at display size.
 - `VideoPlayer.kt` plays videos with the TV's own player, so the supported formats depend on the TV.
+- `VideoReport.kt` explains why a video does not play: formats of the picture and sound, and which one the TV cannot decode.
 
 ### Two builds
 

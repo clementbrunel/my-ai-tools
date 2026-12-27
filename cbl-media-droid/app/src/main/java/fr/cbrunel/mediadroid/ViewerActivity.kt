@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import kotlin.concurrent.thread
 
 /**
  * Shows the photos and videos of a folder full screen.
@@ -31,6 +32,9 @@ class ViewerActivity : Activity() {
     private var index = 0
     private var isPlaying = false
 
+    /** Changes with each display, to drop an explanation that comes too late. */
+    private var shown = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         media = playlist
@@ -46,10 +50,8 @@ class ViewerActivity : Activity() {
         error = findViewById(R.id.error)
         caption = findViewById(R.id.caption)
         video.onFinished = ::stopVideo
-        video.onFailed = {
-            stopVideo()
-            showError(R.string.cannot_play)
-        }
+        video.onFailed = ::onVideoFailed
+        video.onNoSound = { showCaption(getString(R.string.no_sound)) }
         val first = savedInstanceState?.getInt(EXTRA_INDEX) ?: intent.getIntExtra(EXTRA_INDEX, 0)
         show(first.coerceIn(0, media.lastIndex))
     }
@@ -129,6 +131,7 @@ class ViewerActivity : Activity() {
 
     private fun show(newIndex: Int) {
         index = newIndex
+        shown++
         val entry = media[newIndex]
         error.visibility = View.GONE
         play.visibility = if (entry.kind == Kind.VIDEO) View.VISIBLE else View.GONE
@@ -145,7 +148,7 @@ class ViewerActivity : Activity() {
         Images.load(entry, width, height, { index == newIndex }) { bitmap ->
             if (index != newIndex || isPlaying) return@load
             photo.setImageBitmap(bitmap)
-            if (bitmap == null && entry.kind == Kind.PHOTO) showError(R.string.cannot_show)
+            if (bitmap == null && entry.kind == Kind.PHOTO) showError(getString(R.string.cannot_show))
             loadNeighbours(newIndex, width, height)
         }
     }
@@ -178,9 +181,20 @@ class ViewerActivity : Activity() {
         show(index)
     }
 
-    private fun showError(text: Int) {
+    private fun onVideoFailed(failure: Failure) {
+        stopVideo()
+        showError(getString(R.string.playback_failed))
+        val file = media[index].file
+        val failed = shown
+        thread {
+            val text = VideoReport.of(file).explain(failure, resources)
+            main.post { if (failed == shown && !isPlaying) showError(text) }
+        }
+    }
+
+    private fun showError(text: String) {
         play.visibility = View.GONE
-        error.setText(text)
+        error.text = text
         error.visibility = View.VISIBLE
     }
 

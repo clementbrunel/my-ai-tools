@@ -74,6 +74,8 @@ adb shell mkdir -p "$root/Vacances" "$root/Vide"
 # adb cannot push straight to a FAT drive: it sets owners, which FAT does not have.
 adb push "$here/fixtures" /data/local/tmp/ > /dev/null
 adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/fixtures/photo 1.jpg' $root/accueil.jpg"
+adb push "$here/unplayable" /data/local/tmp/ > /dev/null
+adb shell "mkdir -p '$root/Videos HS' && cp /data/local/tmp/unplayable/* '$root/Videos HS/'"
 adb shell ls -lR "$root"
 
 echo "--- First start: the permission is asked"
@@ -161,7 +163,23 @@ key BACK
 expect "accueil.jpg"
 key DPAD_RIGHT DPAD_CENTER
 expect "Aucune photo"
-key BACK BACK
+
+echo "--- Videos that no player can show: the screen tells why"
+key BACK DPAD_RIGHT DPAD_CENTER
+expect "1 not a video.mp4"
+key DPAD_CENTER DPAD_CENTER
+expect "Type de fichier non reconnu : MP4"
+shot 10-unknown-type
+# The picture is in ProRes, which Android does not know: the player goes on with the sound alone.
+key DPAD_RIGHT DPAD_CENTER
+expect "Image : format inconnu"
+expect "Son : AAC"
+shot 10-unknown-picture
+# MPEG-2 is known, but the emulators have no decoder for it.
+key DPAD_RIGHT DPAD_CENTER
+expect "Image : MPEG-2, 160 × 96 (non géré)"
+shot 10-unsupported-picture
+key BACK BACK BACK
 expect "Choisir un disque"
 shot 10-drives
 key DPAD_CENTER

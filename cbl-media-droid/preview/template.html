@@ -234,11 +234,15 @@ function showCaption(text) {
   clearTimeout(captionTimer);
   captionTimer = setTimeout(() => { caption = ''; if (screen === 'viewer') render(); }, 3000);
 }
+const fill = (text, ...values) => text.replace(/%(\d)\$s/g, (_, n) => values[n - 1]);
+// Same lines as VideoReport.kt, for a file type that the TV does not know. The TV is made up.
+const brokenVideo = (name) => [S.cannot_play, fill(S.unknown_file_type, name.split('.').pop().toUpperCase()),
+  fill(S.player_error, '1, -2147483648'), fill(S.device, 'Marque', 'Modèle', '11')].join('\n');
 const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const videoTime = () => `${time(position)} / ${time(media[index].seconds)}`;
 function stopClock() { clearInterval(clock); playing = false; }
 function startVideo() {
-  if (media[index].broken) { show(index); error = S.cannot_play; return; }
+  if (media[index].broken) { show(index); error = brokenVideo(media[index].name); return; }
   playing = true; paused = false; position = 0; caption = ''; error = '';
   clock = setInterval(() => {
     if (paused) return;
