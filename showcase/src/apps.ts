@@ -110,10 +110,11 @@ export const apps: AppEntry[] = [
     kind: { fr: 'App Android TV · bientôt', en: 'Android TV app · soon' },
     headline: { fr: ['Branche ta clé USB.', 'Regarde tes photos.'], en: ['Plug in your USB drive.', 'Enjoy your photos.'] },
     description: {
-      fr: 'Parcours les dossiers de ta clé à la télécommande, et regarde tes photos et vidéos en plein écran. Sans compte, sans réglages, sans accès à Internet.',
-      en: 'Browse the folders of your drive with the remote, and watch your photos and videos full screen. No account, no settings, no internet access. Interface in French.',
+      fr: 'Parcours les dossiers de ta clé à la télécommande, et regarde tes photos et vidéos en plein écran. Sans pub, sans compte, sans réglages, sans accès à Internet.',
+      en: 'Browse the folders of your drive with the remote, and watch your photos and videos full screen. No ads, no account, no settings, no internet access. Interface in French.',
     },
-    tags: ['Kotlin', 'Android TV'],
+    // minSdk 21 in cbl-media-droid/app/build.gradle.kts
+    tags: ['Android TV 5.0+', 'Kotlin'],
     // no download link until there is a numbered release: the fixed APK link also serves unmerged PR builds
     links: [],
     progress: { label: { fr: 'Essai sur une vraie télé à venir', en: 'Real TV test to come' }, value: 0.8 },
