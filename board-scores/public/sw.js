@@ -1,9 +1,16 @@
-// Offline support: answer from the cache, refresh it in the background, so an update shows at the next launch.
-const CACHE = 'board-scores-v1'
+// Offline support. Each version has its own complete cache, so files of two versions never mix. A new version is
+// downloaded in the background and used once every window of the old one is closed.
+// VERSION is a hash of FILES, written by `npm run stamp` and checked by the tests.
+const VERSION = '0ca147f8c137'
+const CACHE = 'board-scores-' + VERSION
 const FILES = [
   './',
   'index.html',
   'app.js',
+  'dom.js',
+  'merge.js',
+  'vendor/htm.js',
+  'vendor/htm.LICENSE.txt',
   'style.css',
   'manifest.webmanifest',
   'icons/icon-192.png',
@@ -20,12 +27,7 @@ const FILES = [
 ]
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) => c.addAll(FILES))
-      .then(() => self.skipWaiting()),
-  )
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))))
 })
 
 self.addEventListener('activate', (e) => {
@@ -43,15 +45,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
   e.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(e.request, { ignoreSearch: true })
-      const fresh = fetch(e.request).then((res) => {
-        if (res.ok) return cache.put(e.request, res.clone()).then(() => res)
-        return res
-      })
-      if (!cached) return fresh
-      e.waitUntil(fresh.catch(() => {}))
-      return cached
-    }),
+    caches
+      .open(CACHE)
+      .then((c) => c.match(e.request, { ignoreSearch: true }))
+      .then((cached) => cached || fetch(e.request)),
   )
 })
