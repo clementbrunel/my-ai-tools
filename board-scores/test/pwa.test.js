@@ -23,6 +23,8 @@ test('every shipped file is precached, so the app works offline', () => {
 test('the manifest is installable', () => {
   const m = JSON.parse(read('manifest.webmanifest'))
   assert.equal(m.display, 'standalone')
+  // Browsers resolve id against the origin, not the folder: './' would claim the identity of the whole site
+  assert.equal(m.id, '/scores/')
   for (const size of ['192x192', '512x512']) assert.ok(m.icons.some((i) => i.sizes === size))
   for (const i of m.icons) assert.ok(precached.includes(i.src), i.src)
 })
