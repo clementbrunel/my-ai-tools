@@ -49,7 +49,7 @@ function droppedAsStale(game: Game) {
   const latest = savedEntry()
   if (!latest || latest.id !== game.id || !isStale(game, latest)) return false
   setEntry(null)
-  toast('Cette manche a été modifiée ailleurs entre-temps.')
+  toast('Ces points ont été modifiés ailleurs entre-temps.')
   return true
 }
 

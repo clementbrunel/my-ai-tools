@@ -9,6 +9,7 @@ import { GAMES, gameName } from '../games'
 
 function summary(g: Game) {
   const e = status(g)
+  if (!e.over && GAMES[g.jeu].Breakdown) return `${joinNames(g.joueurs.map((j) => j.n))}, décompte à faire`
   if (!e.over)
     return `${joinNames(g.joueurs.map((j) => j.n))}, ${e.n ? e.n + (e.n > 1 ? ' manches jouées' : ' manche jouée') : 'pas encore commencée'}`
   const how = g.gagnant != null ? (GAMES[g.jeu].instantWin ?? 'une victoire immédiate') : points(e.best)

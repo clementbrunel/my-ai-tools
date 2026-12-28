@@ -7,13 +7,14 @@ import { extend, rematch, reopen } from './actions'
 /** Who won, and what to do next. */
 export function Result({ game }: { game: Game }) {
   const e = status(game),
-    extendable = GAMES[game.jeu].extendable && !!game.cible
+    def = GAMES[game.jeu],
+    extendable = def.extendable && !!game.cible
   return (
     <section className="win">
       <h1>
         {joinNames(e.winners)} {e.winners.length > 1 ? 'se partagent la victoire' : 'gagne la partie'}
       </h1>
-      {e.tieBroken && <p>Égalité à {points(e.best)}, départagée par la dernière manche.</p>}
+      {e.tieBroken && <p>Égalité à {points(e.best)}, départagée par {def.tieBrokenBy}.</p>}
       <div className="row">
         <button className="go" onClick={() => rematch(game)}>
           Revanche

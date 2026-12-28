@@ -1,7 +1,7 @@
 # board-scores
 
-« CBL Scores »: PWA to note the scores of board and card games, one graphic theme per game: Odin (Helvetiq) and Sea Salt & Paper
-(Bombyx). The « Autre jeu » sheet covers any other game. UI in French.
+« CBL Scores »: PWA to note the scores of board and card games, one graphic theme per game: Odin (Helvetiq), Sea Salt & Paper
+(Bombyx), Flip 7 (Catch Up Games) and 7 Wonders (Repos Production). The « Autre jeu » sheet covers any other game. UI in French.
 
 React + TypeScript, built with Vite. The same build serves two places:
 
@@ -36,6 +36,8 @@ npm run build:artifact   # → dist-artifact/index.html
    holding a `.t-<id>` set of variables (`--lead` and `--lead-line` restyle the leading total). `libre/` is the smallest example, `seasalt/` the most complete.
 2. Add it to `GAMES` in `src/games/index.ts`. The home poster, its page and the offline cache follow by themselves.
 3. A round that is more than one number per player needs its own `Fields`, `toRound` and `fromRound`; put the scoring in a `rules.ts`, with tests.
+4. A game scored once, at the end, category by category, spreads `finalCount(categories)` in its `GameDef` (`src/shared/final-count/`):
+   the entry of each player, the details and the correction follow. `sevenwonders/` is the example, its `categories.ts` is all it takes.
 
 Never rename the fields of a saved game, nor the id of a game. Sea Salt & Paper's expansions are optional per game: `options` lists them,
 and a round keeps its event card (`ev`, `garde`). Fonts are self-hosted from `@fontsource` (SIL Open Font License).

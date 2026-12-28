@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useRef } from 'react'
-import { isComplete } from '../../core/scoring'
+import { isComplete, status } from '../../core/scoring'
 import { setEntry } from '../../core/session'
 import type { Entry, Game } from '../../core/types'
 import { GAMES } from '../../games'
@@ -23,18 +23,24 @@ export function RoundEntry({ game, entry }: { game: Game; entry: Entry }) {
     def = GAMES[game.jeu],
     editing = entry.m !== null,
     index = entry.m ?? game.manches.length,
-    Fields = def.Fields ?? ScoreFields
+    Fields = def.Fields ?? ScoreFields,
+    { playOff, best } = status(game)
   const submitLabel = editing
     ? 'Enregistrer'
-    : def.winnerOf?.(entry) != null
+    : def.Breakdown || def.winnerOf?.(entry) != null
       ? 'Terminer la partie'
       : 'Valider la manche'
   return (
     <section className="panel" onKeyDown={(e) => onEnter(e, () => submitButton.current!.click())}>
       <h2>
-        {editing ? 'Corriger la manche' : 'Manche'} {index + 1}
+        {def.Breakdown
+          ? editing
+            ? 'Corriger le décompte'
+            : 'Décompte'
+          : `${editing ? 'Corriger la manche' : 'Manche'} ${index + 1}`}
       </h2>
       {def.turnOrder && <Starter game={game} round={index} />}
+      {playOff && !editing && <p className="ask">Égalité à {best} : cette manche départage.</p>}
       {def.question && (
         <p style={{ marginTop: 10 }}>
           <b>{def.question}</b>
@@ -54,7 +60,7 @@ export function RoundEntry({ game, entry }: { game: Game; entry: Entry }) {
         {editing && (
           <>
             <button onClick={() => setEntry(null)}>Annuler</button>
-            <button onClick={() => deleteRound(game, index)}>Supprimer la manche</button>
+            {!def.Breakdown && <button onClick={() => deleteRound(game, index)}>Supprimer la manche</button>}
           </>
         )}
       </div>

@@ -1,0 +1,49 @@
+/* final count: see src/shared/final-count/ */
+.lines {
+  display: grid;
+  margin: 14px 0;
+}
+.line-of {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 8px 0 8px 12px;
+  border-left: 8px solid var(--k);
+  border-top: 1px solid var(--line);
+}
+.line-of small {
+  display: block;
+  font-size: 14px;
+}
+.line-of output {
+  font-weight: 800;
+}
+.line-of .fields {
+  grid-column: 3;
+}
+.line-of input {
+  text-align: center;
+  font-weight: 800;
+  width: 4em;
+}
+.many-fields .fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  text-align: center;
+}
+.many-fields input {
+  width: 100%;
+}
+/* The names of the categories stay in sight when the players do not fit */
+tbody th[scope='row'] {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  border-left: 8px solid var(--k);
+  text-align: start;
+  padding-left: 8px;
+}
