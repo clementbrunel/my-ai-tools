@@ -1,4 +1,3 @@
-import { isNumber } from '../../core/numbers'
 import type { Entry, Game, Round } from '../../core/types'
 
 /** A number to type. The id is saved in the games: never rename it. */
@@ -29,8 +28,8 @@ export interface CountEntry extends Entry {
 export const typed = (e: CountEntry, field: string, player: number) => e.lignes[field]?.[player] ?? ''
 
 const fieldsOf = (categories: Category[]) => categories.flatMap((c) => c.fields)
-const isValid = (x: string | number, signed?: boolean) =>
-  x === '' || (isNumber(x) && Number.isInteger(+x) && (signed || +x >= 0))
+// Digits only: Number() would also take « 1e9 »
+const isValid = (x: string | number, signed?: boolean) => (signed ? /^(-?\d+)?$/ : /^\d*$/).test(String(x))
 
 /** Points of a category. A field left empty, or not valid yet, counts for nothing. */
 export function categoryPoints({ fields, points }: Category, value: (field: string) => string | number) {

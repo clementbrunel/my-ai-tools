@@ -28,9 +28,10 @@ test('an empty field counts for nothing, but nobody can be forgotten', () => {
   expect(toRound(game, e).s).toEqual([14, -6])
 })
 
-test('only conflicts can be negative, and a lone sign is not a number', () => {
+test('only conflicts can be negative, and only digits are numbers', () => {
   expect(isComplete(game, typing({ civil: [-1, 3] }))).toBe(false)
   expect(isComplete(game, typing({ conflits: ['-', 3] }))).toBe(false)
+  expect(isComplete(game, typing({ choix: ['1e9', 3] }))).toBe(false)
 })
 
 test('the count ends the game, coins break the tie, and it can be corrected', () => {
