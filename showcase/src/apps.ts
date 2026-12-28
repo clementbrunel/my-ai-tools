@@ -4,7 +4,7 @@ export type L10n = Record<Lang, string>
 export interface AppEntry {
   id: string
   name: string
-  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever'
+  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'scores'
   /** Generated poster (public/scenes/<id>.jpg) shown full-bleed behind the scene. Apps without one need an `art` in their scene component. */
   scene?: string
   /** width / height of `scene`. When set, scene overlays are anchored to the image (they stay on the same spot whatever the crop). */
@@ -60,6 +60,24 @@ export const apps: AppEntry[] = [
     },
     tags: ['React', 'Spring Boot', 'PostgreSQL'],
     links: [{ label: { fr: 'Jouer', en: 'Play' }, url: 'https://prono-core.top' }],
+  },
+  {
+    id: 'cbl-scores',
+    name: 'CBL Scores',
+    stage: 'scores',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 40%, #ffdf6b 0%, #ffce34 55%, #f7bb1c 100%)',
+      ink: '#1b1a14', punch: '#0f6478', punchInk: '#ffffff', dark: false,
+      font: '"Lilita One",Inter,system-ui,sans-serif',
+    },
+    kind: { fr: 'PWA · en ligne', en: 'PWA · live' },
+    headline: { fr: ['Joue la partie.', 'L’appli compte les points.'], en: ['Play the game.', 'The app keeps score.'] },
+    description: {
+      fr: 'La feuille de scores de tes soirées jeux. Choisis ton jeu, note chaque manche : totaux et classement se font tout seuls, dans un décor propre à chaque jeu. Sans compte, même hors ligne.',
+      en: 'The score sheet for your board game nights. Pick your game, note each round: totals and ranking take care of themselves, in a setting unique to each game. No account, works offline. Interface in French.',
+    },
+    tags: ['React', 'TypeScript', 'PWA'],
+    links: [{ label: { fr: 'Noter une partie', en: 'Score a game' }, url: 'https://clementbrunel.github.io/scores/' }],
   },
   {
     id: 'cbl-log',

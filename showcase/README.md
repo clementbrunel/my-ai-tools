@@ -1,16 +1,16 @@
 # showcase
 
-Page catalogue statique (FR/EN) qui présente mes apps : **BienvenueBébé**, **prono-core**, **cbl-log**, **ai-env-manager**, **Forever Companion**.
+Page catalogue statique (FR/EN) qui présente mes apps : **BienvenueBébé**, **prono-core**, **cbl-log**, **ai-env-manager**, **Forever Companion**, **CBL Scores**.
 Inspirée de polymorph.club. Servie par GitHub Pages sur https://clementbrunel.github.io (le build reste agnostique : `base: './'`).
 
 ## Ajouter / modifier une app
 
 Éditer le tableau `apps` dans [`src/apps.ts`](./src/apps.ts) (textes FR/EN, tags, liens, barre de progression « en cours »).
-L'ordre du tableau est celui des scènes, des icônes de l'accueil et du dock. Le titre de la dernière page (« Cinq projets.
+L'ordre du tableau est celui des scènes, des icônes de l'accueil et du dock. Le titre de la dernière page (« Six projets.
 Un développeur. ») suit automatiquement le nombre d'apps (`aboutTitle` dans `src/lib/ui.ts`).
 Sur l'accueil, chaque icône a un emplacement de largeur fixe : un nom long passe sur deux lignes (aux espaces, aux tirets,
 ou entre deux mots collés en camelCase grâce à une césure invisible, ex. « Bienvenue-Bébé » sur mobile). Chaque app a un thème de scène et, pour BienvenueBébé et prono-core,
-une affiche générée par IA (`scene`) ; cbl-log (fenêtre de log en direct), ai-env-manager (terminal) et Forever Companion (carte de niveau en parchemin) gardent une illustration dessinée.
+une affiche générée par IA (`scene`) ; cbl-log (fenêtre de log en direct), ai-env-manager (terminal), Forever Companion (carte de niveau en parchemin) et CBL Scores (feuille de scores) gardent une illustration dessinée.
 Pour changer une affiche : déposer l'image dans `public/scenes/`, renseigner `scene` (et `sceneRatio` si du texte est posé dessus) dans `src/apps.ts`.
 
 ## Structure
@@ -22,7 +22,7 @@ src/
   apps.ts              catalogue (données) + liens du profil
   legal.ts             infos éditeur des mentions légales
   App.tsx              routage (#/, #/legal, #/<app>), langue, section active
-  scenes/              une scène par app : PronoCoreScene, BienvenueBebeScene, CblLogScene, AiEnvManagerScene, ForeverScene
+  scenes/              une scène par app : PronoCoreScene, BienvenueBebeScene, CblLogScene, AiEnvManagerScene, ForeverScene, CblScoresScene
     index.ts           registre `stage` → composant
     prono-core/        roue des gages : ForfeitWheel.tsx + WheelResult ; data.ts (gages, calcul du segment, textes)
     bienvenue-bebe/    carte posée sur l'affiche : RegistryOnCard.tsx + RegistryItem ; data.ts (cadeaux, textes)
@@ -34,6 +34,9 @@ src/
     forever/           carte « mon niveau » des Royaumes de l'Est (Forever Companion) : LevelMap.tsx (curseur, zones et donjons
                        à ta portée) ; data.ts (zones, niveaux WoW Forever, donjons, côte, textes) ; voronoi.ts (régions
                        calculées depuis les pastilles, découpées par la côte). Dessin maison : aucune image du jeu.
+    cbl-scores/        aperçu de feuille de scores (une partie d'exemple, un bouton) : ScoreSheet.tsx ; data.ts (partie, joueurs, textes,
+                       jeux pris en charge : une ligne dans `GAMES` + la vignette `public/scenes/cbl-scores/<id>.webp`) ;
+                       art.tsx (dessins repris de board-scores)
     ai-env-manager/    démo terminal : Terminal.tsx (état, défilement) + TermOutput, CommandButtons ; data.ts (scan, commandes, textes)
   fonts.ts             polices auto-hébergées (@fontsource, latin, graisses utilisées) — aucun appel à Google Fonts
   components/          SceneFrame (cadre commun) + SceneCopy (bloc texte), Hero, About, Dock (barre de nav), Legal, AppIcon, ProgressBar
@@ -46,7 +49,7 @@ Nouvelle app : entrée dans `apps.ts` + un composant dans `scenes/` (basé sur `
 ## Liens directs vers une scène
 
 Chaque scène a une URL partageable : `https://clementbrunel.github.io/#/<id>` avec `<id>` = `id` de l'app dans `apps.ts`
-(`#/bienvenuebebe`, `#/prono-core`, `#/cbl-log`, `#/ai-env-manager`, `#/forever-companion`). L'ancien format `#<id>` reste accepté.
+(`#/bienvenuebebe`, `#/prono-core`, `#/cbl-log`, `#/ai-env-manager`, `#/forever-companion`, `#/cbl-scores`). L'ancien format `#<id>` reste accepté.
 L'adresse suit le scroll (sans polluer l'historique) : copier l'URL du navigateur partage donc toujours la scène affichée.
 Le titre de l'onglet suit aussi. Limite : le fragment `#` n'est pas lu par les robots, l'aperçu (Open Graph) reste celui de l'accueil.
 Logique dans `src/lib/nav.ts` (`useSceneLinks`). Une nouvelle app dans `apps.ts` a son lien automatiquement.

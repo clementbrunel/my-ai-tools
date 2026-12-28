@@ -4,6 +4,7 @@ import type { SceneProps } from '../components/SceneFrame'
 import AiEnvManagerScene from './AiEnvManagerScene'
 import BienvenueBebeScene from './BienvenueBebeScene'
 import CblLogScene from './CblLogScene'
+import CblScoresScene from './CblScoresScene'
 import ForeverScene from './ForeverScene'
 import PronoCoreScene from './PronoCoreScene'
 
@@ -14,4 +15,5 @@ export const scenes: Record<AppEntry['stage'], ComponentType<SceneProps>> = {
   tail: CblLogScene,
   cli: AiEnvManagerScene,
   forever: ForeverScene,
+  scores: CblScoresScene,
 }
