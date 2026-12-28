@@ -11,13 +11,24 @@ export function status(g: Game) {
   const t = totals(g),
     n = g.manches.length,
     best = g.sens === 'bas' ? Math.min(...t) : Math.max(...t)
-  if (g.gagnant != null) return { t, n, best, over: true, winners: [g.joueurs[g.gagnant].n], tieBroken: false }
-  const cible = g.cible
-  const over = n > 0 && (!!g.fini || cible === 0 || (cible != null && cible > 0 && t.some((x) => x >= cible)))
-  const first = n ? t.flatMap((x, i) => (x === best ? [i] : [])) : [],
-    { tieBreak } = GAMES[g.jeu],
+  if (g.gagnant != null)
+    return { t, n, best, over: true, playOff: false, winners: [g.joueurs[g.gagnant].n], tieBroken: false }
+  const cible = g.cible,
+    { tieBreak, playOnTie } = GAMES[g.jeu],
+    first = n ? t.flatMap((x, i) => (x === best ? [i] : [])) : [],
+    reached = n > 0 && cible != null && cible > 0 && t.some((x) => x >= cible),
+    playOff = reached && !g.fini && !!playOnTie && first.length > 1
+  const over = n > 0 && (!!g.fini || cible === 0 || (reached && !playOff)),
     winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1]) : first
-  return { t, n, best, over, winners: winners.map((i) => g.joueurs[i].n), tieBroken: winners.length < first.length }
+  return {
+    t,
+    n,
+    best,
+    over,
+    playOff,
+    winners: winners.map((i) => g.joueurs[i].n),
+    tieBroken: winners.length < first.length,
+  }
 }
 
 export function starterOf(g: Game, round: number): Player {

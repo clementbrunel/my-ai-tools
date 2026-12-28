@@ -29,10 +29,10 @@ export function CountFields({ game, entry, onChange, categories }: EntryProps<Co
   return (
     <>
       <PlayerChips
-        players={game.joueurs}
-        selected={j}
-        values={game.joueurs.map((_, i) => playerTotal(categories, entry, i))}
-        onSelect={(i) => onChange({ j: i })}
+        game={game}
+        entry={entry}
+        onChange={onChange}
+        scores={game.joueurs.map((_, i) => playerTotal(categories, entry, i) ?? '')}
       />
       <div className="lines" ref={list} onKeyDown={onKeyDown}>
         {categories.map((c) => (
