@@ -81,6 +81,7 @@ export interface GameDef<E extends Entry = Entry> {
   targetFor?: (players: number) => number // when the rules fix it
   extendable?: boolean
   instantWin?: string // how an outright win (Game.gagnant) is told: « gagne avec … »
+  playOnTie?: boolean // a tie at the top once the target is reached: the game goes on until it is broken
   tieBreak?: (tied: number[], lastRound: number[]) => number[] // winners among the players tied at the end
 
   // Drawings
