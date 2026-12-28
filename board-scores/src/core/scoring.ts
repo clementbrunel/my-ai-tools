@@ -16,7 +16,7 @@ export function status(g: Game) {
   const over = n > 0 && (!!g.fini || cible === 0 || (cible != null && cible > 0 && t.some((x) => x >= cible)))
   const first = n ? t.flatMap((x, i) => (x === best ? [i] : [])) : [],
     { tieBreak } = GAMES[g.jeu],
-    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1].s) : first
+    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1]) : first
   return { t, n, best, over, winners: winners.map((i) => g.joueurs[i].n), tieBroken: winners.length < first.length }
 }
 

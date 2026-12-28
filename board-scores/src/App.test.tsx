@@ -110,3 +110,20 @@ test('the page of a game starts a new one and lists only its own games', async (
   const created = Object.values<typeof odin>(stored()).find((g) => g.jeu === 'odin' && g.id !== odin.id)!
   expect(created).toMatchObject({ cible: 15, sens: 'bas', manches: [], joueurs: odin.joueurs })
 })
+
+test('7 Wonders is counted once, one player after the other, then its details are shown', async () => {
+  await start('nouveau-sevenwonders')
+  await userEvent.click(button('Commencer la partie'))
+  await userEvent.type(screen.getByLabelText('Points de merveille de Ana'), '10')
+  await userEvent.type(screen.getByLabelText('Compas de Ana'), '3')
+  await userEvent.type(screen.getByLabelText('Points des guildes de Ana'), '4{Enter}')
+  await userEvent.type(screen.getByLabelText('Points de merveille de Bob'), '7')
+  await userEvent.click(button('Changer le signe pour Bob'))
+  await userEvent.type(screen.getByLabelText('Points de conflits de Bob'), '3')
+  await userEvent.click(button('Terminer la partie'))
+  expect(screen.getByRole('heading', { name: 'Ana gagne la partie' })).toBeTruthy()
+  expect(screen.getByRole('row', { name: 'Science 9 0' })).toBeTruthy()
+  const saved = Object.values<any>(stored()).find((g) => g.jeu === 'sevenwonders')
+  expect(saved.manches).toHaveLength(1)
+  expect(saved.manches[0]).toMatchObject({ s: [23, 4], lignes: { compas: [3, 0], conflits: [0, -3] } })
+})

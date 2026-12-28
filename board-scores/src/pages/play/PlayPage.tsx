@@ -27,7 +27,8 @@ const NotFound = () => (
 function Play({ game }: { game: Game }) {
   const entry = entryFor(game, useSession().entry),
     columns = useRef<HTMLDivElement>(null),
-    { t, n, best, over } = status(game)
+    { t, n, best, over } = status(game),
+    def = GAMES[game.jeu]
   function edit(round: number) {
     setEntry(correctionOf(game, round))
     columns.current!.scrollIntoView({ block: 'start' })
@@ -35,9 +36,9 @@ function Play({ game }: { game: Game }) {
   return (
     <>
       <Header title={gameName(game)}>
-        <span className="soft">{game.cible === 0 ? 'Une manche' : game.cible ? 'Seuil ' + game.cible : ''}</span>
+        <span className="soft">{def.Breakdown ? '' : game.cible === 0 ? 'Une manche' : game.cible ? 'Seuil ' + game.cible : ''}</span>
       </Header>
-      <Scene def={GAMES[game.jeu]} players={game.joueurs} totals={t} target={game.cible} best={n ? best : null} />
+      <Scene def={def} players={game.joueurs} totals={t} target={game.cible} best={n ? best : null} />
       {over && <Result game={game} />}
       <div className="wrap cols" ref={columns}>
         {(entry.m !== null || !over) && <RoundEntry game={game} entry={entry} />}

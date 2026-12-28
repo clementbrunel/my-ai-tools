@@ -1,4 +1,5 @@
 import type { EntryProps } from '../core/types'
+import { SignButton } from './SignButton'
 import { Dot } from './ui'
 
 /** One number per player, negative and decimal ones included. The default way to note a round. */
@@ -12,18 +13,7 @@ export function ScoreFields({ game, entry, onChange }: EntryProps) {
           <label key={i}>
             <Dot c={j.c} />
             <span>{j.n}</span>
-            <button
-              type="button"
-              className="line"
-              aria-label={`Changer le signe pour ${j.n}`}
-              onClick={(e) => {
-                e.preventDefault()
-                set(i, value.startsWith('-') ? value.slice(1) : '-' + value)
-                document.getElementById('v' + i)?.focus()
-              }}
-            >
-              ±
-            </button>
+            <SignButton player={j.n} value={value} input={'v' + i} onChange={(v) => set(i, v)} />
             <input
               type="text"
               inputMode="decimal"

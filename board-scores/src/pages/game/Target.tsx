@@ -2,9 +2,10 @@ import { Choices } from '../../shared/ui'
 import type { SettingsProps } from './form'
 import { TextSetting } from './TextSetting'
 
-/** When the game ends: fixed by the rules, chosen from a list, or typed. */
+/** When the game ends: fixed by the rules, chosen from a list, or typed. Nothing to say before a single final count. */
 export function Target({ def, form, onChange }: SettingsProps) {
   const players = form.names.length
+  if (def.Breakdown) return null
   if (def.targetFor)
     return (
       <p>

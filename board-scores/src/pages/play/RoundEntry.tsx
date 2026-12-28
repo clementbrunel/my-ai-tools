@@ -26,13 +26,17 @@ export function RoundEntry({ game, entry }: { game: Game; entry: Entry }) {
     Fields = def.Fields ?? ScoreFields
   const submitLabel = editing
     ? 'Enregistrer'
-    : def.winnerOf?.(entry) != null
+    : def.Breakdown || def.winnerOf?.(entry) != null
       ? 'Terminer la partie'
       : 'Valider la manche'
   return (
     <section className="panel" onKeyDown={(e) => onEnter(e, () => submitButton.current!.click())}>
       <h2>
-        {editing ? 'Corriger la manche' : 'Manche'} {index + 1}
+        {def.Breakdown
+          ? editing
+            ? 'Corriger le décompte'
+            : 'Décompte'
+          : `${editing ? 'Corriger la manche' : 'Manche'} ${index + 1}`}
       </h2>
       {def.turnOrder && <Starter game={game} round={index} />}
       {def.question && (
@@ -54,7 +58,7 @@ export function RoundEntry({ game, entry }: { game: Game; entry: Entry }) {
         {editing && (
           <>
             <button onClick={() => setEntry(null)}>Annuler</button>
-            <button onClick={() => deleteRound(game, index)}>Supprimer la manche</button>
+            {!def.Breakdown && <button onClick={() => deleteRound(game, index)}>Supprimer la manche</button>}
           </>
         )}
       </div>
