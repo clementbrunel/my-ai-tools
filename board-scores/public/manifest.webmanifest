@@ -1,7 +1,7 @@
 {
   "id": "/scores/",
-  "name": "Feuille de scores",
-  "short_name": "Scores",
+  "name": "CBL Scores",
+  "short_name": "CBL Scores",
   "description": "Notez les scores de vos jeux de plateau, même hors ligne.",
   "lang": "fr",
   "start_url": "./",
