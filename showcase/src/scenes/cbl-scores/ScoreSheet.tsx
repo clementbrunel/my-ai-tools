@@ -1,29 +1,29 @@
 import { useState, type CSSProperties } from 'react'
 import type { Lang } from '../../apps'
-import { Fjord, Sea, Viking } from './art'
-import { ROUNDS, TARGET, players, txt } from './data'
+import { Dice, Meeple } from './art'
+import { ROUNDS, TOP, players, txt } from './data'
 import './ScoreSheet.css'
 
-/** Glimpse of CBL Scores: one sample game, one button. The longships sink as the points add up. */
+/** Glimpse of CBL Scores: one sample game, one button. The stacks grow as the points add up. */
 export default function ScoreSheet({ lang }: { lang: Lang }) {
   const t = txt[lang]
   const [noted, setNoted] = useState(1)
   const totals = players.map((_, i) => ROUNDS.slice(0, noted).reduce((sum, round) => sum + round[i], 0))
-  const best = Math.min(...totals)
+  const best = Math.max(...totals)
   const over = noted === ROUNDS.length
 
   return (
     <div className="stage scores">
       <div className="scores-scene">
-        <Fjord />
+        <Dice />
         <div className="scores-cols">
           {players.map((p, i) => (
-            <div key={p.name} className="scores-piece" style={{ '--p': Math.min(1, totals[i] / TARGET) } as CSSProperties}>
-              <Viking color={p.color} index={p.index} />
+            <div key={p.name} className="scores-piece" style={{ '--p': totals[i] / TOP, '--c': p.color } as CSSProperties}>
+              <Meeple color={p.color} />
+              <i />
             </div>
           ))}
         </div>
-        <Sea />
       </div>
       <div className="scores-panel">
         <div className="scores-cols">

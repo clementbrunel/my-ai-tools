@@ -1,15 +1,15 @@
 import type { Lang } from '../../apps'
 
-/** Total that ends the game; the lowest total wins (rules of Odin, see board-scores/src/games/odin/). */
-export const TARGET = 15
+/** The rounds of the sample game, noted one by one; the highest total wins. */
+export const ROUNDS = [[4, 7, 3], [6, 3, 9], [8, 5, 2], [7, 9, 12]]
 
-/** The rounds of the sample game, noted one by one. */
-export const ROUNDS = [[0, 5, 2], [3, 4, 0], [0, 3, 6], [2, 5, 0]]
+/** Total at which a stack is at its tallest. */
+export const TOP = 26
 
 export const players = [
-  { name: 'Ana', color: '#e0443e', index: 0 },
-  { name: 'Hugo', color: '#3d7fe0', index: 1 },
-  { name: 'Lina', color: '#f2b820', index: 3 },
+  { name: 'Ana', color: '#e0443e' },
+  { name: 'Hugo', color: '#3d7fe0' },
+  { name: 'Lina', color: '#f2b820' },
 ]
 
 export const txt = {
