@@ -1,6 +1,6 @@
 # board-scores
 
-« CBL Scores »: PWA to note the scores of board and card games, one graphic theme per game: Odin (Helvetiq) and Sea Salt & Paper
+« Clément Brunel — Scores de jeux » (« Scores jeux » under the icon): PWA to note the scores of board and card games, one graphic theme per game: Odin (Helvetiq) and Sea Salt & Paper
 (Bombyx). The « Autre jeu » sheet covers any other game. UI in French.
 
 React + TypeScript, built with Vite. The same build serves two places:

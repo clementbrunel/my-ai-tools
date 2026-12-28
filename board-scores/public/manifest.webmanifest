@@ -1,7 +1,7 @@
 {
   "id": "/scores/",
-  "name": "CBL Scores",
-  "short_name": "CBL Scores",
+  "name": "Clément Brunel — Scores de jeux",
+  "short_name": "Scores jeux",
   "description": "Notez les scores de vos jeux de plateau, même hors ligne.",
   "lang": "fr",
   "start_url": "./",
