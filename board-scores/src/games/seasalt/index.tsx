@@ -13,7 +13,8 @@ export const seasalt: GameDef<SeaSaltEntry> = {
   sens: 'haut',
   turnOrder: true,
   targetFor: seaSaltTarget,
-  tieBreak: seaSaltTie,
+  tieBreak: (tied, lastRound) => seaSaltTie(tied, lastRound.s),
+  tieBrokenBy: 'la dernière manche',
   instantWin: 'ses sirènes',
   rules: [
     'Avec au moins 7 points, on peut finir la manche à la fin de son tour.',

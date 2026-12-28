@@ -19,7 +19,7 @@ export function status(g: Game) {
     reached = n > 0 && cible != null && cible > 0 && t.some((x) => x >= cible),
     playOff = reached && !g.fini && !!playOnTie && first.length > 1
   const over = n > 0 && (!!g.fini || cible === 0 || (reached && !playOff)),
-    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1].s) : first
+    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1]) : first
   return {
     t,
     n,

@@ -57,6 +57,11 @@ export interface EntryProps<E extends Entry = Entry> {
   onChange: (patch: Partial<E>) => void
 }
 
+export interface BreakdownProps {
+  players: Player[]
+  round: Round
+}
+
 /** An expansion or a variant, chosen for each game. */
 export interface GameOption {
   id: string // saved in Game.options
@@ -82,7 +87,8 @@ export interface GameDef<E extends Entry = Entry> {
   extendable?: boolean
   instantWin?: string // how an outright win (Game.gagnant) is told: « gagne avec … »
   playOnTie?: boolean // a tie at the top once the target is reached: the game goes on until it is broken
-  tieBreak?: (tied: number[], lastRound: number[]) => number[] // winners among the players tied at the end
+  tieBreak?: (tied: number[], lastRound: Round) => number[] // winners among the players tied at the end
+  tieBrokenBy?: string // what tieBreak looks at: « départagée par … »
 
   // Drawings
   demo: number[] // totals shown on the home poster
@@ -91,7 +97,8 @@ export interface GameDef<E extends Entry = Entry> {
   Pedestal?: ComponentType // under the piece
   Foreground?: ComponentType // in front of the pieces, behind the totals
 
-  // Round entry
+  // Round entry. A game scored once, at the end, gets all of this from finalCount(), in src/shared/final-count/
+  Breakdown?: ComponentType<BreakdownProps> // the game is a single final count, shown this way instead of rounds
   question?: string
   Fields?: ComponentType<EntryProps<E>> // default: one number per player
   newEntry?: (players: number) => Omit<E, keyof Entry> // extra fields of the entry

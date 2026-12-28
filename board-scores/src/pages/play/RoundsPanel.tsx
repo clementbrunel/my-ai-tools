@@ -3,6 +3,7 @@ import { GAMES } from '../../games'
 import { Details } from '../../shared/Details'
 import { Rules } from '../../shared/Rules'
 import { finish } from './actions'
+import { FinalCount } from './FinalCount'
 import { PlayerName } from './PlayerName'
 import { RoundTable } from './RoundTable'
 
@@ -15,8 +16,14 @@ interface RoundsPanelProps {
 /** What was played so far, the rules and the names. */
 export const RoundsPanel = ({ game, over, onEdit }: RoundsPanelProps) => (
   <section className="panel">
-    <h2>Manches</h2>
-    <RoundTable game={game} onEdit={onEdit} />
+    {GAMES[game.jeu].Breakdown ? (
+      <FinalCount game={game} onEdit={() => onEdit(0)} />
+    ) : (
+      <>
+        <h2>Manches</h2>
+        <RoundTable game={game} onEdit={onEdit} />
+      </>
+    )}
     {!over && game.manches.length > 0 && (
       <div className="row" style={{ marginTop: 12 }}>
         <button className="line" onClick={() => finish(game)}>
