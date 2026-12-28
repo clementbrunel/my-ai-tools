@@ -10,7 +10,7 @@ L'ordre du tableau est celui des scènes, des icônes de l'accueil et du dock. L
 Un développeur. ») suit automatiquement le nombre d'apps (`aboutTitle` dans `src/lib/ui.ts`).
 Sur l'accueil, chaque icône a un emplacement de largeur fixe : un nom long passe sur deux lignes (aux espaces, aux tirets,
 ou entre deux mots collés en camelCase grâce à une césure invisible, ex. « Bienvenue-Bébé » sur mobile). Chaque app a un thème de scène et, pour BienvenueBébé et prono-core,
-une affiche générée par IA (`scene`) ; cbl-log (fenêtre de log en direct), ai-env-manager (terminal), Forever Companion (carte de niveau en parchemin) et CBL Scores (feuille de scores jouable) gardent une illustration dessinée.
+une affiche générée par IA (`scene`) ; cbl-log (fenêtre de log en direct), ai-env-manager (terminal), Forever Companion (carte de niveau en parchemin) et CBL Scores (feuille de scores) gardent une illustration dessinée.
 Pour changer une affiche : déposer l'image dans `public/scenes/`, renseigner `scene` (et `sceneRatio` si du texte est posé dessus) dans `src/apps.ts`.
 
 ## Structure
@@ -34,8 +34,8 @@ src/
     forever/           carte « mon niveau » des Royaumes de l'Est (Forever Companion) : LevelMap.tsx (curseur, zones et donjons
                        à ta portée) ; data.ts (zones, niveaux WoW Forever, donjons, côte, textes) ; voronoi.ts (régions
                        calculées depuis les pastilles, découpées par la côte). Dessin maison : aucune image du jeu.
-    cbl-scores/        feuille de scores jouable (Odin, Sea Salt & Paper) : ScoreSheet.tsx (état, saisie) ; scoring.ts (totaux, gagnant,
-                       sans React) ; data.ts (jeux, joueurs, textes) ; art.tsx (dessins repris de board-scores)
+    cbl-scores/        aperçu de feuille de scores (une partie d'exemple, un bouton) : ScoreSheet.tsx ; data.ts (partie, joueurs, textes) ;
+                       art.tsx (dessins repris de board-scores)
     ai-env-manager/    démo terminal : Terminal.tsx (état, défilement) + TermOutput, CommandButtons ; data.ts (scan, commandes, textes)
   fonts.ts             polices auto-hébergées (@fontsource, latin, graisses utilisées) — aucun appel à Google Fonts
   components/          SceneFrame (cadre commun) + SceneCopy (bloc texte), Hero, About, Dock (barre de nav), Legal, AppIcon, ProgressBar
