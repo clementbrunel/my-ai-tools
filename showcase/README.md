@@ -34,7 +34,8 @@ src/
     forever/           carte « mon niveau » des Royaumes de l'Est (Forever Companion) : LevelMap.tsx (curseur, zones et donjons
                        à ta portée) ; data.ts (zones, niveaux WoW Forever, donjons, côte, textes) ; voronoi.ts (régions
                        calculées depuis les pastilles, découpées par la côte). Dessin maison : aucune image du jeu.
-    cbl-scores/        aperçu de feuille de scores (une partie d'exemple, un bouton) : ScoreSheet.tsx ; data.ts (partie, joueurs, textes) ;
+    cbl-scores/        aperçu de feuille de scores (une partie d'exemple, un bouton) : ScoreSheet.tsx ; data.ts (partie, joueurs, textes,
+                       jeux pris en charge : une ligne dans `GAMES` + la vignette `public/scenes/cbl-scores/<id>.webp`) ;
                        art.tsx (dessins repris de board-scores)
     ai-env-manager/    démo terminal : Terminal.tsx (état, défilement) + TermOutput, CommandButtons ; data.ts (scan, commandes, textes)
   fonts.ts             polices auto-hébergées (@fontsource, latin, graisses utilisées) — aucun appel à Google Fonts

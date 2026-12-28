@@ -1,10 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import type { Lang } from '../../apps'
 import { Dice, Meeple } from './art'
-import { ROUNDS, TOP, players, txt } from './data'
+import { GAMES, ROUNDS, TOP, players, txt } from './data'
 import './ScoreSheet.css'
 
-/** Glimpse of CBL Scores: one sample game, one button. The stacks grow as the points add up. */
+/** Glimpse of CBL Scores: one sample game, one button, and a thumbnail per supported game. The stacks grow as the points add up. */
 export default function ScoreSheet({ lang }: { lang: Lang }) {
   const t = txt[lang]
   const [noted, setNoted] = useState(1)
@@ -34,6 +34,9 @@ export default function ScoreSheet({ lang }: { lang: Lang }) {
         <p className="scores-line" aria-live="polite">{over ? t.wins(players[totals.indexOf(best)].name) : t.round(noted)}</p>
         <button className="scores-save" onClick={() => setNoted(over ? 1 : noted + 1)}>{over ? t.again : t.save}</button>
       </div>
+      <ul className="scores-games" aria-label={t.games}>
+        {GAMES.map((g) => <li key={g.id}><img src={`./scenes/cbl-scores/${g.id}.webp`} alt="" width={358} height={201} /><span>{g.name}</span></li>)}
+      </ul>
     </div>
   )
 }

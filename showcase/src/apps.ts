@@ -73,7 +73,7 @@ export const apps: AppEntry[] = [
     kind: { fr: 'PWA · en ligne', en: 'PWA · live' },
     headline: { fr: ['Joue la partie.', 'L’appli compte les points.'], en: ['Play the game.', 'The app keeps score.'] },
     description: {
-      fr: 'La feuille de scores de tes soirées jeux de société. Choisis ton jeu, note chaque manche : totaux et classement se font tout seuls, dans un décor propre à chaque jeu. Sans compte, même hors ligne.',
+      fr: 'La feuille de scores de tes soirées jeux. Choisis ton jeu, note chaque manche : totaux et classement se font tout seuls, dans un décor propre à chaque jeu. Sans compte, même hors ligne.',
       en: 'The score sheet for your board game nights. Pick your game, note each round: totals and ranking take care of themselves, in a setting unique to each game. No account, works offline. Interface in French.',
     },
     tags: ['React', 'TypeScript', 'PWA'],

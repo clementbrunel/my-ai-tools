@@ -1,15 +1,15 @@
 /* sample score sheet, same colours as board-scores/src/styles/base.css */
 .scores { overflow:hidden; border-radius:24px; background:#0f6478; color:#fff; box-shadow:0 34px 60px -26px rgba(70,45,0,.6) }
 .stage.scores { width:min(560px,100%) }
-.scores-scene { position:relative; height:clamp(170px,38vh,320px); overflow:hidden }
+.scores-scene { position:relative; height:clamp(170px,32vh,300px); overflow:hidden }
 .scores-scene > svg { position:absolute; inset:0; width:100%; height:100% }
 .scores-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:0 14px }
 .scores-scene .scores-cols { position:absolute; inset:0 }
 .scores-piece { align-self:end }
 .scores-piece svg { display:block; width:min(84px,80%); margin:auto }
-.scores-piece i { display:block; height:calc(14px + var(--p) * 19vh); max-height:180px; border-radius:8px 8px 0 0; background:repeating-linear-gradient(0deg,#0000 0 11px,#0003 11px 14px) var(--c); transition:height .7s }
+.scores-piece i { display:block; height:calc(14px + var(--p) * 15vh); max-height:180px; border-radius:8px 8px 0 0; background:repeating-linear-gradient(0deg,#0000 0 11px,#0003 11px 14px) var(--c); transition:height .7s }
 
-.scores-panel { display:grid; gap:14px; border-top:4px solid #fff; padding:14px 0 24px; text-align:center }
+.scores-panel { display:grid; gap:14px; border-top:4px solid #fff; padding:14px 0 20px; text-align:center }
 .scores-total { font:700 15px/1.2 var(--sans) }
 .scores-total b { display:block; margin-bottom:4px; font:400 48px/1.1 "Lilita One",var(--sans) }
 .scores-total.lead b { color:#ffc53d; text-decoration:underline 4px; text-underline-offset:5px }
@@ -17,12 +17,26 @@
 .scores-save { justify-self:center; min-width:220px; padding:13px 24px; border:0; border-radius:99px; background:#ffc53d; color:#2a1c00; font:400 18px "Lilita One",var(--sans); cursor:pointer; touch-action:manipulation }
 .scores-save:focus-visible { outline:3px solid #fff; outline-offset:3px }
 
+.scores-games { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; list-style:none; padding:14px; background:#0a4c5c; text-align:center }
+.scores-games img { display:block; width:100%; height:auto; border-radius:10px }
+.scores-games span { display:block; margin-top:6px; font:600 13px/1.2 var(--sans) }
+
 @media (max-width:820px) {
-  .scores-scene { height:20vh }
+  .scores-scene { height:17vh }
   .scores-piece svg { width:52px }
-  .scores-piece i { height:calc(10px + var(--p) * 10vh) }
+  .scores-piece i { height:calc(10px + var(--p) * 8vh) }
   .scores-panel { gap:10px; padding:8px 0 16px }
   .scores-total b { font-size:36px }
+  .scores-games { gap:8px; padding:10px }
+  /* no room for the names: read by screen readers only */
+  .scores-games span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
+@media (max-width:820px) and (max-height:700px) {
+  .scores-scene { height:16vh }
+  .scores-piece svg { width:40px }
+  .scores-piece i { height:calc(6px + var(--p) * 7vh) }
+  .scores-panel { gap:6px; padding:6px 0 10px }
+  .scores-save { padding:10px 24px }
 }
 @media (prefers-reduced-motion: reduce) {
   .scores-piece i { transition:none }
