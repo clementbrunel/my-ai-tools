@@ -73,8 +73,8 @@ export const apps: AppEntry[] = [
     kind: { fr: 'PWA · en ligne', en: 'PWA · live' },
     headline: { fr: ['Joue la partie.', 'L’appli compte les points.'], en: ['Play the game.', 'The app keeps score.'] },
     description: {
-      fr: 'La feuille de scores de tes soirées jeux : Odin, Sea Salt & Paper et une feuille libre pour tous les autres. Chaque jeu a son décor et ses règles de calcul. Sans compte, même hors ligne, et tes parties restent sur ton téléphone.',
-      en: 'The score sheet for your game nights: Odin, Sea Salt & Paper, and a free sheet for all the others. Each game has its own scenery and scoring rules. No account, works offline, and your games stay on your phone. Interface in French.',
+      fr: 'La feuille de scores de tes soirées jeux : Odin, Sea Salt & Paper, Flip 7, 7 Wonders et une feuille libre pour tous les autres. Chaque jeu a son décor et ses règles de calcul. Sans compte, même hors ligne, et tes parties restent sur ton téléphone.',
+      en: 'The score sheet for your game nights: Odin, Sea Salt & Paper, Flip 7, 7 Wonders, and a free sheet for all the others. Each game has its own scenery and scoring rules. No account, works offline, and your games stay on your phone. Interface in French.',
     },
     tags: ['React', 'TypeScript', 'PWA'],
     links: [{ label: { fr: 'Noter une partie', en: 'Score a game' }, url: 'https://clementbrunel.github.io/scores/' }],
