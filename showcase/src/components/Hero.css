@@ -30,9 +30,9 @@
   .hero.has-img { place-content:start center; padding:11vh 0 0 }
   .hero.has-img h1 { font-size:clamp(44px,15vw,80px) }
   .hero-bg { left:-50vh; transform:none }
-  /* 5 apps on one row: narrower slots and icons, long names wrap */
-  .icons { gap:4px }
-  .icons a { width:66px }
+  /* 6 apps on two rows of 3: a single row is wider than a phone; long names wrap */
+  .icons { flex-wrap:wrap; justify-content:center; gap:14px 16px; max-width:300px }
+  .icons a { width:84px }
   .icons a .ico { width:54px !important; height:54px !important }
   .icons a span:not(.ico) { font-size:9.5px; letter-spacing:.02em; hyphens:manual }
   /* swipe cue: horizontal arrow instead of the vertical line */

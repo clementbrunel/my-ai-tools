@@ -4,7 +4,7 @@ export type L10n = Record<Lang, string>
 export interface AppEntry {
   id: string
   name: string
-  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever'
+  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'scores'
   /** Generated poster (public/scenes/<id>.jpg) shown full-bleed behind the scene. Apps without one need an `art` in their scene component. */
   scene?: string
   /** width / height of `scene`. When set, scene overlays are anchored to the image (they stay on the same spot whatever the crop). */
@@ -60,6 +60,24 @@ export const apps: AppEntry[] = [
     },
     tags: ['React', 'Spring Boot', 'PostgreSQL'],
     links: [{ label: { fr: 'Jouer', en: 'Play' }, url: 'https://prono-core.top' }],
+  },
+  {
+    id: 'cbl-scores',
+    name: 'CBL Scores',
+    stage: 'scores',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 40%, #ffdf6b 0%, #ffce34 55%, #f7bb1c 100%)',
+      ink: '#1b1a14', punch: '#0f6478', punchInk: '#ffffff', dark: false,
+      font: '"Lilita One",Inter,system-ui,sans-serif',
+    },
+    kind: { fr: 'PWA · en ligne', en: 'PWA · live' },
+    headline: { fr: ['Joue la partie.', 'L’appli compte les points.'], en: ['Play the game.', 'The app keeps score.'] },
+    description: {
+      fr: 'La feuille de scores de tes soirées jeux : Odin, Sea Salt & Paper et une feuille libre pour tous les autres. Chaque jeu a son décor et ses règles de calcul. Sans compte, même hors ligne, et tes parties restent sur ton téléphone.',
+      en: 'The score sheet for your game nights: Odin, Sea Salt & Paper, and a free sheet for all the others. Each game has its own scenery and scoring rules. No account, works offline, and your games stay on your phone. Interface in French.',
+    },
+    tags: ['React', 'TypeScript', 'PWA'],
+    links: [{ label: { fr: 'Noter une partie', en: 'Score a game' }, url: 'https://clementbrunel.github.io/scores/' }],
   },
   {
     id: 'cbl-log',
