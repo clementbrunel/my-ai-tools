@@ -4,7 +4,7 @@ export type L10n = Record<Lang, string>
 export interface AppEntry {
   id: string
   name: string
-  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'scores'
+  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'scores' | 'tv'
   /** Generated poster (public/scenes/<id>.jpg) shown full-bleed behind the scene. Apps without one need an `art` in their scene component. */
   scene?: string
   /** width / height of `scene`. When set, scene overlays are anchored to the image (they stay on the same spot whatever the crop). */
@@ -115,6 +115,26 @@ export const apps: AppEntry[] = [
     tags: ['React', 'PWA', 'Spring Boot'],
     links: [],
     progress: { label: { fr: 'Mise en ligne en préparation', en: 'Going live soon' }, value: 0.8 },
+  },
+  {
+    id: 'cbl-media-droid',
+    name: 'CBL Media Droid',
+    stage: 'tv',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 40%, #a4513a 0%, #6b2f22 50%, #351610 100%)',
+      ink: '#fff1e4', punch: '#ffc857', punchInk: '#14171c', dark: true,
+      font: 'Inter,"Segoe UI",system-ui,sans-serif',
+    },
+    kind: { fr: 'App Android TV · v1.0', en: 'Android TV app · v1.0' },
+    headline: { fr: ['Branche ta clé USB.', 'Regarde tes photos.'], en: ['Plug in your USB drive.', 'Enjoy your photos.'] },
+    description: {
+      fr: 'Parcours ta clé à la télécommande, photos et vidéos en plein écran. Sans pub, sans compte, sans réglages, sans accès à Internet. Ta télé ne lit pas une vidéo ? VLC prend le relais, s’il est installé.',
+      en: 'Browse your drive with the remote, photos and videos full screen. No ads, no account, no settings, no internet access. Your TV can’t play a video? VLC takes over, if installed. Interface in French.',
+    },
+    // minSdk 21 in cbl-media-droid/app/build.gradle.kts
+    tags: ['Android TV 5.0+', 'Kotlin'],
+    // numbered releases only: the cbl-media-droid-latest pre-release also serves unmerged PR builds
+    links: [{ label: { fr: 'Télécharger pour Android TV', en: 'Download for Android TV' }, url: 'https://github.com/clementbrunel/my-ai-tools/releases?q=cbl-media-droid+prerelease%3Afalse&expanded=true' }],
   },
   {
     id: 'ai-env-manager',
