@@ -13,6 +13,7 @@ Corrections après une relecture complète de l'appli.
 - **Touches lecture et pause séparées** : un deuxième appui sur pause ne relance plus la vidéo.
 - **Écran tactile** : en revenant d'un sous-dossier, on retrouve sa place dans la liste.
 - **Vidéos de plus d'une heure** : la durée s'affiche en heures, par exemple 1:04:05.
+- **Noms de fichiers plus clairs** : `cbl-media-droid-android-5-et-plus.apk` marche partout, `cbl-media-droid-android-13-et-plus.apk` évite l'avertissement d'installation sur les appareils récents.
 
 ## [1.0.0] — 2026-12-29
 

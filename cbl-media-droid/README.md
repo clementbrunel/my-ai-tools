@@ -18,8 +18,8 @@ photos and videos full screen. No account, no library, no settings, no network a
 
 | Build | APK | Android | targetSdk | Reads the drives with |
 |---|---|---|---|---|
-| `universal` | `cbl-media-droid.apk` | 5.0 and later | 29 | the ordinary file permission |
-| `recent` | `cbl-media-droid-android13.apk` | 13 and later | 35 | the "all files access" setting |
+| `universal` | `cbl-media-droid-android-5-et-plus.apk` | 5.0 and later | 29 | the ordinary file permission |
+| `recent` | `cbl-media-droid-android-13-et-plus.apk` | 13 and later | 35 | the "all files access" setting |
 
 They are the same app (package, key and version code): one installs over the other.
 
@@ -39,7 +39,8 @@ GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup
 2. `smoke/smoke.sh`: the APKs driven with remote-control keys, with a simulated USB drive: `universal` on Android TV 9, 11,
    14 and 16, `recent` on Android TV 13 and 16, both on Android 17 (phone image, there is none for TV yet). Screenshots are kept as `screenshots-*` artifacts;
 3. the APKs are published in the `cbl-media-droid-latest` pre-release, always at the same addresses. Pull request builds are published
-   there too, so that a change can be tried on the TV before it is merged.
+   there too, so that a change can be tried on the TV before it is merged. The same files are also there under their first names,
+   `cbl-media-droid.apk` and `cbl-media-droid-android13.apk`, for the links given before version 1.0.1.
 
 ### Numbered versions
 
