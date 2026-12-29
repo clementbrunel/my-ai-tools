@@ -47,7 +47,7 @@ To publish one, change `versionName` and add its section to `CHANGELOG.md` in th
 `main` build updates the rolling APKs, then creates the `cbl-media-droid-vX.Y.Z` tag and release with the same APKs and that
 section as notes. A version that already has a release is left alone. The build fails when the section is missing.
 
-Locally, with the Android SDK: `./gradlew testUniversalReleaseUnitTest assembleRelease`.
+Locally, with the Android SDK: `./gradlew testUniversalDebugUnitTest assembleRelease`.
 
 ### Signing key
 
