@@ -5,7 +5,9 @@
     <color name="accent">#FFC857</color>
     <color name="text">#F2F2F2</color>
 
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+    <style name="AppTheme" parent="BaseTheme" />
+
+    <style name="BaseTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:textColorPrimary">@color/text</item>

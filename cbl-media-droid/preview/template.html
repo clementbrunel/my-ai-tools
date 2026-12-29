@@ -242,7 +242,8 @@ const fill = (text, ...values) => text.replace(/%(\d)\$s/g, (_, n) => values[n -
 // Same lines as VideoReport.kt, for a picture that the TV cannot decode. The TV is made up.
 const brokenVideo = () => [S.cannot_play, fill(S.picture_format, fill(S.unsupported, 'MPEG-4, 640 × 480')), fill(S.sound_format, 'MP3'),
   fill(S.device, 'Marque', 'Modèle', '11'), ...(current === 'vlc' ? [] : ['', S.install_vlc])].join('\n');
-const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const two = (n) => String(Math.floor(n)).padStart(2, '0');
+const time = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${two((s / 60) % 60)}` : Math.floor(s / 60)) + `:${two(s % 60)}`;
 const videoTime = () => `${time(position)} / ${time(media[index].seconds)}`;
 function stopClock() { clearInterval(clock); clearTimeout(waiting); playing = false; }
 function openVlc() { forVlc = true; screen = 'vlc'; note('VLC est une autre appli : son écran est simplifié ici. Retour ramène à CBL Media Droid.'); }

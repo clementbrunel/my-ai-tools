@@ -77,25 +77,27 @@ class ViewerActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val handled = when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND,
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+        if (media.isEmpty()) return super.dispatchKeyEvent(event)
+        val direction = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND -> -1
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> 1
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY,
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> true
-            else -> false
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> 0
+            else -> return super.dispatchKeyEvent(event)
         }
-        if (!handled || media.isEmpty()) return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN) onKey(event)
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (direction != 0) step(direction)
+            else if (event.repeatCount == 0 && !isAlreadyDone(event.keyCode)) onOk()
+        }
         return true
     }
 
-    private fun onKey(event: KeyEvent) {
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND -> step(-1)
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> step(1)
-            else -> if (event.repeatCount == 0) onOk()
-        }
+    /** Some remotes have two keys, play and pause: neither must do the opposite of its name. */
+    private fun isAlreadyDone(keyCode: Int) = when (keyCode) {
+        KeyEvent.KEYCODE_MEDIA_PLAY -> video.isPlaying
+        KeyEvent.KEYCODE_MEDIA_PAUSE -> !video.isPlaying
+        else -> false
     }
 
     @Deprecated("Still the way to handle the Back key without a support library")
@@ -110,6 +112,7 @@ class ViewerActivity : Activity() {
 
     private fun step(direction: Int) {
         if (isPlaying) {
+            if (!video.isPrepared) return
             val end = if (video.duration > 0) video.duration else Int.MAX_VALUE
             val position = (video.position + direction * SKIP_MS).coerceIn(0, end)
             video.seekTo(position)
@@ -232,11 +235,6 @@ class ViewerActivity : Activity() {
 
     private fun videoTime(position: Int) = "${formatTime(position)} / ${formatTime(video.duration)}"
 
-    private fun formatTime(ms: Int): String {
-        val seconds = ms.coerceAtLeast(0) / 1000
-        return "%d:%02d".format(seconds / 60, seconds % 60)
-    }
-
     companion object {
         const val EXTRA_INDEX = "index"
         private const val SKIP_MS = 10_000
@@ -245,4 +243,12 @@ class ViewerActivity : Activity() {
         /** Handed over in memory: a folder may hold more files than an Intent can carry. */
         var playlist = emptyList<Entry>()
     }
+}
+
+/** For instance "4:05", or "1:04:05" from one hour on. */
+fun formatTime(ms: Int): String {
+    val seconds = ms.coerceAtLeast(0) / 1000
+    val hours = seconds / 3600
+    val minutes = seconds / 60 % 60
+    return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds % 60) else "%d:%02d".format(minutes, seconds % 60)
 }
