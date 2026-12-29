@@ -9,7 +9,7 @@ android {
     defaultConfig {
         applicationId = "fr.cbrunel.mediadroid"
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.0.0"
+        versionName = "1.0.1"
     }
 
     // The same app, twice: Android only lets it read USB drives its own way on each side of targetSdk 30.

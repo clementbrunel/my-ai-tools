@@ -68,8 +68,8 @@ jobs:
         if: always()
         run: cat app/build/reports/lint-results-*.txt
       - run: |
-          mv app/build/outputs/apk/universal/release/app-universal-release.apk cbl-media-droid.apk
-          mv app/build/outputs/apk/recent/release/app-recent-release.apk cbl-media-droid-android13.apk
+          mv app/build/outputs/apk/universal/release/app-universal-release.apk cbl-media-droid-android-5-et-plus.apk
+          mv app/build/outputs/apk/recent/release/app-recent-release.apk cbl-media-droid-android-13-et-plus.apk
 
       - uses: actions/upload-artifact@v7
         with:
@@ -91,28 +91,28 @@ jobs:
         api-level: [28, 30, 34, 36]
         target: [android-tv]
         arch: [x86]
-        apk: [cbl-media-droid]
+        apk: [cbl-media-droid-android-5-et-plus]
         include:
           # There is no Android TV image of Android 17 yet: a phone image, with the screen of a TV.
           - api-level: "37.0"
             target: google_apis
             arch: x86_64
-            apk: cbl-media-droid
+            apk: cbl-media-droid-android-5-et-plus
           # The build for Android 13 and later.
           - api-level: 33
             target: android-tv
             arch: x86
-            apk: cbl-media-droid-android13
+            apk: cbl-media-droid-android-13-et-plus
             access: all-files
           - api-level: 36
             target: android-tv
             arch: x86
-            apk: cbl-media-droid-android13
+            apk: cbl-media-droid-android-13-et-plus
             access: all-files
           - api-level: "37.0"
             target: google_apis
             arch: x86_64
-            apk: cbl-media-droid-android13
+            apk: cbl-media-droid-android-13-et-plus
             access: all-files
     steps:
       - uses: actions/checkout@v7
@@ -169,10 +169,14 @@ jobs:
             echo "::notice::Build $published is already published, build $BUILD is older."
             exit 0
           fi
-          printf '%s\n\nBuild %s\n' "APK à installer sur une télé ou une box Android, remplacés à chaque nouvelle version : cbl-media-droid.apk pour tous les appareils, cbl-media-droid-android13.apk pour Android 13 et plus. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md" "$BUILD" > notes.md
+          printf '%s\n\nBuild %s\n' "APK à installer sur une télé ou une box Android, remplacés à chaque nouvelle version : cbl-media-droid-android-5-et-plus.apk pour tous les appareils à partir d'Android 5, cbl-media-droid-android-13-et-plus.apk pour Android 13 et plus. cbl-media-droid.apk et cbl-media-droid-android13.apk sont les mêmes fichiers sous leur ancien nom, gardés pour les anciens liens. Installation : https://github.com/${GH_REPO}/blob/main/cbl-media-droid/INSTALLATION.md" "$BUILD" > notes.md
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target main \
             --title "CBL Media Droid (dernière version)" --notes-file notes.md
-          gh release upload "$TAG" cbl-media-droid.apk cbl-media-droid-android13.apk --clobber
+          # Also under their first names: the links given before version 1.0.1 must keep working.
+          cp cbl-media-droid-android-5-et-plus.apk cbl-media-droid.apk
+          cp cbl-media-droid-android-13-et-plus.apk cbl-media-droid-android13.apk
+          gh release upload "$TAG" cbl-media-droid-android-5-et-plus.apk cbl-media-droid-android-13-et-plus.apk \
+            cbl-media-droid.apk cbl-media-droid-android13.apk --clobber
           gh release edit "$TAG" --notes-file notes.md
 
       # A versionName without a release yet: the same APKs also get their own release, cbl-media-droid-vX.Y.Z.
@@ -204,5 +208,5 @@ jobs:
             git tag "$tag"
             git push origin "refs/tags/$tag"
           fi
-          gh release create "$tag" ../cbl-media-droid.apk ../cbl-media-droid-android13.apk --verify-tag \
+          gh release create "$tag" ../cbl-media-droid-android-5-et-plus.apk ../cbl-media-droid-android-13-et-plus.apk --verify-tag \
             --title "CBL Media Droid $VERSION" --notes-file ../release-notes.md
