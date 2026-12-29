@@ -64,6 +64,9 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - run: ./gradlew --no-daemon testUniversalDebugUnitTest lintUniversalRelease lintRecentRelease assembleRelease
+      - name: Show the lint findings
+        if: always()
+        run: cat app/build/reports/lint-results-*.txt
       - run: |
           mv app/build/outputs/apk/universal/release/app-universal-release.apk cbl-media-droid.apk
           mv app/build/outputs/apk/recent/release/app-recent-release.apk cbl-media-droid-android13.apk

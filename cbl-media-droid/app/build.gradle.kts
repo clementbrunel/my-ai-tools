@@ -63,9 +63,6 @@ android {
     lint {
         // Play Store rule, see targetSdk above.
         disable += "ExpiredTargetSdkVersion"
-        // Show the findings in the CI log.
-        textReport = true
-        textOutput = file("stdout")
     }
 }
 
