@@ -43,10 +43,9 @@ GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup
 
 ### Numbered versions
 
-A `cbl-media-droid-vX.Y.Z` tag (skill `release-tool`) goes through the same build and tests, then publishes the two APKs in
-their own release, with the matching section of `CHANGELOG.md` as notes. The build fails when that section is missing or when
-`versionName` differs from the tag. The same APKs also replace the rolling ones: the version code is the build number, and
-Android refuses to install an older one.
+To publish one, change `versionName` and add its section to `CHANGELOG.md` in the same pull request. Once it is merged, the
+`main` build updates the rolling APKs, then creates the `cbl-media-droid-vX.Y.Z` tag and release with the same APKs and that
+section as notes. A version that already has a release is left alone. The build fails when the section is missing.
 
 Locally, with the Android SDK: `./gradlew testUniversalReleaseUnitTest assembleRelease`.
 
