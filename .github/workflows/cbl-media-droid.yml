@@ -3,6 +3,8 @@ name: cbl-media-droid – CI
 on:
   push:
     branches: [main]
+    # Numbered version: the paths below do not apply to tags.
+    tags: ["cbl-media-droid-v*"]
     paths:
       - "cbl-media-droid/**"
       - ".github/workflows/cbl-media-droid.yml"
@@ -28,6 +30,14 @@ jobs:
         working-directory: cbl-media-droid
     steps:
       - uses: actions/checkout@v5
+
+      # Fails before building when the version or its notes were forgotten.
+      - name: Check the version of the tag
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#cbl-media-droid-v}"
+          grep -qF "versionName = \"$version\"" app/build.gradle.kts || { echo "::error::versionName is not $version"; exit 1; }
+          node ../.claude/skills/release-tool/release-notes.mjs cbl-media-droid "$version"
 
       - uses: actions/setup-java@v5
         with:
@@ -162,3 +172,29 @@ jobs:
             --title "CBL Media Droid (dernière version)" --notes-file notes.md
           gh release upload "$TAG" cbl-media-droid.apk cbl-media-droid-android13.apk --clobber
           gh release edit "$TAG" --notes-file notes.md
+
+  # Tag cbl-media-droid-vX.Y.Z -> the two APKs in their own release, with the notes of CHANGELOG.md.
+  release:
+    needs: [build, smoke]
+    if: github.ref_type == 'tag' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: cbl-media-droid
+          path: apk
+
+      - name: Publish the numbered release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#cbl-media-droid-v}"
+          node .claude/skills/release-tool/release-notes.mjs cbl-media-droid "$version" > notes.md
+          # The release already exists when the tag was created from GitHub's "new release" page.
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" apk/*.apk --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "CBL Media Droid $version" --notes-file notes.md

@@ -147,7 +147,7 @@
     },
     {
       "name": "cbl-media-droid",
-      "status": "wip",
+      "status": "active",
       "enabled": false,
       "_note": "Appli Android sans bibliothèque : seuls Gradle, les plugins Android/Kotlin et JUnit sont versionnés. Gradle n'est pas géré par le script, et l'appli ne se compile que dans le workflow cbl-media-droid (SDK Android absent des sessions cloud)."
     }

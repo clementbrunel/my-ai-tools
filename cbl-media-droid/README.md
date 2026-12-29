@@ -41,6 +41,13 @@ GitHub Actions does it (`.github/workflows/cbl-media-droid.yml`), no local setup
 3. the APKs are published in the `cbl-media-droid-latest` pre-release, always at the same addresses. Pull request builds are published
    there too, so that a change can be tried on the TV before it is merged.
 
+### Numbered versions
+
+A `cbl-media-droid-vX.Y.Z` tag (skill `release-tool`) goes through the same build and tests, then publishes the two APKs in
+their own release, with the matching section of `CHANGELOG.md` as notes. The build fails when that section is missing or when
+`versionName` differs from the tag. The same APKs also replace the rolling ones: the version code is the build number, and
+Android refuses to install an older one.
+
 Locally, with the Android SDK: `./gradlew testUniversalReleaseUnitTest assembleRelease`.
 
 ### Signing key
