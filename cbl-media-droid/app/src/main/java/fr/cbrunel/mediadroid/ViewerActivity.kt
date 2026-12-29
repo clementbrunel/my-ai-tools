@@ -9,6 +9,8 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import java.io.File
+import kotlin.concurrent.thread
 
 /**
  * Shows the photos and videos of a folder full screen.
@@ -31,6 +33,12 @@ class ViewerActivity : Activity() {
     private var index = 0
     private var isPlaying = false
 
+    /** Changes with each display, to drop an explanation that comes too late. */
+    private var shown = 0
+
+    /** Videos that the TV could not play: VLC opens them at once the next time. */
+    private val forVlc = mutableSetOf<File>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         media = playlist
@@ -46,10 +54,8 @@ class ViewerActivity : Activity() {
         error = findViewById(R.id.error)
         caption = findViewById(R.id.caption)
         video.onFinished = ::stopVideo
-        video.onFailed = {
-            stopVideo()
-            showError(R.string.cannot_play)
-        }
+        video.onFailed = ::onVideoFailed
+        video.onNoSound = ::onNoSound
         val first = savedInstanceState?.getInt(EXTRA_INDEX) ?: intent.getIntExtra(EXTRA_INDEX, 0)
         show(first.coerceIn(0, media.lastIndex))
     }
@@ -61,6 +67,7 @@ class ViewerActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        shown++
         if (isPlaying) stopVideo()
     }
 
@@ -129,6 +136,7 @@ class ViewerActivity : Activity() {
 
     private fun show(newIndex: Int) {
         index = newIndex
+        shown++
         val entry = media[newIndex]
         error.visibility = View.GONE
         play.visibility = if (entry.kind == Kind.VIDEO) View.VISIBLE else View.GONE
@@ -145,7 +153,7 @@ class ViewerActivity : Activity() {
         Images.load(entry, width, height, { index == newIndex }) { bitmap ->
             if (index != newIndex || isPlaying) return@load
             photo.setImageBitmap(bitmap)
-            if (bitmap == null && entry.kind == Kind.PHOTO) showError(R.string.cannot_show)
+            if (bitmap == null && entry.kind == Kind.PHOTO) showError(getString(R.string.cannot_show))
             loadNeighbours(newIndex, width, height)
         }
     }
@@ -161,13 +169,15 @@ class ViewerActivity : Activity() {
     }
 
     private fun startVideo() {
+        val file = media[index].file
+        if (file in forVlc && Vlc.open(this, file)) return
         isPlaying = true
         error.visibility = View.GONE
         play.visibility = View.GONE
         caption.visibility = View.GONE
         photo.visibility = View.GONE
         video.visibility = View.VISIBLE
-        video.play(media[index].file)
+        video.play(file)
     }
 
     private fun stopVideo() {
@@ -178,9 +188,36 @@ class ViewerActivity : Activity() {
         show(index)
     }
 
-    private fun showError(text: Int) {
+    private fun onVideoFailed(failure: Failure) {
+        stopVideo()
+        showError(getString(R.string.playback_failed))
+        val file = media[index].file
+        val failed = shown
+        thread {
+            val report = VideoReport.of(file)
+            val text = report.explain(failure, resources)
+            main.post {
+                if (failed != shown || isPlaying) return@post
+                // The explanation stays behind VLC, for when the user comes back.
+                val needsVlc = report.isReadable && !openInVlc(file)
+                showError(if (needsVlc) text + "\n\n" + getString(R.string.install_vlc) else text)
+            }
+        }
+    }
+
+    private fun onNoSound() {
+        if (openInVlc(media[index].file)) stopVideo() else showCaption(getString(R.string.no_sound))
+    }
+
+    private fun openInVlc(file: File): Boolean {
+        val isOpen = Vlc.open(this, file)
+        if (isOpen) forVlc += file
+        return isOpen
+    }
+
+    private fun showError(text: String) {
         play.visibility = View.GONE
-        error.setText(text)
+        error.text = text
         error.visibility = View.VISIBLE
     }
 
