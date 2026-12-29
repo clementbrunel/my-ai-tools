@@ -26,6 +26,9 @@ class VideoPlayer(context: Context, attributes: AttributeSet) : SurfaceView(cont
     /** The picture goes on, without the sound. */
     var onNoSound: () -> Unit = {}
 
+    /** False until the player has opened the video. */
+    var isPrepared = false
+        private set
     val isPlaying get() = isPrepared && player?.isPlaying == true
     val position get() = if (isPrepared) player?.currentPosition ?: 0 else 0
     val duration get() = if (isPrepared) player?.duration?.coerceAtLeast(0) ?: 0 else 0
@@ -33,7 +36,6 @@ class VideoPlayer(context: Context, attributes: AttributeSet) : SurfaceView(cont
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var player: MediaPlayer? = null
     private var file: File? = null
-    private var isPrepared = false
     private var hasSurface = false
     private var hasPicture = false
     private var readsByApp = false
@@ -62,7 +64,11 @@ class VideoPlayer(context: Context, attributes: AttributeSet) : SurfaceView(cont
     }
 
     fun seekTo(ms: Int) {
-        if (isPrepared) player?.seekTo(ms)
+        if (!isPrepared) return
+        // The plain seekTo goes to the key frame before. Films often have one every 10 seconds only: skipping
+        // forward would then stay at the same place, or even go back.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) player?.seekTo(ms.toLong(), MediaPlayer.SEEK_CLOSEST)
+        else player?.seekTo(ms)
     }
 
     fun stop() {

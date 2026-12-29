@@ -54,18 +54,23 @@ class VideoReport(private val extension: String, val isReadable: Boolean, val tr
             return VideoReport(file.extension.uppercase(), isReadable, if (isReadable) tracksOf(file) else emptyList())
         }
 
-        private fun tracksOf(file: File): List<Track> {
+        private fun tracksOf(file: File): List<Track> = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                // Closed without delay: Android stops the apps that still use a drive when it is removed.
+                FileSource(file).use { source -> tracksOf { it.setDataSource(source) } }
+            } else {
+                tracksOf { it.setDataSource(file.path) }
+            }
+        } catch (e: Exception) {
+            // The TV does not know this type of file.
+            emptyList()
+        }
+
+        private fun tracksOf(open: (MediaExtractor) -> Unit): List<Track> {
             val extractor = MediaExtractor()
-            return try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    extractor.setDataSource(FileSource(file))
-                } else {
-                    extractor.setDataSource(file.path)
-                }
-                (0 until extractor.trackCount).mapNotNull { trackOf(extractor.getTrackFormat(it)) }
-            } catch (e: Exception) {
-                // The TV does not know this type of file.
-                emptyList()
+            try {
+                open(extractor)
+                return (0 until extractor.trackCount).mapNotNull { trackOf(extractor.getTrackFormat(it)) }
             } finally {
                 extractor.release()
             }

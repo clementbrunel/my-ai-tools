@@ -63,7 +63,11 @@ class BrowserActivity : Activity() {
         progress = findViewById(R.id.progress)
         action = findViewById(R.id.action)
         grid.adapter = adapter
-        grid.setOnItemClickListener { _, _, position, _ -> tiles.getOrNull(position)?.open?.invoke() }
+        grid.setOnItemClickListener { _, _, position, _ ->
+            // Not selectedItemPosition: on a touch screen, nothing is ever selected.
+            path.lastOrNull()?.selected = position
+            tiles.getOrNull(position)?.open?.invoke()
+        }
 
         registerReceiver(driveListener, IntentFilter().apply {
             addAction(Intent.ACTION_MEDIA_MOUNTED)
@@ -143,7 +147,6 @@ class BrowserActivity : Activity() {
     // Folders
 
     private fun openFolder(folder: File, label: String) {
-        path.lastOrNull()?.selected = grid.selectedItemPosition.coerceAtLeast(0)
         path.add(Level(folder, label))
         showFolder()
     }
@@ -298,6 +301,8 @@ class BrowserActivity : Activity() {
             view.findViewById<View>(R.id.badge).visibility =
                 if (tile.entry?.kind == Kind.VIDEO) View.VISIBLE else View.GONE
 
+            // The grid asks for the same tile several times: its image is already there, or on its way.
+            if (image.tag === tile) return view
             // The view may already show another file when the image arrives.
             image.tag = tile
             val entry = tile.entry

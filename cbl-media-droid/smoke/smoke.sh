@@ -34,6 +34,15 @@ expect() {
     fail "« $1 » is not on screen"
 }
 
+# The same with a regular expression.
+expect_match() {
+    for _ in $(seq 5); do
+        if screen | grep -oE "$1"; then return; fi
+        sleep 1
+    done
+    fail "« $1 » is not on screen"
+}
+
 # Taps the element whose text or id matches the expression.
 tap() {
     local bounds
@@ -129,6 +138,9 @@ expect "photo 1.jpg"
 expect "video 12.mp4"
 sleep 4
 shot 3-folder
+adb logcat -d -s Images | cut -c1-300
+# Not "grep -q": it stops reading early, which pipefail takes for a failure.
+if adb logcat -d -s Images:W | grep -F "video 12.mp4" > /dev/null; then fail "the video has no thumbnail"; fi
 
 echo "--- Photos"
 key DPAD_CENTER
@@ -151,8 +163,12 @@ sleep 4
 shot 7-playing
 key DPAD_CENTER
 expect "/ 0:20"
+# This video has key frames at 0 and 16 seconds only: 10 seconds forward must not fall back to the beginning.
 key DPAD_RIGHT
+sleep 2
 shot 8-paused
+key DPAD_LEFT
+expect_match "0:0[1-9] / 0:20"
 key BACK
 expect "5 / 5"
 
