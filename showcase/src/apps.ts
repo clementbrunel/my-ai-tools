@@ -125,7 +125,7 @@ export const apps: AppEntry[] = [
       ink: '#fff1e4', punch: '#ffc857', punchInk: '#14171c', dark: true,
       font: 'Inter,"Segoe UI",system-ui,sans-serif',
     },
-    kind: { fr: 'App Android TV · bientôt', en: 'Android TV app · soon' },
+    kind: { fr: 'App Android TV · v1.0', en: 'Android TV app · v1.0' },
     headline: { fr: ['Branche ta clé USB.', 'Regarde tes photos.'], en: ['Plug in your USB drive.', 'Enjoy your photos.'] },
     description: {
       fr: 'Parcours ta clé à la télécommande, photos et vidéos en plein écran. Sans pub, sans compte, sans réglages, sans accès à Internet. Ta télé ne lit pas une vidéo ? VLC prend le relais, s’il est installé.',
@@ -133,9 +133,8 @@ export const apps: AppEntry[] = [
     },
     // minSdk 21 in cbl-media-droid/app/build.gradle.kts
     tags: ['Android TV 5.0+', 'Kotlin'],
-    // no download link until there is a numbered release: the fixed APK link also serves unmerged PR builds
-    links: [],
-    progress: { label: { fr: 'Mise au point sur une vraie télé', en: 'Fine-tuning on a real TV' }, value: 0.8 },
+    // numbered releases only: the cbl-media-droid-latest pre-release also serves unmerged PR builds
+    links: [{ label: { fr: 'Télécharger pour Android TV', en: 'Download for Android TV' }, url: 'https://github.com/clementbrunel/my-ai-tools/releases?q=cbl-media-droid+prerelease%3Afalse&expanded=true' }],
   },
   {
     id: 'ai-env-manager',
