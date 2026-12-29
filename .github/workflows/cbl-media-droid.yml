@@ -23,11 +23,20 @@ jobs:
       cancel-in-progress: true
     outputs:
       signed: ${{ steps.key.outputs.signed }}
+      version: ${{ steps.version.outputs.version }}
     defaults:
       run:
         working-directory: cbl-media-droid
     steps:
       - uses: actions/checkout@v5
+
+      # Merging a new versionName into main publishes it: its notes must be there from the pull request on.
+      - name: Check the release notes of the version
+        id: version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          node ../.claude/skills/release-tool/release-notes.mjs cbl-media-droid "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v5
         with:
@@ -162,3 +171,35 @@ jobs:
             --title "CBL Media Droid (dernière version)" --notes-file notes.md
           gh release upload "$TAG" cbl-media-droid.apk cbl-media-droid-android13.apk --clobber
           gh release edit "$TAG" --notes-file notes.md
+
+      # A versionName without a release yet: the same APKs also get their own release, cbl-media-droid-vX.Y.Z.
+      - uses: actions/checkout@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: repo
+
+      - name: Publish the numbered release
+        if: github.ref == 'refs/heads/main'
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="cbl-media-droid-v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::notice::$tag is already published."
+            exit 0
+          fi
+          node .claude/skills/release-tool/release-notes.mjs cbl-media-droid "$VERSION" > ../release-notes.md
+          # The tag is on a commit of its own, never merged, that limits GitHub's source archive to this tool.
+          if [ -z "$(git ls-remote origin "refs/tags/$tag")" ]; then
+            node .claude/skills/release-tool/gen-gitattributes.mjs cbl-media-droid
+            git add .gitattributes
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "cbl-media-droid: archive restricted to cbl-media-droid/ for v$VERSION"
+            test "$(git archive HEAD | tar -t | cut -d/ -f1 | sort -u)" = cbl-media-droid
+            git tag "$tag"
+            git push origin "refs/tags/$tag"
+          fi
+          gh release create "$tag" ../cbl-media-droid.apk ../cbl-media-droid-android13.apk --verify-tag \
+            --title "CBL Media Droid $VERSION" --notes-file ../release-notes.md
