@@ -14,13 +14,13 @@ Each tool lives in its own subdirectory with its own `package.json`, `src/`, and
 | `prono-core/`      | `prono-core`      | Full-stack World Cup 2026 betting app (Java/Spring + React)              | active |
 | `my-house/`        | `my-house`        | Home Assistant setup (NAS Docker or Pi 3B+ HAOS) + Somfy RTS/Zigbee      | wip |
 | `my-money-hub/`    | `my-money-hub`    | Personal multi-bank/insurance account aggregator (Java/Spring + React), self-hosted alternative to Linxo | wip |
-| `showcase/` | `showcase` | Static FR/EN catalogue page promoting my public apps (BienvenueBébé, prono-core, cbl-log, ai-env-manager, Forever Companion, CBL Media Droid) — Vite + React; cards driven by `src/apps.ts` | active |
+| `showcase/` | `showcase` | Static FR/EN catalogue page promoting my public apps (BienvenueBébé, prono-core, cbl-log, ai-env-manager, Forever Companion, CBL Scores, CBL Media Droid) — Vite + React; cards driven by `src/apps.ts` | active |
 | `cbl-log/` | `cbl-log` | Real-time Windows log viewer, modern customizable BareTail replacement with rolling-file support (Electron + TypeScript + React) — v2.0.0, see `cbl-log/docs/` | active |
 | `wow-companion/` | `wow-companion` | WoW Forever companion PWA (tier list, talent calculator, world map, characters via Blizzard armory) — React/Vite PWA + Java/Spring Boot backend | wip |
 | `spec-merger/` | `spec-merger` | Merges a project's Word spec with its JWAY JXML source into a single editable, version-tracked markdown (Java/Spring Boot + React + Postgres) | active |
 | `claude-inbox/` | `claude-inbox` | Chrome extension (MV3, TypeScript) adding a cross-project « waiting for you » inbox to the Claude Code web app — reads only what the page already loads, stores locally | wip |
 | `cbl-media-droid/` | `cbl-media-droid` | Minimal Android TV app browsing the photos and videos of a USB drive with the remote (Kotlin, built by GitHub Actions) | wip |
-| `board-scores/` | `board-scores` | Board game score sheet, one theme per game (Odin first) — static installable PWA, no build, served at clementbrunel.github.io/scores/ by `showcase-deploy.yml`, also published as a claude.ai artifact | active |
+| `board-scores/` | `board-scores` | Board game score sheet, one theme per game (Odin, Sea Salt & Paper, Flip 7, 7 Wonders) — installable PWA (Vite + React), one folder per game, served at clementbrunel.github.io/scores/ by `showcase-deploy.yml`, also published as a claude.ai artifact | active |
 
 Personal (non-tool) helpers live in `perso/`: `perso/card-toolkit/` builds printable cards from AI-generated images
 (text added via HTML, never in the image). Generated/personal content goes in `perso/projets/`, which is git-ignored.

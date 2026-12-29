@@ -1,0 +1,16 @@
+@media (max-width: 480px) {
+  .scene {
+    height: 270px;
+  }
+  .poster .scene {
+    height: 200px;
+  }
+  .panel {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

@@ -12,5 +12,17 @@
     <string name="drive_missing">Ma clé n\'apparaît pas</string>
     <string name="cannot_show">Impossible d\'afficher ce fichier</string>
     <string name="cannot_play">Cette télé ne sait pas lire cette vidéo</string>
+    <string name="cannot_read_file">La télé n\'arrive pas à lire ce fichier sur le disque</string>
+    <string name="player_no_answer">Le lecteur vidéo de la télé ne répond pas</string>
+    <string name="playback_failed">La lecture de cette vidéo a échoué</string>
+    <string name="unknown_file_type">Type de fichier non reconnu : %1$s</string>
+    <string name="unknown_picture">Image : format inconnu de la télé</string>
+    <string name="picture_format">Image : %1$s</string>
+    <string name="sound_format">Son : %1$s</string>
+    <string name="unsupported">%1$s (non géré)</string>
+    <string name="player_error">Erreur du lecteur : %1$s</string>
+    <string name="device">%1$s %2$s, Android %3$s</string>
+    <string name="no_sound">Son non géré par cette télé : installez VLC pour l\'entendre</string>
+    <string name="install_vlc">Installez VLC sur la télé pour lire cette vidéo</string>
     <string name="settings_missing">Réglage introuvable sur cette télé</string>
 </resources>

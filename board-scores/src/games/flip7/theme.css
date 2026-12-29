@@ -1,0 +1,87 @@
+@font-face {
+  font-family: 'Shrikhand';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/shrikhand-400.woff2) format('woff2');
+}
+
+.t-flip7 {
+  --bg: light-dark(#52206f, #210c30);
+  --ink: #fff4dc;
+  --card: light-dark(#fffaf0, #3b1a52);
+  --cink: light-dark(#2a0f3d, #fff4dc);
+  --acc: #ffb52e;
+  --aink: #2a0f3d;
+  --line: light-dark(#d9c7dc, #7c5796);
+  --disp: 'Shrikhand';
+  --txt: 'Nunito';
+  --sky1: light-dark(#f0544f, #47184f);
+  --sky2: light-dark(#ff7d4d, #5d2160);
+  --sun: light-dark(#ffcf5c, #8a3a63);
+  --bulb: light-dark(#fff4dc, #ffd97a);
+}
+
+.t-flip7 .col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 92px;
+}
+.t-flip7 .guy {
+  transition: translate 0.2s;
+}
+.t-flip7 .guy svg {
+  width: min(76px, 100%);
+  overflow: visible;
+}
+.t-flip7 .many .num {
+  font-size: clamp(17px, 5vw, 46px);
+}
+.t-flip7 td.z span {
+  padding: 0 6px;
+}
+.pile {
+  width: min(64px, 88%);
+  margin: -8px auto 0;
+  height: calc(10px + var(--p) * 84px);
+  transition: height 0.7s;
+  background: repeating-linear-gradient(0deg, #2a0f3d 0 2px, #fff4dc 2px 7px, var(--c) 7px 9px);
+  border-inline: 2px solid #2a0f3d;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hand.modifiers {
+  grid-template-columns: repeat(6, 1fr);
+}
+.hand button {
+  font: 400 26px/1 var(--disp);
+  height: 54px;
+  padding: 0;
+  color: var(--k);
+  background: #fff4dc;
+  border: 3px solid var(--k);
+}
+.hand.modifiers button {
+  font-size: 19px;
+  height: 46px;
+}
+.hand button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--k);
+  box-shadow: 0 0 0 3px var(--acc);
+}
+.hand .bust {
+  --k: #2a0f3d;
+  grid-column: span 2;
+  padding: 0 10px;
+  font: 800 16px/1.15 var(--txt);
+}
+.hand-score {
+  min-height: 1.45em;
+  margin-bottom: 14px;
+}

@@ -1,0 +1,37 @@
+.t-libre {
+  --bg: light-dark(#ffcf33, #2c230a);
+  --ink: light-dark(#1d1a10, #ffeeb8);
+  --card: light-dark(#fff, #43370f);
+  --cink: light-dark(#1d1a10, #fff4d2);
+  --acc: #d92f3a;
+  --aink: #fff;
+  --line: light-dark(#d9cfae, #7a6829);
+  --disp: 'Lilita One';
+  --txt: 'Nunito';
+  --lead: var(--ink);
+  --lead-line: var(--acc);
+}
+
+
+.t-libre .col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 92px;
+}
+
+.t-libre .guy {
+  transition: translate 0.2s;
+}
+
+.t-libre .guy svg {
+  width: min(64px, 92%);
+}
+
+.stack {
+  background: var(--c);
+  height: calc(14px + var(--p) * 105px);
+  transition: height 0.7s;
+  border-radius: 6px 6px 0 0;
+  background-image: repeating-linear-gradient(0deg, #0000 0 11px, #0003 11px 14px);
+}

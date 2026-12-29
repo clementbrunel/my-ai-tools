@@ -89,4 +89,10 @@ Refaites l'installation avec le même lien : la nouvelle version remplace l'anci
 - **« La télé ne sait pas lire son format »** : le disque est probablement en NTFS ou dans un format Mac. Copiez vos photos
   sur un disque en exFAT ou FAT32. Attention, reformater un disque efface son contenu.
 - **« Cette télé ne sait pas lire cette vidéo »** : l'appli utilise le lecteur de la télé, qui ne connaît pas tous les formats.
+  Installez **VLC** sur la télé depuis le Play Store : l'appli l'ouvrira toute seule pour ces vidéos. **Retour** ramène à
+  l'appli.
+  Les lignes en dessous indiquent les formats de l'image et du son, et celui que la télé ne gère pas. Pour signaler un
+  problème, une photo de cet écran suffit.
+- **« La télé n'arrive pas à lire ce fichier sur le disque »** : ce n'est pas une question de format. Rebranchez le disque,
+  ou recopiez la vidéo.
 - **Une photo HEIC ne s'affiche pas** : il faut Android 9 ou plus récent.

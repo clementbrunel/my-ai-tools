@@ -60,6 +60,8 @@ footer{font-size:14px;color:var(--soft)}
 .dialog>div{width:440px;background:#303134;border-radius:12px;padding:28px;font-size:18px;color:#e8eaed;display:grid;gap:10px}
 .dialog button{padding:12px;border-radius:24px;background:#3c4043;font-size:16px}
 .dialog button.on{background:#e8eaed;color:#202124}
+.vlc{background:linear-gradient(#3b2a14,#0d0a06);color:#fff;display:grid;place-content:center;justify-items:center;gap:8px;font-size:18px}
+.vlc svg{width:120px}.vlc b{font-size:28px}
 .home{background:linear-gradient(160deg,#28323c,#101418);color:#fff;padding:210px 48px}
 .home b{display:block;font-size:18px;font-weight:500;margin-bottom:18px}
 .home img{width:200px;height:112px;border-radius:8px;outline:3px solid #fff;outline-offset:4px;cursor:pointer}
@@ -184,10 +186,12 @@ const cases = [
   ['none', 'Aucune clé', []],
   ['bad', 'Format illisible', []],
   ['first', 'Premier lancement', [key]],
+  ['vlc', 'VLC installé', [key]],
 ];
 
 // ---------- State: BrowserActivity and ViewerActivity ----------
 let current = 'one', screen, path, tiles, sel, scroll, msg, allowed, dialogSel;
+let forVlc = false, waiting;
 let media, index, playing, paused, position, error, caption, captionTimer, clock;
 const drives = () => cases.find((c) => c[0] === current)[2];
 const note = (text = '') => { $('#note').textContent = text; };
@@ -234,11 +238,27 @@ function showCaption(text) {
   clearTimeout(captionTimer);
   captionTimer = setTimeout(() => { caption = ''; if (screen === 'viewer') render(); }, 3000);
 }
+const fill = (text, ...values) => text.replace(/%(\d)\$s/g, (_, n) => values[n - 1]);
+// Same lines as VideoReport.kt, for a picture that the TV cannot decode. The TV is made up.
+const brokenVideo = () => [S.cannot_play, fill(S.picture_format, fill(S.unsupported, 'MPEG-4, 640 × 480')), fill(S.sound_format, 'MP3'),
+  fill(S.device, 'Marque', 'Modèle', '11'), ...(current === 'vlc' ? [] : ['', S.install_vlc])].join('\n');
 const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const videoTime = () => `${time(position)} / ${time(media[index].seconds)}`;
-function stopClock() { clearInterval(clock); playing = false; }
+function stopClock() { clearInterval(clock); clearTimeout(waiting); playing = false; }
+function openVlc() { forVlc = true; screen = 'vlc'; note('VLC est une autre appli : son écran est simplifié ici. Retour ramène à CBL Media Droid.'); }
+/** The TV's player goes on with the sound alone: the app notices after 3 seconds. */
+function playBroken() {
+  if (current === 'vlc' && forVlc) { show(index); error = brokenVideo(); return openVlc(); }
+  playing = true; paused = false; position = 0; caption = ''; error = '';
+  note('Le son passe, mais pas l\'image : l\'appli s\'en rend compte au bout de 3 secondes.');
+  waiting = setTimeout(() => {
+    stopClock(); show(index); error = brokenVideo();
+    if (current === 'vlc') openVlc(); else note('Si VLC était installé, la vidéo s\'ouvrirait dedans : voir « VLC installé ».');
+    render();
+  }, 3000);
+}
 function startVideo() {
-  if (media[index].broken) { show(index); error = S.cannot_play; return; }
+  if (media[index].broken) return playBroken();
   playing = true; paused = false; position = 0; caption = ''; error = '';
   clock = setInterval(() => {
     if (paused) return;
@@ -286,7 +306,8 @@ function press(k) {
     if (k === 'down' || k === 'right') dialogSel = 1;
     if (k === 'ok') answer(dialogSel === 0);
     if (k === 'back') answer(false);
-  } else if (screen === 'viewer') viewerKey(k);
+  } else if (screen === 'vlc') { if (k === 'back') screen = 'viewer'; }
+  else if (screen === 'viewer') viewerKey(k);
   else browserKey(k);
   render();
 }
@@ -323,16 +344,19 @@ function render() {
   const under = screen === 'dialog' ? '<div class="browser"></div>' : '';
   $('#stage').innerHTML = screen === 'home' ? `<div class="home"><b>Vos applis</b><img data-press="ok" alt="${esc(S.app_name)}" src="${APP.banner}"></div>`
     : screen === 'dialog' ? `${under}<div class="dialog"><div><span>Autoriser ${esc(S.app_name)} à accéder aux fichiers de votre appareil ?</span>${['Autoriser', 'Refuser'].map((t, i) => `<button tabindex="-1" data-answer="${i}" class="${i === dialogSel ? 'on' : ''}">${t}</button>`).join('')}</div></div>`
+    : screen === 'vlc' ? `<div class="vlc"><svg viewBox="0 0 48 48"><path fill="#f48b00" d="M20 6h8l9 30H11z"/><path fill="#fff" d="M17.600 14h12.800l2.100 7H15.500zM13.700 27h20.600l1.500 5H12.200z"/><path fill="#f48b00" d="M6 36h36l2 6H4z"/></svg><b>VLC</b><span>${esc(media[index].name)}</span></div>`
     : screen === 'viewer' ? viewer() : browser();
-  if (playing) film();
+  if (playing && !media[index].broken) film();
 }
 
 // ---------- Page ----------
 $('#cases').insertAdjacentHTML('beforeend', cases.map(([id, label]) => `<button data-case="${id}">${label}</button>`).join(''));
 function choose(id) {
+  forVlc = false;
   current = id; allowed = id !== 'first';
   document.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.case === id));
-  note(id === 'first' ? 'La demande d\'autorisation est une fenêtre d\'Android : son aspect dépend de la télé.' : '');
+  note(id === 'first' ? 'La demande d\'autorisation est une fenêtre d\'Android : son aspect dépend de la télé.'
+    : id === 'vlc' ? 'Ouvre « Vieille vidéo.avi » : la télé ne sait pas la lire, VLC prend le relais.' : '');
   launch();
 }
 document.addEventListener('click', (e) => {

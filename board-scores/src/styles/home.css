@@ -1,0 +1,79 @@
+/* home */
+.posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 18px 0 36px;
+}
+.poster {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--txt), sans-serif;
+  text-align: start;
+  font-weight: 500;
+}
+.poster .scene {
+  height: 225px;
+  width: 100%;
+}
+.poster .cap {
+  padding: 6px 20px 20px;
+  position: relative;
+  width: 100%;
+}
+.poster h2 {
+  font-size: 42px;
+}
+.poster:hover .guy {
+  translate: 0 -4px;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 32px;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  border-top: 2px solid var(--line);
+}
+.list .open {
+  flex: 1;
+  text-align: start;
+  padding: 12px 4px;
+  font-weight: 400;
+}
+.list b {
+  font-size: 18px;
+}
+.wins {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wins > div {
+  display: grid;
+  grid-template-columns: minmax(0, 7em) 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.wins span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar {
+  height: 18px;
+  border-radius: 9px;
+  background: var(--card);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+}

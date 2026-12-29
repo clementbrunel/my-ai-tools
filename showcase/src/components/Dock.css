@@ -19,7 +19,8 @@
 
 @media (max-width:820px) {
   .dk.on .lbl { display:none } .dk.on { background:none; padding:0 }
-  /* 6 apps + links must fit in 360 px */
-  .dock { gap:3px }
-  .dock .ico, .mono, .soc { width:32px !important; height:32px !important }
+  /* 7 apps must fit in 360 px: smaller icons, and the profile links are left to the last page */
+  .dock { gap:4px }
+  .dock .ico, .mono { width:34px !important; height:34px !important }
+  .soc, .dk + .sep { display:none }
 }

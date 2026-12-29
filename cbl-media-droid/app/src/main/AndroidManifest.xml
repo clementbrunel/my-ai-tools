@@ -37,5 +37,12 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
             android:exported="false"
             android:theme="@style/ViewerTheme" />
+
+        <!-- Hands a video over to VLC, see Vlc.kt. -->
+        <provider
+            android:name=".VideoProvider"
+            android:authorities="${applicationId}.videos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

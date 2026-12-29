@@ -1,0 +1,75 @@
+import { GAMES } from '../games'
+import { same } from './merge'
+import { isNumber } from './numbers'
+import type { Entry, Game, Player, Round } from './types'
+
+// Rounded: decimal scores must not add up to 0.30000000000000004
+export const totals = (g: Game) =>
+  g.joueurs.map((_, i) => Math.round(g.manches.reduce((a, m) => a + (+m.s[i] || 0), 0) * 1e6) / 1e6)
+
+export function status(g: Game) {
+  const t = totals(g),
+    n = g.manches.length,
+    best = g.sens === 'bas' ? Math.min(...t) : Math.max(...t)
+  if (g.gagnant != null)
+    return { t, n, best, over: true, playOff: false, winners: [g.joueurs[g.gagnant].n], tieBroken: false }
+  const cible = g.cible,
+    { tieBreak, playOnTie } = GAMES[g.jeu],
+    first = n ? t.flatMap((x, i) => (x === best ? [i] : [])) : [],
+    reached = n > 0 && cible != null && cible > 0 && t.some((x) => x >= cible),
+    playOff = reached && !g.fini && !!playOnTie && first.length > 1
+  const over = n > 0 && (!!g.fini || cible === 0 || (reached && !playOff)),
+    winners = over && first.length > 1 && tieBreak ? tieBreak(first, g.manches[n - 1]) : first
+  return {
+    t,
+    n,
+    best,
+    over,
+    playOff,
+    winners: winners.map((i) => g.joueurs[i].n),
+    tieBroken: winners.length < first.length,
+  }
+}
+
+export function starterOf(g: Game, round: number): Player {
+  const previous = g.manches[round - 1],
+    forced = previous && GAMES[g.jeu].nextStarter?.(previous, g)
+  return g.joueurs[(forced ?? g.premier + round) % g.joueurs.length]
+}
+
+/* ---------- Round being typed ---------- */
+const newEntry = (g: Game): Entry => ({
+  id: g.id,
+  m: null,
+  v: Array(g.joueurs.length).fill(''),
+  j: 0,
+  ...GAMES[g.jeu].newEntry?.(g.joueurs.length),
+})
+
+export const isComplete = (g: Game, e: Entry) => GAMES[g.jeu].isComplete?.(e, g) ?? e.v.every(isNumber)
+
+/** The round being corrected was changed or deleted meanwhile, on another tab or device. */
+export function isStale(g: Game, e: Entry) {
+  if (e.m === null) return false
+  const now = g.manches[e.m]
+  return !same(Array.isArray(e.before) ? now?.s : now, e.before)
+}
+
+/** The saved entry when it still fits the game, or an empty one. Fields missing from older versions are filled in. */
+export function entryFor(g: Game, saved: Entry | null): Entry {
+  const usable = saved?.id === g.id && Array.isArray(saved.v) && saved.v.length === g.joueurs.length
+  return usable && !isStale(g, saved) ? { ...newEntry(g), ...saved } : newEntry(g)
+}
+
+export function correctionOf(g: Game, index: number): Entry {
+  const m = g.manches[index]
+  return {
+    ...newEntry(g),
+    m: index,
+    v: [...m.s],
+    before: structuredClone(m),
+    ...GAMES[g.jeu].fromRound?.(structuredClone(m), g),
+  }
+}
+
+export const toRound = (g: Game, e: Entry): Round => GAMES[g.jeu].toRound?.(e, g) ?? { s: e.v.map(Number) }

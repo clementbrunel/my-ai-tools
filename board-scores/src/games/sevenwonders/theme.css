@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'Cinzel';
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/cinzel-700.woff2) format('woff2');
+}
+
+.t-sevenwonders {
+  --bg: light-dark(#2b3f8f, #12183a);
+  --ink: light-dark(#fff, #f5e9cd);
+  --card: light-dark(#fffaf0, #212a5a);
+  --cink: light-dark(#221c3d, #f7eeda);
+  --acc: light-dark(#f0b93a, #e5ae35);
+  --aink: #221c3d;
+  --line: light-dark(#ddcfb0, #4a558f);
+  --disp: 'Cinzel';
+  --txt: 'Nunito';
+  --sky1: light-dark(#f8d99a, #1d2657);
+  --halo: light-dark(#fbe6b6, #2a3570);
+  --sun: light-dark(#fff6dc, #f3e3b8);
+  --far: light-dark(#e6b264, #394178);
+  --near: light-dark(#d3944a, #2b3266);
+  --trunk: light-dark(#7d4f2a, #171c40);
+  --palm: light-dark(#4d8045, #1d3a4a);
+}
+
+.t-sevenwonders h1,
+.t-sevenwonders h2,
+.t-sevenwonders .num,
+.t-sevenwonders legend,
+.t-sevenwonders .chip b,
+.t-sevenwonders tfoot td {
+  font-weight: 700;
+}
+
+.t-sevenwonders .col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 92px;
+}
+
+.t-sevenwonders .guy {
+  transition: translate 0.2s;
+}
+
+.t-sevenwonders .guy svg {
+  max-width: 88px;
+}
+
+.terrace {
+  height: calc(10px + var(--p) * 78px);
+  transition: height 0.7s;
+  background: repeating-linear-gradient(0deg, #0000 0 11px, #2a214055 11px 13px) var(--c);
+  border: solid #2a2140;
+  border-width: 2px 2px 0;
+}

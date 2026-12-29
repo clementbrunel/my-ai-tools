@@ -20,6 +20,7 @@ fail() {
     echo "FAILED (API $sdk): $1"
     shot failure || true
     screen || true
+    adb logcat -d -s VideoPlayer NuPlayer NuPlayerDecoder MediaCodec CCodec GenericSource | tail -60 | cut -c1-300 || true
     adb logcat -d -t 400 '*:I' | grep -vE 'uiautomator|AndroidRuntime.*(START|VM)' | cut -c1-300 || true
     exit 1
 }
@@ -74,6 +75,8 @@ adb shell mkdir -p "$root/Vacances" "$root/Vide"
 # adb cannot push straight to a FAT drive: it sets owners, which FAT does not have.
 adb push "$here/fixtures" /data/local/tmp/ > /dev/null
 adb shell "cp /data/local/tmp/fixtures/* $root/Vacances/ && cp '/data/local/tmp/fixtures/photo 1.jpg' $root/accueil.jpg"
+adb push "$here/unplayable" /data/local/tmp/ > /dev/null
+adb shell "mkdir -p '$root/Videos HS' && cp /data/local/tmp/unplayable/* '$root/Videos HS/'"
 adb shell ls -lR "$root"
 
 echo "--- First start: the permission is asked"
@@ -161,7 +164,90 @@ key BACK
 expect "accueil.jpg"
 key DPAD_RIGHT DPAD_CENTER
 expect "Aucune photo"
-key BACK BACK
+
+echo "--- Videos that no player can show: the screen tells why"
+key BACK DPAD_RIGHT DPAD_CENTER
+expect "1 not a video.mp4"
+key DPAD_CENTER DPAD_CENTER
+expect "Type de fichier non reconnu : MP4"
+shot 10-unknown-type
+# The picture is in ProRes, which Android does not know: the player goes on with the sound alone.
+key DPAD_RIGHT DPAD_CENTER
+expect "Image : format inconnu"
+expect "Son : AAC"
+expect "Installez VLC"
+shot 10-unknown-picture
+# MPEG-2 is known, but only some images have a decoder for it: the video must then play.
+mpeg2=$(adb shell dumpsys media.player | grep -oiE '[a-z0-9._]*mpeg2[a-z0-9._]*dec[a-z]*' | sort -u | tr '\n' ' ') || true
+echo "MPEG-2 decoders: ${mpeg2:-none}"
+key DPAD_RIGHT DPAD_CENTER
+if [ -z "$mpeg2" ]; then
+    expect "Image : MPEG-2, 160 × 96 (non géré)"
+else
+    # Past the moment when the app checks that there is a picture.
+    sleep 4
+    key DPAD_CENTER
+    expect "/ 0:12"
+    key BACK
+fi
+shot 10-mpeg2
+
+echo "--- With VLC installed, the video opens in it"
+# The real one, from the mirrors listed on https://get.videolan.org/vlc-android/3.7.0/ with the checksum given there.
+# This part is only skipped when no mirror answers.
+if [ "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64 ]; then
+    vlc=x86_64 sum=9a7bc6d6d2ea80fed207af48fa57c4ec820038eab7436432b47d94a642294d69
+else
+    vlc=x86 sum=7d17e13b0a17f4f855d8b0139caf1dcaf582a2fa23c7016ddb2269628e544dc1
+fi
+# No grep -q: it stops reading early, which pipefail takes for a failure.
+in_front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -F "$1" > /dev/null; }
+rm -f vlc.apk
+for mirror in https://mirror.lstn.net/videolan https://mirrors.middlendian.com/videolan https://irltoolkit.mm.fcix.net/videolan-ftp; do
+    if curl -fsSL --max-time 60 -o vlc.apk "$mirror/vlc-android/3.7.0/VLC-Android-3.7.0-$vlc.apk"; then break; fi
+    rm -f vlc.apk
+done
+if [ -f vlc.apk ]; then
+    echo "$sum  vlc.apk" | sha256sum -c - || { sha256sum vlc.apk; head -c 300 vlc.apk | strings; fail "this is not the expected VLC"; }
+    timeout 120 adb install vlc.apk
+    key DPAD_LEFT DPAD_CENTER
+    for _ in $(seq 20); do
+        if in_front org.videolan.vlc; then break; fi
+        sleep 1
+    done
+    in_front org.videolan.vlc || fail "VLC does not open"
+    # Its log tells that it read the file and decoded the picture, which the TV's player cannot do.
+    picture=
+    for _ in $(seq 10); do
+        picture=$(adb logcat -d -s VLC | grep 'original format sz 160x96') || true
+        [ -z "$picture" ] || break
+        sleep 1
+    done
+    shot 10-vlc
+    if [ -z "$picture" ]; then
+        # Who closed it, and does it work the second time, or without this app?
+        adb logcat -d -b events | grep -E 'wm_|am_' | grep -E 'videolan|mediadroid' | cut -c1-250 | tail -60 || true
+        pid=$(adb shell pidof org.videolan.vlc | tr -d '\r') || true
+        adb logcat -d --pid="${pid:-0}" | grep -vE ' D VLC  ' | cut -c1-300 | tail -150 || true
+        in_front "$app" && key DPAD_CENTER
+        sleep 6
+        echo "second try: $(adb logcat -d -s VLC | grep -c 'original format sz 160x96')"
+        adb shell am start -W -a android.intent.action.VIEW -t 'video/*' -p org.videolan.vlc \
+            -d "file:///storage/$volume/Videos%20HS/2%20sound%20only.mov" || true
+        sleep 6
+        echo "without the app: $(adb logcat -d -s VLC | grep -c 'original format sz 160x96')"
+        fail "VLC does not show the video"
+    fi
+    echo "ok: VLC shows the video"
+    for _ in $(seq 5); do
+        if in_front "$app"; then break; fi
+        key BACK
+    done
+    expect "Image : format inconnu"
+else
+    echo "::warning::VLC could not be downloaded: opening a video in it is not tested."
+fi
+key BACK BACK BACK
 expect "Choisir un disque"
 shot 10-drives
 key DPAD_CENTER

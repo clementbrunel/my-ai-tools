@@ -1,25 +1,37 @@
-// Writes dist/artifact.html: public/ inlined into the single page published as the claude.ai artifact.
+// Writes dist-artifact/index.html: the build inlined into the single page published as the claude.ai artifact.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;800&family=Germania+One&family=Lilita+One&family=Nunito:wght@400;700;800&display=swap'
-const css = read('style.css').replace(/@font-face\s*\{[^}]*\}\s*/g, '')
-// One inline module: drop the imports between our files, wrap the vendored library
-const own = (f) =>
-  read(f)
-    .replace(/^import .*\n/gm, '')
-    .replace(/^export /gm, '')
-const js =
-  `const htm = (() => {\n${read('vendor/htm.js').replace('export default function', 'return function')}\n})()\n` +
-  ['dom.js', 'merge.js', 'app.js'].map(own).join('\n')
-const html = read('index.html')
-  .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n/g, '')
-  .replace(
-    '<link rel="stylesheet" href="style.css">',
-    () => `<link rel="stylesheet" href="${FONTS}">\n<style>\n${css}</style>`,
-  )
-  .replace('<script type="module" src="app.js"></script>', () => `<script type="module">\n${js}</script>`)
-if (/href="style\.css"|src="app\.js"/.test(html)) throw new Error('index.html changed: update the replacements')
-mkdirSync(new URL('../dist/', import.meta.url), { recursive: true })
-writeFileSync(new URL('../dist/artifact.html', import.meta.url), html)
+const read = (f) => readFileSync(new URL(`../dist/${f}`, import.meta.url), 'utf8')
+const once = (text, pattern, replacement) => {
+  if (!text.match(pattern) || text.replace(pattern, '').match(pattern))
+    throw new Error(`index.html changed: ${pattern} should be there once`)
+  return text.replace(pattern, replacement)
+}
+const page = read('index.html')
+const asset = (pattern) => page.match(pattern)?.[1] ?? ''
+const script = /<script type="module"[^>]* src="\.\/([^"]+)"><\/script>\s*/
+const stylesheet = /<link rel="stylesheet"[^>]* href="\.\/([^"]+)">\s*/
+
+// The artifact cannot load our font files: ask Google Fonts for the same families and weights
+const families = {}
+const css = read(asset(stylesheet)).replace(/@font-face\s*\{([^}]*)\}\s*/g, (_, face) => {
+  const family = face.match(/font-family:\s*"?([^;"]+)"?/)[1]
+  ;(families[family] ??= new Set()).add(face.match(/font-weight:\s*(\d+)/)[1])
+  return ''
+})
+const query = Object.entries(families).map(
+  ([f, weights]) => `family=${f.replaceAll(' ', '+')}:wght@${[...weights].sort().join(';')}`,
+)
+const fonts = `https://fonts.googleapis.com/css2?${query.join('&')}&display=swap`
+// Text that would close the inline script
+const js = read(asset(script))
+  .replace(/<\/(script)/gi, '<\\/$1')
+  .replaceAll('<!--', '<\\!--')
+
+let html = once(page, script, '')
+html = once(html, stylesheet, () => `<link rel="stylesheet" href="${fonts}">\n<style>${css}</style>\n`)
+html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\s*/g, '')
+html = once(html, '</body>', () => `<script type="module">${js}</script></body>`)
+mkdirSync(new URL('../dist-artifact/', import.meta.url), { recursive: true })
+writeFileSync(new URL('../dist-artifact/index.html', import.meta.url), html)
+console.log(fonts)

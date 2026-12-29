@@ -1,3 +1,17 @@
+/* phones: the whole copy, down to the progress bar, must stay above the dock */
+@media (max-width:820px) {
+  [id=cbl-media-droid] .app { padding-bottom:84px }
+  [id=cbl-media-droid] .kind { margin-bottom:12px }
+  [id=cbl-media-droid] .lede { margin-top:14px; font-size:14px }
+  [id=cbl-media-droid] .tags { margin-top:14px }
+  [id=cbl-media-droid] .progress { margin-top:16px }
+}
+
+@media (max-width:820px) and (max-height:780px) {
+  [id=cbl-media-droid] .app { padding-top:44px }
+  [id=cbl-media-droid] .mdroid-tv { width:78%; justify-self:center }
+}
+
 @media (max-width:820px) and (max-height:700px) {
   [id=cbl-media-droid] .lede { display:none }
 }

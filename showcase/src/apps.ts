@@ -4,7 +4,7 @@ export type L10n = Record<Lang, string>
 export interface AppEntry {
   id: string
   name: string
-  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'tv'
+  stage: 'prono' | 'bbb' | 'cli' | 'tail' | 'forever' | 'scores' | 'tv'
   /** Generated poster (public/scenes/<id>.jpg) shown full-bleed behind the scene. Apps without one need an `art` in their scene component. */
   scene?: string
   /** width / height of `scene`. When set, scene overlays are anchored to the image (they stay on the same spot whatever the crop). */
@@ -62,6 +62,24 @@ export const apps: AppEntry[] = [
     links: [{ label: { fr: 'Jouer', en: 'Play' }, url: 'https://prono-core.top' }],
   },
   {
+    id: 'cbl-scores',
+    name: 'CBL Scores',
+    stage: 'scores',
+    theme: {
+      bg: 'radial-gradient(ellipse at 70% 40%, #ffdf6b 0%, #ffce34 55%, #f7bb1c 100%)',
+      ink: '#1b1a14', punch: '#0f6478', punchInk: '#ffffff', dark: false,
+      font: '"Lilita One",Inter,system-ui,sans-serif',
+    },
+    kind: { fr: 'PWA · en ligne', en: 'PWA · live' },
+    headline: { fr: ['Joue la partie.', 'L’appli compte les points.'], en: ['Play the game.', 'The app keeps score.'] },
+    description: {
+      fr: 'La feuille de scores de tes soirées jeux. Choisis ton jeu, note chaque manche : totaux et classement se font tout seuls, dans un décor propre à chaque jeu. Sans compte, même hors ligne.',
+      en: 'The score sheet for your board game nights. Pick your game, note each round: totals and ranking take care of themselves, in a setting unique to each game. No account, works offline. Interface in French.',
+    },
+    tags: ['React', 'TypeScript', 'PWA'],
+    links: [{ label: { fr: 'Noter une partie', en: 'Score a game' }, url: 'https://clementbrunel.github.io/scores/' }],
+  },
+  {
     id: 'cbl-log',
     name: 'cbl-log',
     stage: 'tail',
@@ -110,14 +128,14 @@ export const apps: AppEntry[] = [
     kind: { fr: 'App Android TV · bientôt', en: 'Android TV app · soon' },
     headline: { fr: ['Branche ta clé USB.', 'Regarde tes photos.'], en: ['Plug in your USB drive.', 'Enjoy your photos.'] },
     description: {
-      fr: 'Parcours les dossiers de ta clé à la télécommande, et regarde tes photos et vidéos en plein écran. Sans pub, sans compte, sans réglages, sans accès à Internet.',
-      en: 'Browse the folders of your drive with the remote, and watch your photos and videos full screen. No ads, no account, no settings, no internet access. Interface in French.',
+      fr: 'Parcours ta clé à la télécommande, photos et vidéos en plein écran. Sans pub, sans compte, sans réglages, sans accès à Internet. Ta télé ne lit pas une vidéo ? VLC prend le relais, s’il est installé.',
+      en: 'Browse your drive with the remote, photos and videos full screen. No ads, no account, no settings, no internet access. Your TV can’t play a video? VLC takes over, if installed. Interface in French.',
     },
     // minSdk 21 in cbl-media-droid/app/build.gradle.kts
     tags: ['Android TV 5.0+', 'Kotlin'],
     // no download link until there is a numbered release: the fixed APK link also serves unmerged PR builds
     links: [],
-    progress: { label: { fr: 'Essai sur une vraie télé à venir', en: 'Real TV test to come' }, value: 0.8 },
+    progress: { label: { fr: 'Mise au point sur une vraie télé', en: 'Fine-tuning on a real TV' }, value: 0.8 },
   },
   {
     id: 'ai-env-manager',
