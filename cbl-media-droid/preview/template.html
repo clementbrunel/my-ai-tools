@@ -171,7 +171,8 @@ const key = D('Clé USB SanDisk',
     D('Port', P('IMG_0201.jpg', 'sea'), P('IMG_0202.jpg', 'sea', wide)),
     ...Array.from({ length: 23 }, (_, i) => P(`IMG_${String(i + 101).padStart(4, '0')}.jpg`, ['sea', 'flowers', 'sea', 'balloons', 'city'][i % 5], i % 4 === 2 ? tall : [1200, 900]))),
   D('Montagne', P('Lac.jpg', 'mountain', wide), P('Sentier.jpg', 'mountain', tall), P('Prairie.jpg', 'flowers'), P('Sommet.jpg', 'mountain'), M('Montgolfières.mp4', 'balloons', 38)),
-  D('Neige', P('DSC_1.jpg', 'snow'), P('DSC_2.jpg', 'snow', tall), M('DSC_3.mp4', 'snow', 95), P('DSC_10.jpg', 'snow', wide)),
+  D('Neige', P('DSC_1.jpg', 'snow'), P('DSC_2.jpg', 'snow', tall), M('DSC_3.mp4', 'snow', 95), P('DSC_10.jpg', 'snow', wide),
+    { ...M('DSC_11.mkv', 'snow', 64), silent: true }),
   D('Nouveau dossier'),
   P('Champ de fleurs.jpg', 'flowers', wide),
   { kind: 'photo', name: 'Fichier abîmé.jpg', broken: true },
@@ -191,7 +192,7 @@ const cases = [
 
 // ---------- State: BrowserActivity and ViewerActivity ----------
 let current = 'one', screen, path, tiles, sel, scroll, msg, allowed, dialogSel;
-let forVlc = false, waiting;
+let forVlc = new Set(), waiting;
 let media, index, playing, paused, position, error, caption, captionTimer, clock;
 const drives = () => cases.find((c) => c[0] === current)[2];
 const note = (text = '') => { $('#note').textContent = text; };
@@ -245,10 +246,10 @@ const brokenVideo = () => [S.cannot_play, fill(S.picture_format, fill(S.unsuppor
 const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const videoTime = () => `${time(position)} / ${time(media[index].seconds)}`;
 function stopClock() { clearInterval(clock); clearTimeout(waiting); playing = false; }
-function openVlc() { forVlc = true; screen = 'vlc'; note('VLC est une autre appli : son écran est simplifié ici. Retour ramène à CBL Media Droid.'); }
+function openVlc() { forVlc.add(media[index]); screen = 'vlc'; note('VLC est une autre appli : son écran est simplifié ici. Retour ramène à CBL Media Droid.'); }
 /** The TV's player goes on with the sound alone: the app notices after 3 seconds. */
 function playBroken() {
-  if (current === 'vlc' && forVlc) { show(index); error = brokenVideo(); return openVlc(); }
+  if (current === 'vlc' && forVlc.has(media[index])) { show(index); error = brokenVideo(); return openVlc(); }
   playing = true; paused = false; position = 0; caption = ''; error = '';
   note('Le son passe, mais pas l\'image : l\'appli s\'en rend compte au bout de 3 secondes.');
   waiting = setTimeout(() => {
@@ -257,9 +258,17 @@ function playBroken() {
     render();
   }, 3000);
 }
+/** The picture goes on without the sound: VLC takes over, or a caption tells why. */
+function onNoSound() {
+  if (current === 'vlc') { stopClock(); show(index); openVlc(); }
+  else { showCaption(S.no_sound); note('L\'image passe, mais pas le son. Si VLC était installé, la vidéo s\'ouvrirait dedans : voir « VLC installé ».'); }
+  render();
+}
 function startVideo() {
   if (media[index].broken) return playBroken();
+  if (current === 'vlc' && forVlc.has(media[index])) return openVlc();
   playing = true; paused = false; position = 0; caption = ''; error = '';
+  if (media[index].silent) waiting = setTimeout(onNoSound, 500);
   clock = setInterval(() => {
     if (paused) return;
     position += 0.1;
@@ -352,11 +361,11 @@ function render() {
 // ---------- Page ----------
 $('#cases').insertAdjacentHTML('beforeend', cases.map(([id, label]) => `<button data-case="${id}">${label}</button>`).join(''));
 function choose(id) {
-  forVlc = false;
+  forVlc = new Set();
   current = id; allowed = id !== 'first';
   document.querySelectorAll('[data-case]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.case === id));
   note(id === 'first' ? 'La demande d\'autorisation est une fenêtre d\'Android : son aspect dépend de la télé.'
-    : id === 'vlc' ? 'Ouvre « Vieille vidéo.avi » : la télé ne sait pas la lire, VLC prend le relais.' : '');
+    : id === 'vlc' ? 'Ouvre « Vieille vidéo.avi » : la télé ne sait pas la lire, VLC prend le relais. Pareil pour « Neige », « DSC_11.mkv », dont le son n\'est pas géré.' : '');
   launch();
 }
 document.addEventListener('click', (e) => {
