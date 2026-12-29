@@ -1,10 +1,16 @@
-# Changelog
+# Changelog — cbl-media-droid
 
-## [Unreleased]
+Nouveautés visibles par l'utilisateur, une section par version publiée (la plus récente en haut).
+La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHub `cbl-media-droid-vX.Y.Z` :
+rédigez-la pour un utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
-### Added
+## [1.0.0] — 2026-12-29
 
-- Browse the folders of a USB drive with the remote, with thumbnails.
-- Photos full screen, the right way up, with left/right to move between them.
-- Video playback, with pause and 10-second skips.
-- A second APK for Android 13 and later, meant to avoid the warning about an older Android version.
+Première version.
+
+- **Dossiers de la clé USB** : parcourez les photos et vidéos d'une clé ou d'un disque USB à la télécommande, avec des vignettes.
+- **Photos en plein écran** : affichées dans le bon sens, gauche et droite pour passer de l'une à l'autre, OK pour afficher le nom.
+- **Vidéos** : lecture, pause et sauts de 10 secondes.
+- **VLC en secours** : une vidéo que la télé ne sait pas lire s'ouvre toute seule dans VLC, s'il est installé. Sinon, l'écran explique ce qui bloque.
+- **Deux fichiers au choix** : `cbl-media-droid.apk` marche partout, à partir d'Android 5.0. `cbl-media-droid-android13.apk` est prévu pour Android 13 et plus, afin d'éviter l'avertissement « conçue pour une ancienne version d'Android ».
+- **Rien de superflu** : pas de compte, pas de réglages, pas d'accès à Internet.

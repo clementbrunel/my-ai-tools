@@ -14,6 +14,10 @@ Tag convention: `<tool>-vX.Y.Z` (e.g. `cbl-log-v1.0.0`). The tool's own workflow
 (`.github/workflows/<tool>.yml`, e.g. `cbl-log.yml`) builds and publishes on that tag; if the tool has
 none, the tag alone is the deliverable — say so.
 
+**cbl-media-droid is simpler**: its workflow makes the restricted commit, the tag and the release itself when a new
+`versionName` reaches `main`. Do step 1, wait for the `main` build, check the release, then go to step 9: no release
+PR, no tag to push.
+
 ## Merge mode (ask first)
 
 **Before anything else, at the start of every release request, ask the user** (AskUserQuestion) who
