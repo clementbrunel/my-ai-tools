@@ -1,6 +1,6 @@
 {
  "source": "wowhead.com/forever (tooltips de zone)",
- "importedAt": "2026-12-09",
+ "importedAt": "2026-12-29",
  "zones": [
   {
    "id": 85,
@@ -201,6 +201,15 @@
    "continent": "ek"
   },
   {
+   "id": 16591,
+   "name": "Rives Claires",
+   "min": 36,
+   "max": 44,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "ek"
+  },
+  {
    "id": 141,
    "name": "Teldrassil",
    "min": 1,
@@ -361,6 +370,35 @@
    "type": "Zone",
    "territory": "Contesté",
    "continent": "kalimdor"
+  },
+  {
+   "id": 616,
+   "name": "Mont Hyjal",
+   "min": 55,
+   "max": 60,
+   "type": "Zone",
+   "territory": "Contesté",
+   "approx": true,
+   "continent": "kalimdor"
+  },
+  {
+   "id": 16651,
+   "name": "Shen’dralas",
+   "min": 38,
+   "max": 45,
+   "type": "Zone",
+   "territory": "Contesté",
+   "approx": true,
+   "continent": "kalimdor"
+  },
+  {
+   "id": 16593,
+   "name": "Île de Zéphras",
+   "min": 1,
+   "max": 12,
+   "type": "Zone",
+   "territory": "Contesté",
+   "continent": "zephras"
   }
  ],
  "cities": [
@@ -635,6 +673,105 @@
    "type": "Raid",
    "territory": "Contesté",
    "parent": 15
+  },
+  {
+   "id": 16919,
+   "name": "La salle des Thanes",
+   "min": 13,
+   "max": 18,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 1
+  },
+  {
+   "id": 16611,
+   "name": "Ruines de Lordaeron",
+   "min": 15,
+   "max": 20,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 85
+  },
+  {
+   "id": 16732,
+   "name": "Excavations : les Paluns",
+   "min": 24,
+   "max": 29,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 11
+  },
+  {
+   "id": 16560,
+   "name": "Cité de Dalaran",
+   "min": 28,
+   "max": 33,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 36
+  },
+  {
+   "id": 16550,
+   "name": "La cité Submergée",
+   "min": 35,
+   "max": 40,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 33
+  },
+  {
+   "id": 16842,
+   "name": "Bastion Krol’dok",
+   "min": 40,
+   "max": 45,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 16591
+  },
+  {
+   "id": 16620,
+   "name": "Prison d’Alcaz",
+   "min": 48,
+   "max": 53,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 15
+  },
+  {
+   "id": 16554,
+   "name": "Repaire des Noiregueules",
+   "min": 55,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 16
+  },
+  {
+   "id": 16667,
+   "name": "La terrasse du Façonneur",
+   "min": 58,
+   "max": 60,
+   "type": "Donjon",
+   "territory": "Contesté",
+   "parent": 490
+  },
+  {
+   "id": 16597,
+   "name": "Hyjal Summit",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 616
+  },
+  {
+   "id": 16871,
+   "name": "The Barrow Deeps",
+   "min": 60,
+   "max": 60,
+   "type": "Raid",
+   "territory": "Contesté",
+   "parent": 616
   }
  ]
 }

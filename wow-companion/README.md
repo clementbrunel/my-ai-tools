@@ -115,7 +115,7 @@ sert une fiche figée (`features/characters/preview-fixture.json`, images via `s
   `NODE_USE_ENV_PROXY=1 node scripts/import-zones.mjs` (tooltips wowhead Forever en français : nom,
   niveaux, territoire, zone parente ; corrections manuelles commentées dans le script).
 - **Cartes** : images du CDN wowhead (`wow.zamimg.com/images/wow/classicplus/maps/frfr/original/<id>.jpg`),
-  mises en cache hors-ligne. Kalimdor n'existe pas en version Forever : carte TBC Classic (même géographie).
+  mises en cache hors-ligne. Les continents et les nouvelles zones n'ont pas de version française à jour : carte anglaise (`EN_MAPS` dans `layout.ts`).
   Pastilles de zones placées à la main dans `features/map/layout.ts`. Images © Blizzard.
 - **Personnages** : le backend lit l'armurerie officielle Forever
   (`worldofwarcraft.blizzard.com/fr-fr/forever/eu/armory`) : la recherche (`?q=`) et chaque fiche

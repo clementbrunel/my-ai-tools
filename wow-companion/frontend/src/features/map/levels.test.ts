@@ -41,6 +41,14 @@ describe('données de la carte', () => {
     }
   })
 
+  it('contient les nouveautés de WoW Forever', () => {
+    for (const id of [16591, 616, 16651, 16593]) expect(zoneIds.has(id), `zone ${id}`).toBe(true)
+    const inst = new Map(data.instances.map((i) => [i.id, i]))
+    for (const id of [16919, 16611, 16732, 16560, 16550, 16842, 16620, 16554, 16667]) expect(inst.get(id)?.type, `donjon ${id}`).toBe('Donjon')
+    for (const id of [16597, 16871]) expect(inst.get(id)?.type, `raid ${id}`).toBe('Raid')
+    for (const i of data.instances) expect(i.min, i.name).not.toBeNull()
+  })
+
   it('a des niveaux pour toutes les zones', () => {
     for (const z of data.zones) {
       expect(z.min, z.name).not.toBeNull()
