@@ -5,13 +5,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.media.MediaMetadataRetriever
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.util.LruCache
-import java.io.File
-import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.ThreadPoolExecutor
@@ -58,7 +55,7 @@ object Images {
 
     private fun decode(entry: Entry, width: Int, height: Int): Bitmap? {
         try {
-            val bitmap = if (entry.kind == Kind.VIDEO) videoFrame(entry.file)?.let { transform(it, UPRIGHT, width, height) }
+            val bitmap = if (entry.kind == Kind.VIDEO) videoFrame(entry.file.path)?.let { transform(it, UPRIGHT, width, height) }
             else photo(entry.file.path, width, height)
             if (bitmap != null) return bitmap
             Log.w(TAG, "No picture in ${entry.file}")
@@ -85,23 +82,10 @@ object Images {
         return transform(bitmap, orientation, width, height)
     }
 
-    /** On some versions (seen on Android 9), the system may not open files on a USB drive: see VideoPlayer.kt. */
-    private fun videoFrame(file: File): Bitmap? {
-        try {
-            frameOf { it.setDataSource(file.path) }?.let { return it }
-        } catch (e: IOException) {
-            Log.i(TAG, "The system cannot open $file: $e")
-        } catch (e: RuntimeException) {
-            Log.i(TAG, "The system cannot open $file: $e")
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
-        return FileSource(file).use { source -> frameOf { it.setDataSource(source) } }
-    }
-
-    private fun frameOf(open: (MediaMetadataRetriever) -> Unit): Bitmap? {
+    private fun videoFrame(path: String): Bitmap? {
         val retriever = MediaMetadataRetriever()
         try {
-            open(retriever)
+            retriever.setDataSource(path)
             return retriever.frameAtTime
         } finally {
             retriever.release()
