@@ -5,9 +5,13 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.util.LruCache
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.ThreadPoolExecutor
@@ -17,6 +21,7 @@ import kotlin.math.min
 
 /** Decodes photos and video frames in the background, at the size they are shown. */
 object Images {
+    private const val TAG = "Images"
     private val main = Handler(Looper.getMainLooper())
 
     private val cache = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 3).toInt()) {
@@ -51,14 +56,19 @@ object Images {
 
     private fun key(entry: Entry, width: Int, height: Int) = "${entry.file.path}@${width}x$height"
 
-    private fun decode(entry: Entry, width: Int, height: Int): Bitmap? = try {
-        if (entry.kind == Kind.VIDEO) videoFrame(entry.file.path, width, height)
-        else photo(entry.file.path, width, height)
-    } catch (e: Exception) {
-        null
-    } catch (e: OutOfMemoryError) {
-        cache.evictAll()
-        null
+    private fun decode(entry: Entry, width: Int, height: Int): Bitmap? {
+        try {
+            val bitmap = if (entry.kind == Kind.VIDEO) videoFrame(entry.file)?.let { transform(it, UPRIGHT, width, height) }
+            else photo(entry.file.path, width, height)
+            if (bitmap != null) return bitmap
+            Log.w(TAG, "No picture in ${entry.file}")
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot decode ${entry.file}", e)
+        } catch (e: OutOfMemoryError) {
+            Log.w(TAG, "Not enough memory for ${entry.file}")
+            cache.evictAll()
+        }
+        return null
     }
 
     private fun photo(path: String, width: Int, height: Int): Bitmap? {
@@ -66,54 +76,76 @@ object Images {
         BitmapFactory.decodeFile(path, options)
         if (options.outWidth <= 0 || options.outHeight <= 0) return null
 
-        val rotation = rotationOf(path)
-        val sideways = rotation == 90 || rotation == 270
+        val orientation = orientationOf(path)
         options.inJustDecodeBounds = false
-        options.inSampleSize = sampleSize(
-            if (sideways) options.outHeight else options.outWidth,
-            if (sideways) options.outWidth else options.outHeight,
-            width, height,
-        )
+        options.inSampleSize =
+            if (orientation.isSideways) sampleSize(options.outHeight, options.outWidth, width, height)
+            else sampleSize(options.outWidth, options.outHeight, width, height)
         val bitmap = BitmapFactory.decodeFile(path, options) ?: return null
-        return transform(bitmap, rotation, width, height)
+        return transform(bitmap, orientation, width, height)
     }
 
-    private fun videoFrame(path: String, width: Int, height: Int): Bitmap? {
+    /** On some versions (seen on Android 9), the system may not open files on a USB drive: see VideoPlayer.kt. */
+    private fun videoFrame(file: File): Bitmap? {
+        try {
+            frameOf { it.setDataSource(file.path) }?.let { return it }
+        } catch (e: IOException) {
+            Log.i(TAG, "The system cannot open $file: $e")
+        } catch (e: RuntimeException) {
+            Log.i(TAG, "The system cannot open $file: $e")
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
+        return FileSource(file).use { source -> frameOf { it.setDataSource(source) } }
+    }
+
+    private fun frameOf(open: (MediaMetadataRetriever) -> Unit): Bitmap? {
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(path)
-            return retriever.frameAtTime?.let { transform(it, 0, width, height) }
+            open(retriever)
+            return retriever.frameAtTime
         } finally {
             retriever.release()
         }
     }
 
-    private fun transform(bitmap: Bitmap, rotation: Int, width: Int, height: Int): Bitmap {
-        val sideways = rotation == 90 || rotation == 270
-        val shownWidth = if (sideways) bitmap.height else bitmap.width
-        val shownHeight = if (sideways) bitmap.width else bitmap.height
+    private fun transform(bitmap: Bitmap, orientation: Orientation, width: Int, height: Int): Bitmap {
+        val shownWidth = if (orientation.isSideways) bitmap.height else bitmap.width
+        val shownHeight = if (orientation.isSideways) bitmap.width else bitmap.height
         val scale = min(1f, min(width.toFloat() / shownWidth, height.toFloat() / shownHeight))
-        if (scale == 1f && rotation == 0) return bitmap
+        if (scale == 1f && orientation == UPRIGHT) return bitmap
         val matrix = Matrix().apply {
             postScale(scale, scale)
-            postRotate(rotation.toFloat())
+            postRotate(orientation.rotation.toFloat())
+            if (orientation.isMirrored) postScale(-1f, 1f)
         }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
-    private fun rotationOf(path: String): Int {
+    private fun orientationOf(path: String): Orientation {
         // Android already turns HEIC photos upright when it decodes them.
-        if (path.endsWith(".heic", true) || path.endsWith(".heif", true)) return 0
-        val orientation = runCatching {
-            ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
-        return when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270
-            else -> 0
-        }
+        if (path.endsWith(".heic", true) || path.endsWith(".heif", true)) return UPRIGHT
+        return runCatching {
+            orientationOf(ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL))
+        }.getOrDefault(UPRIGHT)
     }
+}
+
+/** How to show a photo upright: turn it clockwise by [rotation] degrees, then swap left and right if [isMirrored]. */
+data class Orientation(val rotation: Int, val isMirrored: Boolean = false) {
+    val isSideways get() = rotation == 90 || rotation == 270
+}
+
+private val UPRIGHT = Orientation(0)
+
+fun orientationOf(exif: Int) = when (exif) {
+    ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> Orientation(0, isMirrored = true)
+    ExifInterface.ORIENTATION_ROTATE_180 -> Orientation(180)
+    ExifInterface.ORIENTATION_FLIP_VERTICAL -> Orientation(180, isMirrored = true)
+    ExifInterface.ORIENTATION_TRANSPOSE -> Orientation(90, isMirrored = true)
+    ExifInterface.ORIENTATION_ROTATE_90 -> Orientation(90)
+    ExifInterface.ORIENTATION_TRANSVERSE -> Orientation(270, isMirrored = true)
+    ExifInterface.ORIENTATION_ROTATE_270 -> Orientation(270)
+    else -> UPRIGHT
 }
 
 /** Largest power of two that keeps the photo at least as large as it is shown. */

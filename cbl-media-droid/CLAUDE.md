@@ -4,7 +4,7 @@ Minimal Android TV photo/video browser for USB drives (Kotlin, no library). See 
 French in `INSTALLATION.md`.
 
 ```bash
-./gradlew testUniversalReleaseUnitTest lintUniversalRelease lintRecentRelease assembleRelease   # needs the Android SDK
+./gradlew testUniversalDebugUnitTest lintUniversalRelease lintRecentRelease assembleRelease   # needs the Android SDK
 ```
 
 - Claude Code cloud sessions cannot reach dl.google.com by default: push and let the `cbl-media-droid – CI` workflow build.
