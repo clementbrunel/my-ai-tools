@@ -4,6 +4,16 @@ Nouveautés visibles par l'utilisateur, une section par version publiée (la plu
 La section `## [X.Y.Z]` est reprise telle quelle comme notes de la release GitHub `cbl-media-droid-vX.Y.Z` :
 rédigez-la pour un utilisateur (pas de noms de branches, de PR ni de tâches internes).
 
+## [1.0.1] — 2026-12-29
+
+Corrections après une relecture complète de l'appli.
+
+- **Avancer dans un film** : le saut de 10 secondes arrive au bon endroit. Il pouvait rester sur place ou revenir en arrière. (Android 8 et plus.)
+- **Photos en miroir** : certains selfies s'affichaient à l'envers ou couchés, ils sont maintenant dans le bon sens.
+- **Touches lecture et pause séparées** : un deuxième appui sur pause ne relance plus la vidéo.
+- **Écran tactile** : en revenant d'un sous-dossier, on retrouve sa place dans la liste.
+- **Vidéos de plus d'une heure** : la durée s'affiche en heures, par exemple 1:04:05.
+
 ## [1.0.0] — 2026-12-29
 
 Première version.
