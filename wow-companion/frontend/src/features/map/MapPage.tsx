@@ -6,7 +6,7 @@ import { CONTINENTS, LEVEL_BANDS, MAP_H, MAP_W, NO_MAP, levelColor, mapUrl, type
 import { fits, levels, sortByLevel } from './levels'
 import './map.css'
 
-interface Zone { id: number; name: string; min: number | null; max: number | null; type?: string; territory?: string; continent: string }
+interface Zone { id: number; name: string; min: number | null; max: number | null; type?: string; territory?: string; continent: string; approx?: boolean }
 interface City { id: number; name: string; territory?: string; parent: number }
 interface Instance { id: number; name: string; min: number | null; max: number | null; type?: string; territory?: string; parent: number | null }
 
@@ -54,6 +54,7 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
   const navigate = useNavigate()
   const [continent, setContinent] = useState<ContinentId>(load<ContinentId>('map:continent') ?? 'ek')
   const cont = CONTINENTS[continent]
+  const pinScale = cont.crop[2] / CONTINENTS.ek.crop[2] // same on-screen pin size whatever the crop
   const full = [...cont.crop] as [number, number, number, number]
   const [view, setView] = useState(full)
   const anim = useRef(0)
@@ -114,7 +115,7 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
             const w = label.length * 6.2 + 10
             const insts = INSTANCES.filter((i) => i.parent === z.id)
             return (
-              <g key={z.id} className={`pin-zone${fits(z, level) ? '' : ' dim'}`} role="button" tabIndex={0}
+              <g key={z.id} transform={`translate(${x} ${y}) scale(${pinScale}) translate(${-x} ${-y})`} className={`pin-zone${fits(z, level) ? '' : ' dim'}`} role="button" tabIndex={0}
                 aria-label={`${z.name}, niveau ${label}`} onClick={() => open(z.id)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(z.id) } }}>
                 <rect x={x - w / 2} y={y - 8} width={w} height={16} rx={8} fill={levelColor(z.min)} />
@@ -144,6 +145,7 @@ function ContinentView({ level, setLevel }: { level: number | null; setLevel: (v
 
       <div className="list-col">
       <h2>Donjons et raids · {cont.name}</h2>
+      {dungeons.length === 0 && <p className="mute">Pas de donjon ni de raid ici.</p>}
       <ul className="dungeon-list">
         {dungeons.map((i) => (
           <li key={i.id} className={fits(i, level) ? '' : 'off'}>
@@ -173,7 +175,7 @@ function ZoneView({ zone, level, setLevel }: { zone: Zone; level: number | null;
       <nav className="crumbs"><Link to="/carte">← {cont.name}</Link></nav>
       <div className="zone-head">
         <span className="dl-lv big" style={{ background: levelColor(zone.min) }}>{levels(zone)}</span>
-        <div><h1>{zone.name}</h1><p className="sub">{zone.territory}{!fits(zone, level) && level != null ? ` · hors de ton niveau (${level})` : ''}</p></div>
+        <div><h1>{zone.name}</h1><p className="sub">{zone.territory}{zone.approx && ' · niveaux estimés'}{!fits(zone, level) && level != null ? ` · hors de ton niveau (${level})` : ''}</p></div>
       </div>
       <div className="zone-layout">
       <GameMap id={zone.id} alt={`Carte : ${zone.name}`} />
