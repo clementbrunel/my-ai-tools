@@ -39,5 +39,6 @@ npm run build:artifact   # → dist-artifact/index.html
 4. A game scored once, at the end, category by category, spreads `finalCount(categories)` in its `GameDef` (`src/shared/final-count/`):
    the entry of each player, the details and the correction follow. `sevenwonders/` is the example, its `categories.ts` is all it takes.
 
-Never rename the fields of a saved game, nor the id of a game. Sea Salt & Paper's expansions are optional per game: `options` lists them,
-and a round keeps its event card (`ev`, `garde`). Fonts are self-hosted from `@fontsource` (SIL Open Font License).
+Never rename the fields of a saved game, nor the id of a game. Expansions and variants are optional per game: `options` lists them.
+Sea Salt & Paper keeps the event card of a round (`ev`, `garde`); Flip 7, with or without its standalone sequel Soif de vengeance, keeps the cards (`c`)
+and who lost the 15 points of a Flip 7 (`p`). Fonts are self-hosted from `@fontsource` (SIL Open Font License).

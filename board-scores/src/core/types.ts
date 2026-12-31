@@ -67,6 +67,8 @@ export interface GameOption {
   id: string // saved in Game.options
   nom: string
   rules: string[]
+  standalone?: boolean // its rules replace those of the game
+  needs?: string // id of the option it goes with
 }
 
 export interface GameDef<E extends Entry = Entry> {
