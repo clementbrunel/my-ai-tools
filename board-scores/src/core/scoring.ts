@@ -61,19 +61,28 @@ export function entryFor(g: Game, saved: Entry | null): Entry {
   return usable && !isStale(g, saved) ? { ...newEntry(g), ...saved } : newEntry(g)
 }
 
-// Keeps what is typed, and takes the blank values of the added player
-function grow(typed: unknown, blank: unknown): unknown {
+// Keeps what is typed, with the values of a blank entry for an added player and without those of a removed one
+function fit(typed: unknown, blank: unknown): unknown {
   if (Array.isArray(blank)) return blank.map((x, i) => (typed as unknown[])[i] ?? x)
   if (blank && typeof blank === 'object')
-    return Object.fromEntries(Object.entries(blank).map(([k, x]) => [k, grow((typed as typeof blank)[k as never], x)]))
+    return Object.fromEntries(Object.entries(blank).map(([k, x]) => [k, fit((typed as typeof blank)[k as never], x)]))
   return typed
 }
 
 /** The first round being typed, once a last player has joined the game. */
 export function withNewPlayer(g: Game, e: Entry): Entry {
-  const grown = grow(e, newEntry(g)) as Entry
+  const grown = fit(e, newEntry(g)) as Entry
   // The next tap on a key must not replace a score already typed
-  return e.v[e.j] === '' ? grown : { ...grown, j: g.joueurs.length - 1 }
+  return GAMES[g.jeu].oneTap && e.v[e.j] !== '' ? { ...grown, j: g.joueurs.length - 1 } : grown
+}
+
+/** The same round once this player is removed again. before: the entry when they joined. */
+export function withoutLastPlayer(g: Game, e: Entry, before: Entry): Entry {
+  const blank = newEntry(g),
+    removed = g.joueurs.length
+  // A field that starts at null holds a player: when it is the removed one, the scores typed since may depend on them
+  if (Object.entries(blank).some(([k, x]) => x === null && e[k as keyof Entry] === removed)) return before
+  return { ...(fit(e, blank) as Entry), j: e.j < removed ? e.j : before.j }
 }
 
 export const canAddPlayer = (g: Game) =>

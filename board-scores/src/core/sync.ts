@@ -55,7 +55,7 @@ function reconcile(id: string, remote: Remote): boolean {
   synced[id] = copy
   if (conflict) {
     saveGame({ ...structuredClone(local), id: newId(), titre: gameName(local) + ' (autre version)' })
-    toast('Deux appareils ont noté des manches différentes : les deux versions sont gardées.')
+    toast('Deux appareils ont modifié la partie chacun de leur côté : les deux versions sont gardées.')
   }
   return true
 }

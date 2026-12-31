@@ -2,7 +2,7 @@ import type { EntryProps } from '../../core/types'
 import { nextPlayer, PlayerChips } from '../../shared/PlayerChips'
 import { type Flip7Entry, loserOf, tapCard, variantOf } from './entry'
 import { FlipBonus } from './FlipBonus'
-import { BUST, cardsOf, deckOf, handDetail, hasBusted, isFlip7, valueOf } from './rules'
+import { BUST, cardsOf, deckOf, FLIP_BONUS, handDetail, hasBusted, isFlip7, valueOf } from './rules'
 
 const COLORS = ['#5b5566', '#8a6a00', '#a8481c', '#c02a4b', '#0d7a72', '#2b7a34', '#a1307f']
 
@@ -63,7 +63,7 @@ export function Hand({ game, entry, onChange }: EntryProps<Flip7Entry>) {
           <>
             {full && <b>Flip 7 ! </b>}
             {handDetail(hand, variant, loser === null)}
-            {loser === entry.j && ' − 15'} = <b>{score}</b>
+            {loser === entry.j && ` − ${FLIP_BONUS}`} = <b>{score}</b>
           </>
         )}
       </p>

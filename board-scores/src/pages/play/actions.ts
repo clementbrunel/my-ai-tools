@@ -1,4 +1,4 @@
-import { canAddPlayer, entryFor, isStale, status, totals, toRound, withNewPlayer } from '../../core/scoring'
+import { canAddPlayer, entryFor, isStale, status, totals, toRound, withNewPlayer, withoutLastPlayer } from '../../core/scoring'
 import { go, savedEntry, setEntry } from '../../core/session'
 import { createGame, updateGame } from '../../core/store'
 import { canWrite } from '../../core/sync'
@@ -30,10 +30,12 @@ export function addPlayer(game: Game, name: string) {
   if (!next || next.joueurs.length === game.joueurs.length) return
   setEntry(withNewPlayer(next, before))
   toast(`${name} rejoint la partie.`, () => {
-    updateGame(game.id, (g) => {
+    const typed = savedEntry()
+    const undone = updateGame(game.id, (g) => {
       if (!g.manches.length && g.gagnant == null) setPlayers(g, g.joueurs.slice(0, game.joueurs.length))
     })
-    if (savedEntry()?.id === game.id) setEntry(before)
+    if (typed?.id === game.id && undone?.joueurs.length === game.joueurs.length)
+      setEntry(withoutLastPlayer(undone, typed, before))
   })
 }
 

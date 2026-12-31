@@ -49,5 +49,6 @@ export const odin: GameDef = {
   Backdrop: Fjord,
   Piece: Viking,
   Foreground: Sea,
+  oneTap: true,
   Fields: CardsLeft,
 }

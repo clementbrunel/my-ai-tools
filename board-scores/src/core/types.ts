@@ -102,6 +102,7 @@ export interface GameDef<E extends Entry = Entry> {
   // Round entry. A game scored once, at the end, gets all of this from finalCount(), in src/shared/final-count/
   Breakdown?: ComponentType<BreakdownProps> // the game is a single final count, shown this way instead of rounds
   question?: string
+  oneTap?: boolean // one tap notes a player, then the next one is selected: see Keypad
   Fields?: ComponentType<EntryProps<E>> // default: one number per player
   newEntry?: (players: number) => Omit<E, keyof Entry> // extra fields of the entry
   isComplete?: (entry: E, game: Game) => boolean // default: one number per player

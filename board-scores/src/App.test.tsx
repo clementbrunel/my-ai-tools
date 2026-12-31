@@ -163,6 +163,35 @@ test('Odin: the score typed last is kept when someone joins', async () => {
   expect(stored()[odin.id].manches).toEqual([{ s: [2, 0, 5] }])
 })
 
+const chips = () => [...document.querySelectorAll('.chip')].map((chip) => chip.textContent)
+
+test('Flip 7: a player who joins, or leaves again, changes neither the selected hand nor the others', async () => {
+  localStorage.setItem(KEY, JSON.stringify({ parties: { flip1: { ...odin, id: 'flip1', jeu: 'flip7', cible: 200, sens: 'haut', manches: [] } } }))
+  await start('p-flip1')
+  await userEvent.click(button('Carte 5'))
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.click(button('Ajouter'))
+  await userEvent.click(button('Carte 12'))
+  await userEvent.click(screen.getByRole('button', { name: /^Joueur 3/ }))
+  await userEvent.click(button('Carte 9'))
+  expect(chips()).toEqual(['Ana17', 'Bob–', 'Joueur 39'])
+  await userEvent.click(button('Annuler'))
+  expect(chips()).toEqual(['Ana17', 'Bob–'])
+  expect(button('Carte 12').getAttribute('aria-pressed')).toBe('true')
+})
+
+test('Sea Salt & Paper: a removed player no longer ends the round', async () => {
+  localStorage.setItem(KEY, JSON.stringify({ parties: { salt1: { ...seasalt, options: [], manches: [] } } }))
+  await start('p-salt1')
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.click(button('Ajouter'))
+  await userEvent.click(screen.getByLabelText('Joueur 3'))
+  await userEvent.type(screen.getByLabelText('Points des cartes de Ana'), '8')
+  await userEvent.type(screen.getByLabelText('Points des cartes de Bob'), '5')
+  await userEvent.click(button('Annuler'))
+  expect(button('Valider la manche').disabled).toBe(true)
+})
+
 test('7 Wonders is counted once, one player after the other, then its details are shown', async () => {
   await start('nouveau-sevenwonders')
   await userEvent.click(button('Commencer la partie'))
