@@ -139,7 +139,7 @@ test('a forgotten player joins before the first round, without losing what is ty
   expect(screen.queryByRole('button', { name: 'Ajouter un joueur' })).toBeNull()
 })
 
-test.each(['odin', 'flip7', 'sevenwonders', 'libre'])('a player can join a new game of %s until the table is full', async (jeu) => {
+test.each(['odin', 'flip7', 'sevenwonders', 'pilipili', 'libre'])('a player can join a new game of %s until the table is full', async (jeu) => {
   const { GAMES } = await import('./games')
   const { max } = GAMES[jeu]
   const joueurs = Array.from({ length: max - 1 }, (_, c) => ({ n: 'P' + c, c }))
@@ -207,4 +207,19 @@ test('7 Wonders is counted once, one player after the other, then its details ar
   const saved = Object.values<any>(stored()).find((g) => g.jeu === 'sevenwonders')
   expect(saved.manches).toHaveLength(1)
   expect(saved.manches[0]).toMatchObject({ s: [23, 4], lignes: { compas: [3, 0], conflits: [0, -3] } })
+})
+
+test('Pili Pili: a tap per player, and a mission makes someone discard at most the Pilis they hold', async () => {
+  const game = { ...odin, id: 'pili1', jeu: 'pilipili', cible: 7, manches: [{ s: [3, 1] }] }
+  localStorage.setItem(KEY, JSON.stringify({ parties: { pili1: game } }))
+  await start('p-pili1')
+  await userEvent.click(button('Défausser 2'))
+  expect(button('Défausser 2').disabled).toBe(true)
+  await userEvent.click(button('6'))
+  await userEvent.click(button('Valider la manche'))
+  expect(stored().pili1.manches).toEqual([{ s: [3, 1] }, { s: [-2, 6] }])
+  expect(screen.getByRole('heading', { name: 'Ana gagne la partie' })).toBeTruthy()
+
+  await userEvent.click(button('Corriger la manche 1'))
+  expect(screen.queryByRole('button', { name: /^Défausser/ })).toBeNull()
 })
