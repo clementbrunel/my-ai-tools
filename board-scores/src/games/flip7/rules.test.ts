@@ -57,11 +57,12 @@ test('a tie at 200 or more goes on until it is broken, or until the players stop
 const vengeance = { vengeance: true, merciless: false },
   merciless = { vengeance: true, merciless: true }
 
-test('÷2 halves the numbers, rounded down, before the penalties and the 15 points', () => {
-  // Example of the rulebook: 48, 24, 20, then 35
-  expect(handScore('3 4 5 6 8 9 13 /2 -4', vengeance)).toBe(35)
-  expect(handScore('2 11 /2 -4', vengeance)).toBe(2)
-  expect(handDetail('2 11 /2 -4', vengeance)).toBe('(2 + 11)\u00a0÷\u00a02 − 4')
+test('÷2 halves what is left after the penalties, rounded down, before the 15 points', () => {
+  // 48, 44, 22, then 37
+  expect(handScore('3 4 5 6 8 9 13 /2 -4', vengeance)).toBe(37)
+  expect(handScore('2 11 /2 -4', vengeance)).toBe(4)
+  expect(handDetail('2 11 /2 -4', vengeance)).toBe('(2 + 11 − 4)\u00a0÷\u00a02')
+  expect(handDetail('12 /2', vengeance)).toBe('12\u00a0÷\u00a02')
 })
 test('penalties stop at 0, except without mercy', () => {
   expect(handScore('3 -10', vengeance)).toBe(0)

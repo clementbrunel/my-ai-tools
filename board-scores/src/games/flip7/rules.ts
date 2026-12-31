@@ -47,29 +47,31 @@ export function toggleCard(hand: string, card: string, { merciless } = CLASSIC) 
 const isZeroed = (hand: string, { vengeance }: Variant) => vengeance && numbersOf(hand).includes('0') && !isFlip7(hand)
 
 /**
- * ×2 and ÷2 apply to the numbers only, before the other modifiers; the 15 points of a Flip 7 come last.
- * bonus: false when these 15 points are taken from someone else instead.
+ * ×2 doubles the numbers only, before the bonuses. ÷2 halves what is left after the penalties, rounded down.
+ * The 15 points of a Flip 7 come last. bonus: false when they are taken from someone else instead.
  */
 export function handScore(hand: string, variant = CLASSIC, bonus = true) {
   if (isZeroed(hand, variant)) return 0
   const cards = cardsOf(hand),
-    numbers = add(numbersOf(hand).map(valueOf)),
-    multiplied = cards.includes('x2') ? numbers * 2 : cards.includes('/2') ? Math.floor(numbers / 2) : numbers,
-    score = multiplied + add(pointsOf(hand, '+')) - add(pointsOf(hand, '-'))
+    numbers = add(numbersOf(hand).map(valueOf)) * (cards.includes('x2') ? 2 : 1),
+    sum = numbers + add(pointsOf(hand, '+')) - add(pointsOf(hand, '-')),
+    score = cards.includes('/2') ? Math.floor(sum / 2) : sum
   return (variant.merciless ? score : Math.max(0, score)) + (bonus && isFlip7(hand) ? FLIP_BONUS : 0)
 }
 
-/** How the score is made up: « (5 + 12) × 2 + 4 ». */
+/** How the score is made up: « (5 + 12) × 2 + 4 », « (2 + 11 − 4) ÷ 2 ». */
 export function handDetail(hand: string, variant = CLASSIC, bonus = true) {
   if (isZeroed(hand, variant)) return 'Le Zéro sans Flip 7'
   const cards = cardsOf(hand),
-    numbers = numbersOf(hand).map(valueOf),
-    sum = numbers.join(' + ') || '0',
-    factor = cards.includes('x2') ? '\u00a0×\u00a02' : cards.includes('/2') ? '\u00a0÷\u00a02' : ''
-  return [
-    factor && numbers.length > 1 ? `(${sum})${factor}` : sum + factor,
-    ...pointsOf(hand, '+').map((n) => ` + ${n}`),
-    ...pointsOf(hand, '-').map((n) => ` − ${n}`),
-    ...(bonus && isFlip7(hand) ? [` + ${FLIP_BONUS}`] : []),
-  ].join('')
+    numbers = numbersOf(hand).map(valueOf).join(' + ') || '0',
+    // One term needs no brackets
+    times = (terms: string, factor: string) => (terms.includes(' ') ? `(${terms})` : terms) + factor,
+    sum = [
+      cards.includes('x2') ? times(numbers, '\u00a0×\u00a02') : numbers,
+      ...pointsOf(hand, '+').map((n) => ` + ${n}`),
+      ...pointsOf(hand, '-').map((n) => ` − ${n}`),
+    ].join('')
+  return (
+    (cards.includes('/2') ? times(sum, '\u00a0÷\u00a02') : sum) + (bonus && isFlip7(hand) ? ` + ${FLIP_BONUS}` : '')
+  )
 }

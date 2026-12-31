@@ -38,7 +38,7 @@ export const flip7: GameDef<Flip7Entry> = {
         'Le paquet de Soif de vengeance remplace celui de Flip 7. La règle est prévue pour 3 joueurs ou plus.',
         'À son tour, on demande une carte de plus, ou on s’arrête. Même après s’être arrêté, on peut encore être visé par les autres.',
         'Un numéro que l’on a déjà fait sauter : on sort de la manche avec 0 point.',
-        'Score : la somme des numéros, divisée par deux par la carte ÷2 (arrondi à l’inférieur), puis les malus de −2 à −10, sans descendre sous 0.',
+        'Score : la somme des numéros, moins les malus de −2 à −10, sans descendre sous 0. La carte ÷2 divise ensuite ce total par deux, arrondi à l’inférieur.',
         'Sept cartes numéro, c’est un Flip 7 : 15 points de plus après tout le reste, et la manche s’arrête pour tout le monde.',
         'Les malus se donnent aux autres. Ils ne font jamais sauter.',
         'Le Zéro : aucun point dans la manche, sauf avec un Flip 7. On ne peut pas s’arrêter de soi-même.',
