@@ -81,6 +81,12 @@
   padding: 0 10px;
   font: 800 16px/1.15 var(--txt);
 }
+.hand .bust.wide {
+  grid-column: 1 / -1;
+}
+.flip-bonus {
+  margin-bottom: 14px;
+}
 .hand-score {
   min-height: 1.45em;
   margin-bottom: 14px;
