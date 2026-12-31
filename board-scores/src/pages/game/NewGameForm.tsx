@@ -1,22 +1,19 @@
 import type { FormEvent } from 'react'
-import { go, setForm, useSession } from '../../core/session'
+import { go, setForm } from '../../core/session'
 import { canWrite } from '../../core/sync'
 import { toast } from '../../core/toast'
 import type { Game, GameForm } from '../../core/types'
 import { GAMES } from '../../games'
 import { Direction } from './Direction'
-import { emptyForm, submitForm } from './form'
+import { submitForm } from './form'
 import { Options } from './Options'
 import { Players } from './Players'
 import { Target } from './Target'
 import { TextSetting } from './TextSetting'
 
-/** all: every saved game, newest first, to suggest the players and the options. */
-export function NewGameForm({ id, all }: { id: string; all: Game[] }) {
-  const { form: saved } = useSession(),
-    def = GAMES[id],
-    lastSame = all.find((g) => g.jeu === id),
-    form = saved?.jeu === id ? saved : emptyForm(id, def, all[0], lastSame),
+/** all: every saved game, newest first, to suggest the players. */
+export function NewGameForm({ form, all }: { form: GameForm; all: Game[] }) {
+  const def = GAMES[form.jeu],
     change = (patch: Partial<GameForm>) => setForm({ ...form, ...patch }),
     settings = { def, form, onChange: change }
   const known = [...new Set(all.flatMap((g) => g.joueurs.map((j) => j.n)))]

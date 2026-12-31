@@ -97,3 +97,44 @@ test('a player added here and a round noted there without them: both versions ar
   assert.deepEqual(g.joueurs, joueurs)
   assert.deepEqual(rounds(g), [[0, 1]])
 })
+
+const players = (...names: string[]) => names.map((n, c) => ({ n, c }))
+const table = (maj: number, joueurs: object[], cible: number, manches: object[] = []) =>
+  game(maj, [], { joueurs, cible, manches })
+const two = table(1, players('Ana', 'Bob'), 40)
+
+test('a player added on one side and a rename made on the other are both kept', () => {
+  const added = players('Ana', 'Bob', 'Cléo'),
+    renamed = players('Ana', 'Bobby')
+  for (const [l, r] of [
+    [table(2, added, 35), table(3, renamed, 40)],
+    [table(2, renamed, 40), table(3, added, 35)],
+  ]) {
+    const { game: g, conflict } = mergeGame(l, r, two)
+    assert.equal(conflict, false)
+    assert.deepEqual(g.joueurs, players('Ana', 'Bobby', 'Cléo'))
+    assert.equal(g.cible, 35)
+  }
+})
+
+test('the same player added on both sides joins once', () => {
+  const added = players('Ana', 'Bob', 'Cléo')
+  const { game: g, conflict } = mergeGame(table(2, added, 35), table(3, added, 35), two)
+  assert.equal(conflict, false)
+  assert.deepEqual(g.joueurs, added)
+})
+
+test('a different player added on each side: the scores never go to the other one', () => {
+  const remote = table(3, players('Ana', 'Bob', 'Dan'), 35)
+  const { game: g, conflict } = mergeGame(table(2, players('Ana', 'Bob', 'Cléo'), 35, [{ s: [1, 2, 3] }]), remote, two)
+  assert.equal(conflict, true)
+  assert.deepEqual(g.joueurs, remote.joueurs)
+  assert.deepEqual(g.manches, [])
+})
+
+test('a player removed again on one side, a rename on the other', () => {
+  const three = table(1, players('Ana', 'Bob', 'Cléo'), 35)
+  const { game: g } = mergeGame(table(2, players('Ana', 'Bob'), 40), table(3, players('Ana', 'Bobby', 'Cléo'), 35), three)
+  assert.deepEqual(g.joueurs, players('Ana', 'Bobby'))
+  assert.equal(g.cible, 40)
+})
