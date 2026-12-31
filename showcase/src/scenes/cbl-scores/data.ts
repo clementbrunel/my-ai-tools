@@ -23,4 +23,5 @@ export const GAMES = [
   { id: 'seasalt', name: 'Sea Salt & Paper' },
   { id: 'flip7', name: 'Flip 7' },
   { id: 'sevenwonders', name: '7 Wonders' },
+  { id: 'pilipili', name: 'Pili Pili' },
 ]

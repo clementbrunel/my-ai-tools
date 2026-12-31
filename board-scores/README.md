@@ -1,7 +1,7 @@
 # board-scores
 
 « CBL Scores »: PWA to note the scores of board and card games, one graphic theme per game: Odin (Helvetiq), Sea Salt & Paper
-(Bombyx), Flip 7 (Catch Up Games) and 7 Wonders (Repos Production). The « Autre jeu » sheet covers any other game. UI in French.
+(Bombyx), Flip 7 (Catch Up Games), 7 Wonders (Repos Production) and Pili Pili (ATM Gaming). The « Autre jeu » sheet covers any other game. UI in French.
 
 React + TypeScript, built with Vite. The same build serves two places:
 

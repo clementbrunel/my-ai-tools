@@ -1,0 +1,64 @@
+@font-face {
+  font-family: 'Rammetto One';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/rammetto-one-400.woff2) format('woff2');
+}
+
+.t-pilipili {
+  --bg: light-dark(#8f1522, #1b0c0f);
+  --ink: #fff3da;
+  --card: light-dark(#fffaf0, #3a171b);
+  --cink: light-dark(#2a0d12, #fff3da);
+  --acc: #ffc22e;
+  --aink: #2a0d12;
+  --line: light-dark(#e3c7ae, #8a4a45);
+  --disp: 'Rammetto One';
+  --txt: 'Nunito';
+  --sky: light-dark(#ffb13d, #35121c);
+  --halo: light-dark(#ffcb5c, #51181f);
+  --sun: light-dark(#fff0b8, #7d2320);
+  --band: light-dark(#8f1522, #1b0c0f);
+  --thread: light-dark(#157a6e, #d99a26);
+  --far: light-dark(#f0803a, #4d1a22);
+  --near: light-dark(#d8552f, #2b1016);
+}
+
+.t-pilipili .col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 92px;
+}
+.t-pilipili .guy {
+  transition: translate 0.2s;
+}
+.t-pilipili .guy svg {
+  width: min(76px, 100%);
+}
+.t-pilipili .tag .num {
+  font-size: clamp(26px, 7vw, 44px);
+  line-height: 1.25;
+}
+.t-pilipili h1,
+.t-pilipili h2 {
+  line-height: 1.25;
+}
+.flame {
+  display: block;
+  flex: none;
+  width: min(66px, 90%);
+  margin: -12px auto 0;
+  height: calc(12px + var(--p) * 84px);
+  transition: height 0.7s;
+}
+
+.discard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.discard button {
+  padding: 0;
+}
