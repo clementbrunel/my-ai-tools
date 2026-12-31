@@ -1,7 +1,9 @@
+import { canAddPlayer } from '../../core/scoring'
 import type { Game } from '../../core/types'
 import { GAMES } from '../../games'
 import { Details } from '../../shared/Details'
 import { Rules } from '../../shared/Rules'
+import { AddPlayer } from './AddPlayer'
 import { finish } from './actions'
 import { FinalCount } from './FinalCount'
 import { PlayerName } from './PlayerName'
@@ -24,6 +26,7 @@ export const RoundsPanel = ({ game, over, onEdit }: RoundsPanelProps) => (
         <RoundTable game={game} onEdit={onEdit} />
       </>
     )}
+    {canAddPlayer(game) && <AddPlayer game={game} />}
     {!over && game.manches.length > 0 && (
       <div className="row" style={{ marginTop: 12 }}>
         <button className="line" onClick={() => finish(game)}>

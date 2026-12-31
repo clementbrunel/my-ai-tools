@@ -111,6 +111,58 @@ test('the page of a game starts a new one and lists only its own games', async (
   expect(created).toMatchObject({ cible: 15, sens: 'bas', manches: [], joueurs: odin.joueurs })
 })
 
+test('a forgotten player joins before the first round, without losing what is typed', async () => {
+  localStorage.setItem(KEY, JSON.stringify({ parties: { salt1: { ...seasalt, options: [], manches: [] } } }))
+  await start('p-salt1')
+  await userEvent.click(screen.getByLabelText('Dernière chance'))
+  await userEvent.click(screen.getByLabelText('Ana'))
+  await userEvent.type(screen.getByLabelText('Points des cartes de Ana'), '8')
+  await userEvent.type(screen.getByLabelText('Bonus couleur de Ana'), '4')
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.type(screen.getByLabelText('Nom du joueur 3', { selector: '[placeholder]' }), 'Cléo{Enter}')
+  expect(stored().salt1).toMatchObject({ cible: 35, joueurs: [...odin.joueurs, { n: 'Cléo', c: 2 }] })
+  expect(screen.getByLabelText<HTMLInputElement>('Points des cartes de Ana').value).toBe('8')
+  expect(screen.getByLabelText<HTMLInputElement>('Bonus couleur de Ana').value).toBe('4')
+
+  await userEvent.click(button('Annuler'))
+  expect(stored().salt1).toMatchObject({ cible: 40, joueurs: odin.joueurs })
+  expect(screen.getByLabelText<HTMLInputElement>('Points des cartes de Ana').value).toBe('8')
+
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.click(button('Ajouter'))
+  await userEvent.type(screen.getByLabelText('Points des cartes de Bob'), '5')
+  await userEvent.type(screen.getByLabelText('Bonus couleur de Bob'), '2')
+  await userEvent.type(screen.getByLabelText('Points des cartes de Joueur 3'), '6')
+  await userEvent.type(screen.getByLabelText('Bonus couleur de Joueur 3'), '3')
+  await userEvent.click(button('Valider la manche'))
+  expect(stored().salt1.manches).toEqual([{ s: [12, 2, 3], fin: 'chance', par: 0, c: [8, 5, 6], b: [4, 2, 3] }])
+  expect(screen.queryByRole('button', { name: 'Ajouter un joueur' })).toBeNull()
+})
+
+test.each(['odin', 'flip7', 'sevenwonders', 'libre'])('a player can join a new game of %s until the table is full', async (jeu) => {
+  const { GAMES } = await import('./games')
+  const { max } = GAMES[jeu]
+  const joueurs = Array.from({ length: max - 1 }, (_, c) => ({ n: 'P' + c, c }))
+  localStorage.setItem(KEY, JSON.stringify({ parties: { neuve: { ...odin, id: 'neuve', jeu, joueurs, manches: [] } } }))
+  await start('p-neuve')
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.click(button('Ajouter'))
+  expect(stored().neuve.joueurs).toHaveLength(max)
+  expect(screen.queryByRole('button', { name: 'Ajouter un joueur' })).toBeNull()
+})
+
+test('Odin: the score typed last is kept when someone joins', async () => {
+  localStorage.setItem(KEY, JSON.stringify({ parties: { [odin.id]: { ...odin, manches: [] } } }))
+  await start('p-' + odin.id)
+  await userEvent.click(button('2'))
+  await userEvent.click(button('0'))
+  await userEvent.click(button('Ajouter un joueur'))
+  await userEvent.click(button('Ajouter'))
+  await userEvent.click(button('5'))
+  await userEvent.click(button('Valider la manche'))
+  expect(stored()[odin.id].manches).toEqual([{ s: [2, 0, 5] }])
+})
+
 test('7 Wonders is counted once, one player after the other, then its details are shown', async () => {
   await start('nouveau-sevenwonders')
   await userEvent.click(button('Commencer la partie'))

@@ -61,6 +61,24 @@ export function entryFor(g: Game, saved: Entry | null): Entry {
   return usable && !isStale(g, saved) ? { ...newEntry(g), ...saved } : newEntry(g)
 }
 
+// Keeps what is typed, and takes the blank values of the added player
+function grow(typed: unknown, blank: unknown): unknown {
+  if (Array.isArray(blank)) return blank.map((x, i) => (typed as unknown[])[i] ?? x)
+  if (blank && typeof blank === 'object')
+    return Object.fromEntries(Object.entries(blank).map(([k, x]) => [k, grow((typed as typeof blank)[k as never], x)]))
+  return typed
+}
+
+/** The first round being typed, once a last player has joined the game. */
+export function withNewPlayer(g: Game, e: Entry): Entry {
+  const grown = grow(e, newEntry(g)) as Entry
+  // The next tap on a key must not replace a score already typed
+  return e.v[e.j] === '' ? grown : { ...grown, j: g.joueurs.length - 1 }
+}
+
+export const canAddPlayer = (g: Game) =>
+  !g.manches.length && !status(g).over && g.joueurs.length < GAMES[g.jeu].max
+
 export function correctionOf(g: Game, index: number): Entry {
   const m = g.manches[index]
   return {

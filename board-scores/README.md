@@ -21,6 +21,8 @@ npm run build            # → dist/, with its service worker
 npm run build:artifact   # → dist-artifact/index.html
 ```
 
+Someone forgotten can join a game until its first round is noted (« Ajouter un joueur », on the page of the game).
+
 ## Structure
 
 | Folder            | Content                                                                                              |
