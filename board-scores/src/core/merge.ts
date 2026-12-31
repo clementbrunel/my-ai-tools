@@ -32,6 +32,13 @@ export function mergeGame(local: Game, remote: Game, base?: Game): { game: Game;
     if (startsWith(l, r)) game.manches = l
     else conflict = !startsWith(r, l)
   } else conflict = true
+  // A player added on one side, a round or a winner noted without them on the other: these cannot be combined either
+  const { joueurs, manches, gagnant } = game
+  if (
+    local.joueurs.length !== remote.joueurs.length &&
+    (manches.some((m) => m.s.length !== joueurs.length) || (gagnant != null && !joueurs[gagnant]))
+  )
+    return { game: { ...structuredClone(remote), maj: game.maj }, conflict: true }
   // JSON drops undefined fields, which the online database refuses
   return { game: JSON.parse(JSON.stringify(game)), conflict }
 }

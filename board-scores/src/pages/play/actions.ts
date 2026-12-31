@@ -1,4 +1,4 @@
-import { isStale, status, totals, toRound } from '../../core/scoring'
+import { canAddPlayer, entryFor, isStale, status, totals, toRound, withNewPlayer } from '../../core/scoring'
 import { go, savedEntry, setEntry } from '../../core/session'
 import { createGame, updateGame } from '../../core/store'
 import { canWrite } from '../../core/sync'
@@ -15,6 +15,27 @@ function change(game: Game, apply: (g: Game) => void) {
 /* ---------- The game ---------- */
 export const renamePlayer = (game: Game, index: number, name: string) =>
   change(game, (g) => (g.joueurs[index].n = name))
+
+/** Adds a last player to a game whose first round is not noted yet. */
+export function addPlayer(game: Game, name: string) {
+  const { targetFor } = GAMES[game.jeu],
+    before = entryFor(game, savedEntry())
+  const setPlayers = (g: Game, joueurs: Game['joueurs']) => {
+    g.joueurs = joueurs
+    if (targetFor) g.cible = targetFor(joueurs.length)
+  }
+  const next = change(game, (g) => {
+    if (canAddPlayer(g)) setPlayers(g, [...g.joueurs, { n: name, c: g.joueurs.length }])
+  })
+  if (!next || next.joueurs.length === game.joueurs.length) return
+  setEntry(withNewPlayer(next, before))
+  toast(`${name} rejoint la partie.`, () => {
+    updateGame(game.id, (g) => {
+      if (!g.manches.length && g.gagnant == null) setPlayers(g, g.joueurs.slice(0, game.joueurs.length))
+    })
+    if (savedEntry()?.id === game.id) setEntry(before)
+  })
+}
 
 export const nextStarter = (game: Game) => change(game, (g) => (g.premier = (g.premier + 1) % g.joueurs.length))
 
@@ -76,6 +97,7 @@ export function deleteRound(game: Game, index: number) {
   setEntry(null)
   toast('Manche supprimée.', () =>
     updateGame(game.id, (g) => {
+      if (g.joueurs.length !== round.s.length) return // someone joined on another tab or device
       if (!g.manches.length) g.fini = fini
       g.manches.splice(index, 0, round)
     }),

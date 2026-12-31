@@ -87,3 +87,13 @@ test('the order of the fields does not matter: the online database sorts them', 
   assert.equal(g.joueurs[0].n, 'Ana')
   assert.equal(g.cible, 20)
 })
+
+test('a player added here and a round noted there without them: both versions are kept', () => {
+  const joueurs = [0, 1].map((c) => ({ n: 'P' + c, c })),
+    start = game(1, [], { joueurs }),
+    remote = game(3, [[0, 1]], { joueurs })
+  const { game: g, conflict } = mergeGame(game(2, [], { joueurs: [...joueurs, { n: 'P2', c: 2 }] }), remote, start)
+  assert.equal(conflict, true)
+  assert.deepEqual(g.joueurs, joueurs)
+  assert.deepEqual(rounds(g), [[0, 1]])
+})
