@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.0",
+    "@types/chrome": "^0.3.10",
     "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
